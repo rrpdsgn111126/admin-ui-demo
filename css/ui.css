@@ -376,7 +376,7 @@ html[data-theme=dark]{--cat-food-bg:#33261a;--cat-food-ink:#e5a055;--cat-grocery
 .tabs button,.dash-head .seg button{flex:0 0 auto}
 .tabs.tight button{padding:0 12px}
 .tabs.tight button svg{display:none}
-html:not(.lng-ready) .gate,html:not(.lng-ready) #app{visibility:hidden}
+
 .top-in .who{position:relative}
 .tile .ts .mw-ln{display:block;text-wrap:balance}
 .al .mw-to{display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
