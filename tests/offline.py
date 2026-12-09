@@ -34,12 +34,32 @@ try:
                 page.on('websocket', lambda _: errors.append('WebSocket attempted'))
                 page.add_init_script("window.__cspViolations=[]; document.addEventListener('securitypolicyviolation', e=>window.__cspViolations.push(e.violatedDirective));")
                 response = page.goto(origin + '/index.html', wait_until='networkidle')
-                assert response and response.ok, 'Entry point failed'
+                assert response and response.ok
                 csp = page.locator('meta[http-equiv="Content-Security-Policy"]').get_attribute('content') or ''
                 directives = {part.strip().split()[0]: part.strip().split()[1:] for part in csp.split(';') if part.strip()}
                 for key in ('connect-src', 'object-src', 'base-uri', 'form-action'):
                     assert directives.get(key) == ["'none'"], 'Missing restrictive CSP: ' + key
-                assert page.locator('body').is_visible(), 'Page body not visible'
+                assert page.locator('h1').inner_text() == 'Сводка'
+                assert page.locator('html').get_attribute('data-theme') == theme
+                for tab in ('clients','atx','fun','wlpart','wlset','team','sup','dash'):
+                    page.locator('[data-view="'+tab+'"]').click()
+                    assert page.locator('#main h1').is_visible()
+                page.locator('[data-view="clients"]').click()
+                page.locator('#search').fill('DEMO-C001')
+                assert page.locator('[data-detail^="client:"]').count() == 1
+                page.locator('[data-detail="client:DEMO-C001"]').click()
+                assert 'Алексей' in page.locator('h1').inner_text()
+                page.locator('[data-act="edit-client"]').click()
+                page.locator('#f-name').fill('Тестовый клиент')
+                page.locator('[data-act="save"]').click()
+                assert 'Тестовый клиент' in page.locator('h1').inner_text()
+                page.locator('[data-view="atx"]').click()
+                page.locator('[data-detail^="tx:"]').first.click()
+                assert page.locator('dialog').is_visible()
+                page.keyboard.press('Escape')
+                assert not page.locator('dialog').is_visible()
+                page.locator('#theme').click()
+                assert page.locator('html').get_attribute('data-theme') != theme
                 errors.extend(page.evaluate('window.__cspViolations'))
                 assert not errors, errors
                 print(f'PASS: {width}px / {theme}')
