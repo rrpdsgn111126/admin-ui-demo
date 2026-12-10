@@ -105,38 +105,71 @@ try:
                 reset.click()
                 assert needs.get_attribute('aria-pressed') == 'false' and not reset.is_visible()
                 assert page.locator('[data-staff]').count() == 8
-                # T-01.2: centered modal, multi-select, independent removals and cancel.
-                page.locator('[data-tact="filter-toggle"]').click()
+                # Team filter accordions: collapse, multiple categories, clear and apply.
+                trigger = page.locator('[data-tact="filter-toggle"]')
+                trigger.click()
                 dialog = page.locator('dialog')
                 assert dialog.is_visible()
                 box = dialog.bounding_box()
                 assert abs(box['x'] + box['width']/2 - page.viewport_size['width']/2) < 20
                 assert abs(box['y'] + box['height']/2 - page.viewport_size['height']/2) < 20
+                assert dialog.locator('[data-tact="filter-expand"][aria-expanded="false"]').count() == 5
+                assert dialog.locator('.tm-filterchip:visible').count() == 0
+                assert dialog.locator('.tm-filterclear:visible').count() == 0
+                job = dialog.locator('[data-tact="filter-expand"][data-tid="job"]')
+                role = dialog.locator('[data-tact="filter-expand"][data-tid="role"]')
+                job.click()
+                role.click()
+                assert job.get_attribute('aria-expanded') == 'true' and role.get_attribute('aria-expanded') == 'true'
                 tester = dialog.locator('[data-tact="filter-value"][data-tid="job:Тестировщик"]')
-                tester.click()
-                assert tester.get_attribute('aria-pressed') == 'true'
                 other = dialog.locator('[data-tact="filter-value"][data-tid^="job:"]').filter(has_not_text='Тестировщик').first
+                clear_job = dialog.locator('[data-tact="filter-clear-group"][data-tid="job"]')
+                clear_role = dialog.locator('[data-tact="filter-clear-group"][data-tid="role"]')
+                tester.click()
                 other.click()
                 assert tester.get_attribute('aria-pressed') == 'true' and other.get_attribute('aria-pressed') == 'true'
+                assert clear_job.is_visible() and not clear_role.is_visible()
+                assert clear_job.inner_text() == 'Очистить'
+                assert job.locator('.tm-filtergroupcount').inner_text() == '2'
+                role_choice = dialog.locator('[data-tact="filter-value"][data-tid^="role:"]').first
+                role_choice.click()
+                assert clear_role.is_visible()
+                job.click()
+                assert not tester.is_visible() and clear_job.is_visible()
+                clear_job.click()
+                assert not clear_job.is_visible() and clear_role.is_visible()
+                assert job.evaluate('(e) => e === document.activeElement')
+                clear_role.click()
+                job.click()
+                tester.click()
+                other.click()
                 assert page.locator('[data-staff]').count() == 8
                 dialog.locator('[data-tact="filter-apply"]').click()
-                assert page.locator('.tm-activefilters [data-tact="filter-remove"]').count() == 2
-                page.locator('[data-tact="filter-remove"][data-tid="job:Тестировщик"]').click()
-                assert page.locator('.tm-activefilters [data-tact="filter-remove"]').count() == 1
-                page.locator('[data-tact="filter-toggle"]').click()
-                dialog.locator('[data-tact="filter-clear-group"][data-tid="job"]').click()
-                assert dialog.locator('[data-tact="filter-value"][aria-pressed="true"]').count() == 0
+                assert trigger.locator('.tm-count').inner_text() == '2'
+                assert page.locator('.tm-activefilters').count() == 0
+                assert page.locator('[data-tact="filter-remove"]').count() == 0
+                trigger.click()
+                assert not tester.is_visible() and clear_job.is_visible()
+                job.click()
+                assert tester.get_attribute('aria-pressed') == 'true'
+                other.click()
+                assert job.locator('.tm-filtergroupcount').inner_text() == '1'
+                dialog.locator('[data-tact="filter-apply"]').click()
+                assert trigger.locator('.tm-count').inner_text() == '1'
+                assert page.locator('[data-staff]').count() == 1
+                trigger.click()
+                clear_job.click()
+                assert not clear_job.is_visible()
                 page.keyboard.press('Escape')
                 assert not dialog.is_visible()
-                assert page.locator('.tm-activefilters [data-tact="filter-remove"]').count() == 1
-                page.locator('[data-tact="filter-toggle"]').click()
+                assert trigger.locator('.tm-count').inner_text() == '1'
+                trigger.click()
                 dialog.locator('[data-tact="filter-clear-draft"]').click()
-                tester.click()
+                assert dialog.locator('.tm-filterclear:visible').count() == 0
                 dialog.locator('[data-tact="filter-apply"]').click()
-                assert page.locator('[data-staff]').count() == 1
-                page.locator('[data-tact="filter-remove"]').click()
+                assert trigger.locator('.tm-count').count() == 0
                 assert page.locator('[data-staff]').count() == 8
-                page.locator('[data-tact="filter-toggle"]').click()
+                trigger.click()
                 dialog.locator('.icon-close').click()
                 assert not dialog.is_visible()
                 page.locator('[data-tact="staff-view"][data-tid="s6"]').click()
