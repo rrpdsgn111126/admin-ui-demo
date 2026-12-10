@@ -114,7 +114,7 @@ try:
                 assert abs(box['x'] + box['width']/2 - page.viewport_size['width']/2) < 20
                 assert abs(box['y'] + box['height']/2 - page.viewport_size['height']/2) < 20
                 assert dialog.locator('[data-tact="filter-expand"][aria-expanded="false"]').count() == 5
-                assert dialog.locator('.tm-filterchip:visible').count() == 0
+                assert dialog.locator('.toggle-chip:visible').count() == 0
                 assert dialog.locator('.tm-filterclear:visible').count() == 0
                 job = dialog.locator('[data-tact="filter-expand"][data-tid="job"]')
                 role = dialog.locator('[data-tact="filter-expand"][data-tid="role"]')
@@ -130,6 +130,10 @@ try:
                 assert tester.get_attribute('aria-pressed') == 'true' and other.get_attribute('aria-pressed') == 'true'
                 assert clear_job.is_visible() and not clear_role.is_visible()
                 assert clear_job.inner_text() == 'Очистить'
+                assert clear_job.locator('svg').count() == 1
+                assert clear_job.bounding_box()['x'] + clear_job.bounding_box()['width'] <= job.locator('svg').bounding_box()['x']
+                assert tester.evaluate('(e) => getComputedStyle(e).borderRadius') == '999px'
+                assert tester.evaluate('(e) => e.classList.contains("toggle-chip")')
                 assert job.locator('.tm-filtergroupcount').inner_text() == '2'
                 role_choice = dialog.locator('[data-tact="filter-value"][data-tid^="role:"]').first
                 role_choice.click()
@@ -246,6 +250,19 @@ try:
                 assert not page.locator('dialog').is_visible()
                 page.locator('#theme').click()
                 assert page.locator('html').get_attribute('data-theme') != theme
+                page.goto(origin + '/index.html#design-system', wait_until='networkidle')
+                page.locator('[data-ds-tab="components"]').click()
+                page.locator('[data-ds-category="navigation"]').click()
+                chips = page.locator('#ds-navigation .toggle-chip')
+                assert chips.count() == 3
+                assert chips.nth(0).get_attribute('aria-pressed') == 'false'
+                assert chips.nth(1).get_attribute('aria-pressed') == 'true'
+                assert chips.nth(0).evaluate('(e) => getComputedStyle(e).borderRadius') == '999px'
+                chips.nth(0).click()
+                assert chips.nth(0).get_attribute('aria-pressed') == 'true'
+                assert chips.nth(1).get_attribute('aria-pressed') == 'true'
+                chips.nth(1).click()
+                assert chips.nth(1).get_attribute('aria-pressed') == 'false'
                 errors.extend(page.evaluate('window.__cspViolations'))
                 assert not errors, errors
                 print(f'PASS: {width}px / {theme}')

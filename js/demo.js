@@ -12,6 +12,7 @@ const tr=(cells,detail='')=>'<tr'+(detail?' data-detail="'+esc(detail)+'" tabind
 const pair=(k,v)=>'<div class="detail-pair"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';
 const person=c=>'<div class="person"><span class="demo-avatar">'+esc(c.name.split(' ').slice(0,2).map(x=>x[0]).join(''))+'</span><span class="stack"><b>'+esc(c.name)+'</b><small>'+esc(c.email)+'</small></span></div>';
 function uiCloseIcon(){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';}
+function uiToggleChip(label,pressed=false,attrs=''){return '<button type="button" class="toggle-chip" aria-pressed="'+Boolean(pressed)+'" '+attrs+'>'+esc(label)+'</button>';}
 function uiCloseButton(label,attrs='',extra=''){return '<button type="button" class="icon-close'+(extra?' '+extra:'')+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" '+attrs+'>'+uiCloseIcon()+'</button>';}
 const search=placeholder=>'<div class="demo-searchfield"><input class="search" id="search" type="search" placeholder="'+esc(placeholder)+'" aria-label="Поиск" value="'+esc(S.query)+'">'+uiCloseButton('Очистить поиск','id="search-clear" data-act="clear-search"'+(S.query?'':' hidden'))+'</div>';
 const brandSelect=()=>'<select class="select" id="brand" aria-label="Бренд">'+['Все',...D.brands.map(b=>b.name)].map(x=>'<option'+(x===S.brand?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>';

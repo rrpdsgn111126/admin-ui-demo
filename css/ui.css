@@ -457,3 +457,5 @@ button.sv-c:hover{background:var(--n50)}
 .dash-head.mkh-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
 .block.kl-new.kd-b{overflow:visible}
 html.gf-open .gf-act{display:none}
+/* Shared multi-select toggle chip */
+.toggle-chip{display:inline-flex;align-items:center;min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--n100);color:var(--n900);font-size:14px;text-align:left}.toggle-chip[aria-pressed=true]{background:var(--brand);color:#161514;border-color:var(--brand);font-weight:600}.toggle-chip:hover{border-color:var(--n500)}.toggle-chip:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
