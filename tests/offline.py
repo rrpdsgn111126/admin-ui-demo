@@ -53,21 +53,22 @@ try:
                 assert page.locator('[data-staff="s1"] [data-tact="keys"]').count() == 0
                 page.locator('[data-tact="staff-view"][data-tid="s1"]').click()
                 card = page.locator('dialog')
-                assert card.locator('.tm-cardsubtitle').get_by_text('Руководитель', exact=True).is_visible()
-                assert card.locator('.tm-cardsubtitle .status.ok').inner_text() == 'Активен'
+                assert card.locator('.tm-cardhead [data-staff-role="owner"]').is_visible()
+                assert card.locator('.tm-cardtitle .status.ok').inner_text() == 'Активен'
                 assert card.locator('.tm-staffcard').get_by_text('Руководитель', exact=True).count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Статус', exact=True).count() == 0
-                assert card.locator('.tm-cardjob span').evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
+                assert card.locator('.tm-cardjob').count() == 0
                 assert card.locator('.tm-staffcard .detail-pair b').first.evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
                 # T-01.6: contact, protected own access, transient scrollbar.
                 assert card.locator('.tm-cardhead a.tm-cardemail').get_attribute('href') == 'mailto:owner@example.invalid'
                 assert card.locator('.tm-staffcard').get_by_text('owner@example.invalid', exact=True).count() == 0
                 assert card.locator('.tm-cardtitle [data-tact="card-edit"]').is_visible()
+                assert card.locator('.tm-cardemailrow [data-tact="card-edit"]').is_visible()
                 assert card.locator('[data-tid="s1:role"][data-tact="card-edit"]').count() == 0
                 assert card.evaluate("(e)=>getComputedStyle(e).scrollbarColor") == 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)'
                 card.evaluate("(e)=>{e.scrollTop=20;e.dispatchEvent(new Event('scroll'));}")
                 assert card.evaluate("(e)=>e.classList.contains('ui-scrolling')")
-                page.wait_for_function("!document.querySelector('dialog').classList.contains('ui-scrolling')")
+                page.wait_for_function("() => !document.querySelector('dialog').classList.contains('ui-scrolling')")
                 assert card.get_by_text('Способ входа', exact=True).is_visible()
                 assert card.get_by_text('MacBook', exact=True).is_visible()
                 assert card.get_by_text('iPhone', exact=True).is_visible()
@@ -250,23 +251,29 @@ try:
                 assert pencil.bounding_box()['width'] == 36
                 assert pencil.locator('svg').bounding_box()['width'] == 16
                 assert card.locator('.tm-cardtitle [data-tid="s10:name"]').is_visible()
-                assert card.locator('.tm-cardjob [data-tid="s10:job"]').is_visible()
-                assert card.locator('.tm-cardsubtitle .status.warn').inner_text() == 'Нужно действие'
+                assert card.locator('.tm-cardjob').count() == 0
+                assert card.locator('.tm-cardtitle .status.warn').inner_text() == 'Нужно действие'
+                assert pencil.evaluate("(e)=>e.previousElementSibling.tagName === 'H2'")
                 assert card.locator('.tm-staffcard .detail-pair > span').first.evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
-                # T-01.4: edit fields in the same dialog, validation and cancel.
-                assert card.locator('h3').get_by_text('Вход', exact=True).count() == 0
+                # Card changes are staged until the single save action.
+                save_card = card.locator('[data-tact="card-save-all"]')
+                assert not save_card.is_visible()
                 card.locator('[data-tact="card-edit"][data-tid="s10:name"]').click()
-                card.locator('#tm-cardinput').fill('')
-                card.locator('[data-tact="card-save"]').click()
+                card.locator('#tm-card-name').fill('')
+                assert save_card.is_visible()
+                save_card.click()
                 assert card.locator('#tm-carderror').inner_text() == 'Укажите имя.'
-                card.locator('#tm-cardinput').fill('Обновлённый Демо')
-                card.locator('[data-tact="card-save"]').click()
+                card.locator('#tm-card-name').fill('Обновлённый Демо')
+                assert page.locator('[data-staff="s10"]').get_by_text('Новый Демо', exact=True).count() == 1
+                save_card.click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Обновлённый Демо'
-                assert card.is_visible()
-                card.locator('[data-tact="card-edit"][data-tid="s10:job"]').click()
-                card.locator('#tm-cardinput').fill('Не сохранять')
-                card.locator('[data-tact="staff-card"]').click()
-                assert card.get_by_text('Не сохранять', exact=True).count() == 0
+                assert not save_card.is_visible()
+                card.locator('[data-tact="card-edit"][data-tid="s10:name"]').click()
+                card.locator('#tm-card-name').fill('Не сохранять')
+                card.locator('.icon-close').click()
+                page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Обновлённый Демо'
+                assert not save_card.is_visible()
                 # Assign a second role, validate effective permissions and employee history.
                 card.locator('[data-tact="staff-role-picker"]').click()
                 assert card.locator('#tm-add-role option[value="owner"]').is_disabled()
@@ -275,6 +282,8 @@ try:
                 card.locator('[data-tact="staff-role-add"]').click()
                 assert card.locator('[data-staff-role]').count() == 2
                 assert card.get_by_text('Воронка · Правка', exact=False).is_visible()
+                assert page.locator('[data-staff="s10"] .tm-rowroles .tm-tag').count() == 1
+                save_card.click()
                 assert page.locator('[data-staff="s10"] .tm-rowroles .tm-tag').count() == 2
                 card.locator('[data-tact="staff-history"]').click()
                 assert card.locator('#demo-modal-title').inner_text() == 'История изменений'
@@ -292,10 +301,17 @@ try:
                 card.locator('[data-tact="staff-role-remove"][data-tid="s10:r2"]').click()
                 assert card.locator('[data-staff-role]').count() == 1
                 assert card.locator('[data-tact="staff-role-remove"]').count() == 0
+                save_card.click()
                 card.locator('[data-tact="staff-history"]').click()
                 assert card.locator('.tm-staffhistory tbody tr').count() == 4
                 assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Аналитик', exact=True).is_visible()
                 card.locator('[data-tact="staff-card"]').click()
+                card.locator('[data-tact="disable"]').click()
+                assert card.get_by_text('потеряет доступ', exact=False).is_visible()
+                assert card.locator('[data-act="save"]').inner_text() == 'Отключить'
+                card.locator('[data-act="close"]').last.click()
+                assert page.locator('[data-staff="s10"]').is_visible()
+                page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
                 card.locator('[data-tact="disable"]').click()
                 page.locator('[data-act="save"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
@@ -315,34 +331,33 @@ try:
                 assert page.locator('#tm-loglist tbody tr').count() == 6
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
-                card.locator('[data-tact="card-edit"][data-tid="s5:telegram"]').click()
-                card.locator('#tm-cardinput').fill('demo_support')
-                card.locator('[data-tact="card-save"]').click()
-                assert card.get_by_text('@demo_support', exact=True).is_visible()
-                card.locator('[data-tact="card-edit"][data-tid="s5:telegramId"]').click()
-                card.locator('#tm-cardinput').fill('bad')
-                card.locator('[data-tact="card-save"]').click()
+                assert card.locator('#tm-card-telegram').get_attribute('placeholder') == '@username'
+                assert card.locator('#tm-card-telegramId').get_attribute('placeholder') == 'Не задан'
+                assert not save_card.is_visible()
+                card.locator('#tm-card-telegram').fill('demo_support')
+                card.locator('#tm-card-telegramId').fill('bad')
+                save_card.click()
                 assert card.locator('#tm-carderror').is_visible()
-                card.locator('#tm-cardinput').fill('10000001')
-                card.locator('[data-tact="card-save"]').click()
-                assert card.get_by_text('10000001', exact=True).is_visible()
-                card.locator('[data-tact="card-edit"][data-tid="s5:ips"]').click()
+                card.locator('#tm-card-telegramId').fill('10000001')
                 assert not card.locator('#tm-card-restrict').is_checked()
-                assert card.locator('#tm-cardinput').is_disabled()
+                assert not card.locator('#tm-card-ips').is_visible()
                 card.locator('#tm-card-restrict').check()
-                card.locator('[data-tact="card-save"]').click()
+                save_card.click()
                 assert card.locator('#tm-carderror').is_visible()
-                card.locator('#tm-cardinput').fill('192.0.2.10')
-                card.locator('[data-tact="card-save"]').click()
-                assert card.get_by_text('192.0.2.10', exact=True).is_visible()
-                card.locator('[data-tact="card-edit"][data-tid="s5:ips"]').click()
-                card.locator('#tm-card-restrict').uncheck()
-                card.locator('[data-tact="card-save"]').click()
-                assert card.get_by_text('Без ограничений', exact=True).is_visible()
-                card.locator('[data-tact="card-edit"][data-tid="s5:way"]').click()
-                card.locator('#tm-cardinput').select_option('Ключ')
-                card.locator('[data-tact="card-save"]').click()
+                card.locator('#tm-card-ips').fill('192.0.2.10')
+                card.locator('[data-tact="card-edit"][data-tid="s5:email"]').click()
+                card.locator('#tm-card-email').fill('support2@example.invalid')
+                card.locator('#tm-card-way').select_option('Ключ')
+                save_card.click()
+                assert card.locator('#tm-card-telegram').input_value() == '@demo_support'
+                assert card.locator('#tm-card-telegramId').input_value() == '10000001'
+                assert card.locator('#tm-card-ips').input_value() == '192.0.2.10'
+                assert card.locator('.tm-cardemail').inner_text() == 'support2@example.invalid'
                 assert card.get_by_role('button', name='Ссылка на ключ').is_visible()
+                assert not save_card.is_visible()
+                card.locator('#tm-card-restrict').uncheck()
+                save_card.click()
+                assert card.locator('#tm-address-label').inner_text() == 'С любого адреса'
                 card.locator('.icon-close').click()
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
