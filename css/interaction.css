@@ -1,0 +1,11 @@
+/* Shared hover: one effect for controls and clickable rows. */
+:root{--hover-opacity:.82;--hover-duration:150ms;--hover-easing:ease-out}
+@media (hover:hover) and (pointer:fine){
+  :is(button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab],[role=checkbox],[role=switch],.backbtn,.lc-sw2,.wb-c):not(:disabled,[aria-disabled=true],[aria-busy=true],[readonly],[inert],[inert] *,[aria-disabled=true] *,[data-detail],[data-staff],[data-trole],.wrow,.al.tap,.tile.vd-go),
+  label:has(input:is([type=checkbox],[type=radio]):not(:disabled,[aria-disabled=true])),
+  :is([data-detail],[data-staff]:not(.tm-header),[data-trole],.wrow,.al.tap,.tile.vd-go):not([aria-disabled=true],[aria-busy=true],[inert],[inert] *,[aria-disabled=true] *){transition:filter var(--hover-duration) var(--hover-easing)}
+  :is(button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab],[role=checkbox],[role=switch],.backbtn,.lc-sw2,.wb-c):not(:disabled,[aria-disabled=true],[aria-busy=true],[readonly],[inert],[inert] *,[aria-disabled=true] *,[data-detail],[data-staff],[data-trole],.wrow,.al.tap,.tile.vd-go):not(label input:is([type=checkbox],[type=radio])):hover,
+  label:has(input:is([type=checkbox],[type=radio]):not(:disabled,[aria-disabled=true])):not([inert],[inert] *,[aria-disabled=true],[aria-disabled=true] *):hover,
+  :is([data-detail],[data-staff]:not(.tm-header),[data-trole],.wrow,.al.tap,.tile.vd-go):not([aria-disabled=true],[aria-busy=true],[inert],[inert] *,[aria-disabled=true] *):hover:not(:has(:is(button,a[href],input,select,textarea,summary,[role=button],[role=link],label):hover)){filter:opacity(var(--hover-opacity))}
+}
+@media(prefers-reduced-motion:reduce){:root{--hover-duration:0ms}}

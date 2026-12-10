@@ -340,6 +340,47 @@ try:
                 assert chips.nth(1).get_attribute('aria-pressed') == 'true'
                 chips.nth(1).click()
                 assert chips.nth(1).get_attribute('aria-pressed') == 'false'
+
+                # Shared hover: stable geometry, uniform fade, no disabled/nested fade.
+                def assert_hover(el):
+                    page.mouse.move(0, 0)
+                    page.wait_for_function("(e) => getComputedStyle(e).filter === 'none'", arg=el.element_handle())
+                    before = el.evaluate("(e) => {const s=getComputedStyle(e);const r=e.getBoundingClientRect();return [s.backgroundColor,s.borderColor,s.color,s.boxShadow,r.width,r.height]}")
+                    el.hover()
+                    page.wait_for_function("(e) => getComputedStyle(e).filter === 'opacity(0.82)'", arg=el.element_handle())
+                    assert el.evaluate("(e) => getComputedStyle(e).transitionDuration") == '0.15s'
+                    assert el.evaluate("(e) => {const s=getComputedStyle(e);const r=e.getBoundingClientRect();return [s.backgroundColor,s.borderColor,s.color,s.boxShadow,r.width,r.height]}") == before
+                    page.mouse.move(0, 0)
+                    page.wait_for_function("(e) => getComputedStyle(e).filter === 'none'", arg=el.element_handle())
+
+                assert_hover(chips.nth(0))
+                assert_hover(page.locator('[data-ds-tab="components"]'))
+                assert_hover(page.locator('#theme'))
+                page.locator('[data-ds-category="buttons"]').click()
+                assert_hover(page.locator('#ds-buttons .action').first)
+                assert_hover(page.locator('#ds-buttons .secondary').first)
+                disabled = page.locator('#ds-buttons button:disabled').first
+                disabled.hover(force=True)
+                assert disabled.evaluate("(e) => getComputedStyle(e).filter") == 'none'
+                page.locator('[data-ds-category="forms"]').click()
+                assert_hover(page.locator('#ds-name'))
+                assert_hover(page.locator('#ds-select'))
+                page.locator('[data-ds-category="tables"]').click()
+                assert_hover(page.locator('#ds-search'))
+                page.locator('[data-ds-tab="tokens"]').click()
+                page.locator('[data-ds-category="type"]').click()
+                assert_hover(page.locator('#ds-type summary').first)
+                page.goto(origin + '/index.html', wait_until='networkidle')
+                page.locator('[data-view="clients"]').click()
+                row = page.locator('[data-detail^="client:"]').first
+                row.locator('td').first.hover()
+                page.wait_for_function("(e) => getComputedStyle(e).filter === 'opacity(0.82)'", arg=row.element_handle())
+                page.locator('[data-view="team"]').click()
+                staff = page.locator('[data-staff]').first
+                assert_hover(staff.locator('button.tm-person').first)
+                assert staff.evaluate("(e) => getComputedStyle(e).filter") == 'none'
+                page.emulate_media(reduced_motion='reduce')
+                assert page.locator('#theme').evaluate("(e) => getComputedStyle(e).transitionDuration") == '0s'
                 errors.extend(page.evaluate('window.__cspViolations'))
                 assert not errors, errors
                 print(f'PASS: {width}px / {theme}')
