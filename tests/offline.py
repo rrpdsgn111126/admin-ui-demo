@@ -70,24 +70,33 @@ try:
                 assert card.evaluate("(e)=>e.classList.contains('ui-scrolling')")
                 page.wait_for_function("() => !document.querySelector('dialog').classList.contains('ui-scrolling')")
                 assert card.get_by_text('Способ входа', exact=True).is_visible()
-                assert card.get_by_text('MacBook', exact=True).is_visible()
-                assert card.get_by_text('iPhone', exact=True).is_visible()
-                card.get_by_role('button', name='Demo One', exact=True).click()
-                assert card.locator('#demo-modal-title').inner_text() == 'Demo One'
-                assert card.get_by_text('Клиенты', exact=True).is_visible()
+                card.get_by_role('button', name='Ключи · 2').click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Ключи · owner@example.invalid'
+                assert card.get_by_text('MacBook · Chrome', exact=True).is_visible()
+                assert card.get_by_text('iPhone · Safari', exact=True).is_visible()
+                assert card.get_by_role('button', name='Отозвать').count() == 0
                 card.get_by_role('button', name='К сотруднику').click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Александр Дёмин'
-                card.locator('.icon-close').click()
-                page.locator('[data-tact="led"][data-tid="s1"]').click()
+                card.get_by_role('link', name='Demo One', exact=True).click()
+                assert page.locator('#main h1').inner_text() == 'Бренды · White Label'
                 assert card.locator('#demo-modal-title').inner_text() == 'Demo One'
-                page.keyboard.press('Escape')
-                page.locator('[data-tact="led"][data-tid="s2"]').click()
+                card.locator('.icon-close').click()
+                page.locator('[data-view="team"]').click()
+                brandrow = page.locator('[data-staff="s2"] .tm-brandchips')
+                assert brandrow.get_by_role('link').count() == 2
+                assert brandrow.get_by_role('button', name='+1').is_visible()
+                brandrow.get_by_role('button', name='+1').click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Бренды сотрудника'
-                card.get_by_role('button', name='Demo Three', exact=True).click()
+                assert card.locator('.tm-brandchips a').count() == 3
+                card.get_by_role('link', name='Demo Three', exact=True).click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Demo Three'
                 assert card.get_by_text('На проверке', exact=True).is_visible()
-                card.get_by_role('button', name='К списку брендов').click()
-                assert card.get_by_role('button', name='Demo Two', exact=True).is_visible()
+                card.locator('.icon-close').click()
+                page.locator('[data-view="team"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
+                card.get_by_role('button', name='+1').click()
+                assert card.locator('.tm-brandchips a').count() == 3
+                card.get_by_role('button', name='К сотруднику').click()
                 card.locator('.icon-close').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
                 assert card.get_by_text('Ключи не используются', exact=True).is_visible()
@@ -105,6 +114,8 @@ try:
                     assert search.input_value() == '' and page.locator('[data-staff]').count() == 8
                     assert not clear.is_visible() and search.evaluate('(e) => e === document.activeElement')
                 assert page.locator('.tm-filterbar [data-tact="needs"]').is_visible()
+                assert page.locator('.tm-filtertrigger').evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
+                assert page.locator('[data-tact="needs"]').evaluate("(e)=>getComputedStyle(e).backgroundColor") != page.locator('[data-tact="off"]').evaluate("(e)=>getComputedStyle(e).backgroundColor")
                 needs = page.locator('[data-tact="needs"]')
                 needs.click()
                 assert needs.get_attribute('aria-pressed') == 'true'
@@ -361,6 +372,10 @@ try:
                 card.locator('.icon-close').click()
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
+                card.get_by_role('button', name='Ключи · 1').click()
+                assert card.get_by_text('Windows · Chrome', exact=True).is_visible()
+                assert card.get_by_text('Привязан:', exact=False).is_visible()
+                assert card.get_by_role('button', name='Ещё ключ').is_visible()
                 card.get_by_role('button', name='Отозвать', exact=True).click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Отозвать ключ'
                 card.locator('[data-tact="key-revoke"]').click()
