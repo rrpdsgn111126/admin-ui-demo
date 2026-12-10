@@ -105,6 +105,21 @@ try:
                 reset.click()
                 assert needs.get_attribute('aria-pressed') == 'false' and not reset.is_visible()
                 assert page.locator('[data-staff]').count() == 8
+                # Quick filters share a style, sit together, and remain mutually exclusive.
+                disabled_filter = page.locator('[data-tact="off"]')
+                assert disabled_filter.is_visible()
+                assert disabled_filter.evaluate('(e) => e.classList.contains("tm-needs")')
+                assert disabled_filter.bounding_box()['x'] >= needs.bounding_box()['x'] + needs.bounding_box()['width']
+                assert abs(disabled_filter.bounding_box()['y'] - needs.bounding_box()['y']) < 2
+                needs.click()
+                disabled_filter.click()
+                assert disabled_filter.get_attribute('aria-pressed') == 'true'
+                assert needs.get_attribute('aria-pressed') == 'false'
+                assert page.locator('[data-staff]').count() == 1
+                assert page.locator('[data-tact="off-clear"] svg').count() == 1
+                page.locator('[data-tact="off-clear"]').click()
+                assert disabled_filter.get_attribute('aria-pressed') == 'false'
+                assert page.locator('[data-staff]').count() == 8
                 # Team filter accordions: collapse, multiple categories, clear and apply.
                 trigger = page.locator('[data-tact="filter-toggle"]')
                 trigger.click()
@@ -116,6 +131,10 @@ try:
                 assert dialog.locator('[data-tact="filter-expand"][aria-expanded="false"]').count() == 5
                 assert dialog.locator('.toggle-chip:visible').count() == 0
                 assert dialog.locator('.tm-filterclear:visible').count() == 0
+                draft_reset = dialog.locator('[data-tact="filter-clear-draft"]')
+                inline_reset = page.locator('[data-tact="filter-clear-all"]')
+                assert not draft_reset.is_visible() and not inline_reset.is_visible()
+                assert dialog.get_by_role('button', name='Отмена', exact=True).count() == 0
                 job = dialog.locator('[data-tact="filter-expand"][data-tid="job"]')
                 role = dialog.locator('[data-tact="filter-expand"][data-tid="role"]')
                 job.click()
@@ -130,6 +149,8 @@ try:
                 assert tester.get_attribute('aria-pressed') == 'true' and other.get_attribute('aria-pressed') == 'true'
                 assert clear_job.is_visible() and not clear_role.is_visible()
                 assert clear_job.inner_text() == 'Очистить'
+                assert draft_reset.is_visible() and draft_reset.inner_text() == 'Очистить всё'
+                assert draft_reset.locator('svg path').get_attribute('d') == clear_job.locator('svg path').get_attribute('d')
                 assert clear_job.locator('svg').count() == 1
                 assert clear_job.bounding_box()['x'] + clear_job.bounding_box()['width'] <= job.locator('svg').bounding_box()['x']
                 assert tester.evaluate('(e) => getComputedStyle(e).borderRadius') == '999px'
@@ -150,6 +171,9 @@ try:
                 assert page.locator('[data-staff]').count() == 8
                 dialog.locator('[data-tact="filter-apply"]').click()
                 assert trigger.locator('.tm-count').inner_text() == '2'
+                assert inline_reset.is_visible() and inline_reset.inner_text() == 'Очистить всё'
+                assert inline_reset.bounding_box()['x'] >= trigger.bounding_box()['x'] + trigger.bounding_box()['width']
+                assert inline_reset.locator('svg path').get_attribute('d') == clear_job.locator('svg path').get_attribute('d')
                 assert page.locator('.tm-activefilters').count() == 0
                 assert page.locator('[data-tact="filter-remove"]').count() == 0
                 trigger.click()
@@ -168,11 +192,23 @@ try:
                 assert not dialog.is_visible()
                 assert trigger.locator('.tm-count').inner_text() == '1'
                 trigger.click()
-                dialog.locator('[data-tact="filter-clear-draft"]').click()
+                draft_reset.click()
+                assert not draft_reset.is_visible()
                 assert dialog.locator('.tm-filterclear:visible').count() == 0
                 dialog.locator('[data-tact="filter-apply"]').click()
                 assert trigger.locator('.tm-count').count() == 0
+                assert not inline_reset.is_visible()
                 assert page.locator('[data-staff]').count() == 8
+                trigger.click()
+                job.click()
+                tester.click()
+                dialog.locator('[data-tact="filter-apply"]').click()
+                assert inline_reset.is_visible()
+                inline_reset.click()
+                assert not inline_reset.is_visible() and page.locator('[data-staff]').count() == 8
+                trigger.click()
+                page.mouse.click(2, 2)
+                assert not dialog.is_visible()
                 trigger.click()
                 dialog.locator('.icon-close').click()
                 assert not dialog.is_visible()
