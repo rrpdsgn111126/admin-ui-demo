@@ -53,7 +53,12 @@ try:
                 assert page.locator('[data-staff="s1"] [data-tact="keys"]').count() == 0
                 page.locator('[data-tact="staff-view"][data-tid="s1"]').click()
                 card = page.locator('dialog')
-                assert card.get_by_text('Руководитель', exact=True).is_visible()
+                assert card.locator('.tm-cardsubtitle').get_by_text('Руководитель', exact=True).is_visible()
+                assert card.locator('.tm-cardsubtitle .status.ok').inner_text() == 'Активен'
+                assert card.locator('.tm-staffcard').get_by_text('Руководитель', exact=True).count() == 0
+                assert card.locator('.tm-staffcard').get_by_text('Статус', exact=True).count() == 0
+                assert card.locator('.tm-cardjob span').evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
+                assert card.locator('.tm-staffcard .detail-pair b').first.evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','600']
                 assert card.get_by_text('Способ входа', exact=True).is_visible()
                 assert card.get_by_text('MacBook', exact=True).is_visible()
                 assert card.get_by_text('iPhone', exact=True).is_visible()
@@ -230,6 +235,15 @@ try:
                 page.locator('[data-tact="save"]').click()
                 assert page.locator('dialog').get_by_text('new@example.invalid', exact=True).is_visible()
                 assert page.locator('dialog #tm-link').input_value() == 'DEMO-INVITE-s10'
+                # T-01.5: pencil size, leading position and shared typography.
+                pencil = card.locator('[data-tact="card-edit"][data-tid="s10:role"]')
+                assert pencil.bounding_box()['width'] == 36
+                assert pencil.locator('svg').bounding_box()['width'] == 16
+                assert pencil.evaluate("(e)=>e.nextElementSibling.tagName === 'B'")
+                assert card.locator('.tm-cardtitle [data-tid="s10:name"]').is_visible()
+                assert card.locator('.tm-cardjob [data-tid="s10:job"]').is_visible()
+                assert card.locator('.tm-cardsubtitle .status.warn').inner_text() == 'Нужно действие'
+                assert card.locator('.tm-staffcard .detail-pair > span').first.evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
                 # T-01.4: edit fields in the same dialog, validation and cancel.
                 assert card.locator('h3').get_by_text('Вход', exact=True).count() == 0
                 card.locator('[data-tact="card-edit"][data-tid="s10:name"]').click()

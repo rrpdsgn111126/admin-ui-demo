@@ -55,3 +55,24 @@
 
 /* Shared reset actions and adjacent staff status filters. */
 .tm-clearall{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none}.tm-clearall svg{flex:none;width:18px;height:18px;pointer-events:none}.tm-clearall[hidden]{display:none}.tm-filterreset-inline{padding:8px 12px}.tm-statusfilters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;max-width:100%}.tm-filterbar .tm-searchbox{flex:1 1 440px;min-width:0}.tm-filterbar .tm-searchbox .tm-filtertrigger{flex:none}.tm-needs:focus-visible,.tm-clearall:focus-visible{outline:2px solid var(--n500);outline-offset:2px}@media(max-width:640px){.tm-filterbar .tm-searchbox{flex-wrap:wrap}.tm-filterbar .tm-searchbox .search{flex-basis:50%}.tm-statusfilters{gap:6px}}
+
+/* T-01.5: shared typography and compact employee header. */
+.tm-cardhead,.tm-staffcard{font-size:var(--font-size-body);line-height:var(--font-line-body);font-weight:var(--font-weight-regular)}
+.tm-cardhead{flex:1;min-width:0;display:grid;gap:4px}
+.tm-cardhead+.icon-close{align-self:flex-start}
+.tm-cardtitle,.tm-cardsubtitle,.tm-cardjob{display:flex;align-items:center;gap:6px;min-width:0}
+.tm-cardtitle h2{min-width:0;overflow-wrap:anywhere}
+.tm-cardsubtitle{flex-wrap:wrap;gap:8px;color:var(--n500)}
+.tm-cardjob span{overflow-wrap:anywhere}
+.tm-pencil{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;flex:0 0 36px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--n500);cursor:pointer}
+.tm-pencil svg{width:16px;height:16px;flex:none;pointer-events:none}
+.tm-pencil:hover{background:var(--n100);color:var(--n900)}
+.tm-pencil:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
+.tm-cardhead .tm-cardeditor{margin:8px 0}
+.tm-staffcard .detail-pair>span:first-child{font-weight:var(--font-weight-regular)}
+.tm-staffcard .detail-pair b,.tm-staffcard h3{font-weight:var(--font-weight-semibold);font-size:var(--font-size-body);line-height:var(--font-line-body)}
+.tm-staffcard .tm-cardempty{font-size:var(--font-size-body);line-height:var(--font-line-body)}
+.tm-staffcard .tm-keyrow>span{font-weight:var(--font-weight-regular)}
+.tm-staffcard .detail-pair>span:first-child{flex:0 0 116px}
+.tm-staffcard .detail-pair>b{min-width:0;text-align:right;overflow-wrap:anywhere}
+.tm-cardhead .tm-cardeditor,.tm-staffcard .tm-cardeditor{font-size:var(--font-size-body);line-height:var(--font-line-body)}

@@ -41,7 +41,7 @@ function tCardCanEdit(s,k){
 }
 function tCardPencil(s,k){
  const label='Изменить: '+tCardLabels[k];
- return '<button type="button" class="icon-close tm-pencil" data-tact="card-edit" data-tid="'+esc(s.id+':'+k)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12L4 20z"/></svg></button>';
+ return '<button type="button" class="tm-pencil" data-tact="card-edit" data-tid="'+esc(s.id+':'+k)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12L4 20z"/></svg></button>';
 }
 function tCardEditor(s,k){
  const label=tCardLabels[k],v=k==='ips'?(s.ips||[]).join(', '):s[k]||'';
@@ -54,7 +54,7 @@ function tCardEditor(s,k){
 }
 function tCardRow(s,k,value,editing){
  const label=tCardLabels[k]||k,editable=tCardCanEdit(s,k);
- return '<div class="detail-pair tm-cardpair'+(editing===k?' tm-cardediting':'')+'"><span>'+esc(label)+'</span>'+(editing===k?tCardEditor(s,k):'<div class="tm-cardvalue"><b>'+esc(value||'—')+'</b>'+(editable&&!editing?tCardPencil(s,k):'')+'</div>')+'</div>';
+ return '<div class="detail-pair tm-cardpair'+(editing===k?' tm-cardediting':'')+'"><span>'+esc(label)+'</span>'+(editing===k?tCardEditor(s,k):'<div class="tm-cardvalue">'+(editable&&!editing?tCardPencil(s,k):'')+'<b>'+esc(value||'—')+'</b></div>')+'</div>';
 }
 function tCardSave(s,k,value){
  if(!tCardCanEdit(s,k))return 'Поле недоступно для редактирования.';
@@ -78,18 +78,26 @@ function tStaffCard(s,editing=''){
  const invite=TM.link?.id===s.id&&!s.disabled?'<div class="tm-cardinvite"><small>Учебный код приглашения</small><div class="tm-inline"><input class="field" readonly id="tm-link" aria-label="Учебный код" value="'+esc(TM.link.value)+'">'+tbtn('copy','Скопировать',s.id)+'</div><small>Код не открывает кабинет и не привязывает устройство.</small></div>':'';
  const loginActions=canKeys?tbtn('invite',s.keys.length?'Ещё ключ':'Ссылка на ключ',s.id):!s.self&&!s.disabled&&s.way==='Почта'?tbtn('guide',s.sent?'Письмо ещё раз':'Письмо со входом',s.id):'';
  const brands=s.brands?.length?'<div class="tm-cardbrands">'+s.brands.map((b,i)=>tbtn('brand',b,s.id+':'+i+':card','secondary')).join('')+'</div>':'<p class="tm-cardempty">Нет закреплённых брендов</p>';
- return tCardRow(s,'name',s.name,editing)+detailRows([['Почта',s.email]])+
- tCardRow(s,'job',tJob(s),editing)+tCardRow(s,'role',r?.name,editing)+detailRows([['Доступ',tRoleSections(r).join(', ')||'—'],['Статус',s.disabled?'Отключён':tNeedsAction(s)?'Нужно действие':'Активен']])+
+ return '<div class="tm-staffcard">'+detailRows([['Почта',s.email]])+
+ tCardRow(s,'role',r?.name,editing)+detailRows([['Доступ',tRoleSections(r).join(', ')||'—']])+
  tCardRow(s,'telegram',s.telegram,editing)+tCardRow(s,'telegramId',s.telegramId,editing)+
  (s.role==='warehouse'?detailRows([['Город склада',s.city||'—']]):'')+
  tCardRow(s,'ips',s.ips?.length?s.ips.join(', '):'Без ограничений',editing)+
  '<section class="tm-cardsection">'+tCardRow(s,'way',s.way,editing)+(s.way==='Почта'?'<p class="tm-cardempty">Входит по коду из письма</p>':'')+
  '<h3>Ключи · '+s.keys.length+'</h3>'+keyRows+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite+'</section>'+
- '<section class="tm-cardsection"><h3>Бренды</h3>'+brands+'</section>';
+ '<section class="tm-cardsection"><h3>Бренды</h3>'+brands+'</section></div>';
+}
+function tStaffHeader(s,editing=''){
+ const status=s.disabled?badge('Отключён'):tNeedsAction(s)?'<span class="status warn">Нужно действие</span>':badge('Активен');
+ const pencil=k=>!editing&&tCardCanEdit(s,k)?tCardPencil(s,k):'';
+ return '<div class="tm-cardhead"><div class="tm-cardtitle">'+pencil('name')+'<h2 id="demo-modal-title">'+esc(s.name||s.email)+'</h2></div>'+
+ (editing==='name'?tCardEditor(s,'name'):'')+
+ '<div class="tm-cardsubtitle"><div class="tm-cardjob">'+pencil('job')+'<span>'+esc(tJob(s)||'Должность не указана')+'</span></div>'+status+'</div>'+
+ (editing==='job'?tCardEditor(s,'job'):'')+'</div>';
 }
 function tStaffModal(s,editing=''){
  const canEdit=!s.self&&!s.disabled&&s.role!=='warehouse';
- show(s.name||s.email,tStaffCard(s,editing),null,editing?'':canEdit?tbtn('disable','Отключить',s.id,'secondary'):s.disabled?tbtn('restore','Вернуть',s.id,'action'):'');
+ show(s.name||s.email,tStaffCard(s,editing),null,editing?'':canEdit?tbtn('disable','Отключить',s.id,'secondary'):s.disabled?tbtn('restore','Вернуть',s.id,'action'):'',tStaffHeader(s,editing));
  if(editing)$('#tm-cardinput')?.focus();
 }
 function tBrandsModal(s){
