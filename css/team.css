@@ -38,3 +38,16 @@
 .tm-filtergroup{min-width:0;border:0;margin:0;padding:0;border-bottom:1px solid var(--line-soft)}.tm-filtergroup:last-child{border-bottom:0}.tm-filtergroupcount{display:inline-flex;align-items:center;justify-content:center;min-width:22px;padding:2px 6px;border-radius:99px;background:var(--n100);color:var(--n900);font-size:12px;font-weight:500}.tm-filterchips{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 14px}.tm-filterchips[hidden],.tm-filterclear[hidden],.tm-filtergroupcount[hidden]{display:none}.tm-filterexpand:focus-visible,.tm-filterclear:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
 
 .tm-filterheading{position:relative;display:flex;align-items:center;min-height:48px}.tm-filterexpand{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;font-weight:600;padding:12px 30px 12px 0}.tm-filterheading:has(.tm-filterclear:not([hidden])) .tm-filterexpand{padding-right:136px}.tm-filterexpand svg{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--n500)}.tm-filterexpand[aria-expanded=true] svg{transform:translateY(-50%) rotate(180deg)}.tm-filterclear{position:absolute;right:30px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;padding:6px 8px;color:var(--n500);font-size:13px;border-radius:999px;white-space:nowrap}.tm-filterclear svg{width:16px;height:16px;flex:none;pointer-events:none}.tm-filterclear:hover{background:var(--n100);color:var(--n900)}
+
+/* T-01.4: edit individual staff attributes in the existing dialog. */
+.tm-cardpair{align-items:center;gap:12px}
+.tm-cardpair>span{flex:0 0 116px}
+.tm-cardvalue{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;flex:1}
+.tm-cardvalue b{min-width:0;text-align:right;overflow-wrap:anywhere}
+.tm-cardpair .tm-pencil{flex:none;color:var(--n500)}
+.tm-cardediting{align-items:flex-start;flex-wrap:wrap}
+.tm-cardediting>span{padding-top:10px}
+.tm-cardeditor{display:grid;gap:8px;flex:1 1 220px;min-width:0}
+.tm-cardeditor .tm-cardinput{width:100%;min-width:0}
+.tm-cardeditor .tm-error{margin:0}
+.tm-cardeditactions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
