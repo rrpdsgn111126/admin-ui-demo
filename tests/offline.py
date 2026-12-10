@@ -375,6 +375,30 @@ try:
                     page.mouse.move(0, 0)
                     page.wait_for_function("(e) => getComputedStyle(e).filter === 'none'", arg=el.element_handle())
 
+                # Access-level component catalog uses the same renderer as role editing.
+                page.locator('[data-ds-category="switches"]').click()
+                levels = page.locator('#ds-switches .tm-level')
+                assert levels.count() == 7
+                assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 7
+                client = levels.nth(1)
+                extras = page.locator('#ds-switches .tm-extra')
+                assert extras.is_visible()
+                assert extras.locator('input').first.is_checked()
+                assert_hover(client.get_by_role('button', name='Просмотр', exact=True))
+                client.get_by_role('button', name='Просмотр', exact=True).click()
+                assert not extras.is_visible()
+                assert client.get_by_role('button', name='Просмотр', exact=True).get_attribute('aria-pressed') == 'true'
+                client.get_by_role('button', name='Правка', exact=True).click()
+                assert extras.is_visible()
+                assert not extras.locator('input').first.is_checked()
+                extras.locator('input').first.check()
+                assert extras.locator('input').first.is_checked()
+                assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 7
+                page.locator('#ds-switches .toggle-chip').first.click()
+                assert page.locator('#ds-switches .toggle-chip').first.get_attribute('aria-pressed') == 'true'
+                page.locator('#ds-switches .ds-section-spec > summary').click()
+                assert page.locator('#ds-switches .ds-section-spec').get_attribute('open') is not None
+                page.locator('[data-ds-category="navigation"]').click()
                 assert_hover(chips.nth(0))
                 assert_hover(page.locator('[data-ds-tab="components"]'))
                 assert_hover(page.locator('#theme'))
