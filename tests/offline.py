@@ -73,15 +73,40 @@ try:
                 reset.click()
                 assert needs.get_attribute('aria-pressed') == 'false' and not reset.is_visible()
                 assert page.locator('[data-staff]').count() == 8
+                # T-01.2: centered modal, multi-select, independent removals and cancel.
                 page.locator('[data-tact="filter-toggle"]').click()
-                page.locator('[data-tfilter="job"]').select_option('Тестировщик')
-                page.locator('[data-tact="filter-apply"]').click()
+                dialog = page.locator('dialog')
+                assert dialog.is_visible()
+                box = dialog.bounding_box()
+                assert abs(box['x'] + box['width']/2 - page.viewport_size['width']/2) < 20
+                assert abs(box['y'] + box['height']/2 - page.viewport_size['height']/2) < 20
+                tester = dialog.locator('[data-tact="filter-value"][data-tid="job:Тестировщик"]')
+                tester.click()
+                assert tester.get_attribute('aria-pressed') == 'true'
+                other = dialog.locator('[data-tact="filter-value"][data-tid^="job:"]').filter(has_not_text='Тестировщик').first
+                other.click()
+                assert tester.get_attribute('aria-pressed') == 'true' and other.get_attribute('aria-pressed') == 'true'
+                assert page.locator('[data-staff]').count() == 8
+                dialog.locator('[data-tact="filter-apply"]').click()
+                assert page.locator('.tm-activefilters [data-tact="filter-remove"]').count() == 2
+                page.locator('[data-tact="filter-remove"][data-tid="job:Тестировщик"]').click()
+                assert page.locator('.tm-activefilters [data-tact="filter-remove"]').count() == 1
+                page.locator('[data-tact="filter-toggle"]').click()
+                dialog.locator('[data-tact="filter-clear-group"][data-tid="job"]').click()
+                assert dialog.locator('[data-tact="filter-value"][aria-pressed="true"]').count() == 0
+                page.keyboard.press('Escape')
+                assert not dialog.is_visible()
+                assert page.locator('.tm-activefilters [data-tact="filter-remove"]').count() == 1
+                page.locator('[data-tact="filter-toggle"]').click()
+                dialog.locator('[data-tact="filter-clear-draft"]').click()
+                tester.click()
+                dialog.locator('[data-tact="filter-apply"]').click()
                 assert page.locator('[data-staff]').count() == 1
                 page.locator('[data-tact="filter-remove"]').click()
                 assert page.locator('[data-staff]').count() == 8
                 page.locator('[data-tact="filter-toggle"]').click()
-                page.locator('[data-tact="filter-close"]').click()
-                assert not page.locator('.tm-filterpanel').is_visible()
+                dialog.locator('.icon-close').click()
+                assert not dialog.is_visible()
                 page.locator('[data-tact="staff-view"][data-tid="s6"]').click()
                 assert page.locator('dialog').is_visible()
                 assert page.locator('#demo-modal-title').inner_text() == 'Елена Демо'
