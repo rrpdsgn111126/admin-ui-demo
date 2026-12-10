@@ -20,6 +20,7 @@ function dsTypography(){const rows=[
  ['Заголовок детали','<h1 class="detail-title" data-ds-type>Заголовок детали</h1>'],
  ['Заголовок блока','<div class="block"><div class="bh"><h2 data-ds-type>Заголовок блока</h2></div></div>'],
  ['Основной текст','<p data-ds-type>Основной текст интерфейса</p>'],
+ ['Основной акцентный текст','<b data-ds-type>Основной акцентный текст</b>'],
  ['Вторичный текст','<small data-ds-type>Вторичная информация</small>'],
  ['Числовое значение','<b class="num detail-title" data-ds-type>$1,248.00</b>'],
  ['Метрика','<div class="tile"><div class="tv" data-ds-type>$1,248.00</div></div>'],
