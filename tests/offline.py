@@ -392,8 +392,10 @@ try:
                 assert page.locator('html').get_attribute('data-theme') != theme
                 page.goto(origin + '/index.html#design-system', wait_until='networkidle')
                 page.locator('[data-ds-tab="components"]').click()
-                page.locator('[data-ds-category="navigation"]').click()
-                chips = page.locator('#ds-navigation .toggle-chip')
+                page.locator('[data-ds-category="chips"]').click()
+                chips = page.locator('#ds-chips .toggle-chip')
+                assert page.locator('#ds-navigation .toggle-chip').count() == 0
+                assert page.locator('#ds-switches .toggle-chip').count() == 0
                 assert chips.count() == 3
                 assert chips.nth(0).get_attribute('aria-pressed') == 'false'
                 assert chips.nth(1).get_attribute('aria-pressed') == 'true'
@@ -435,12 +437,13 @@ try:
                 extras.locator('input').first.check()
                 assert extras.locator('input').first.is_checked()
                 assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 7
-                page.locator('#ds-switches .toggle-chip').first.click()
-                assert page.locator('#ds-switches .toggle-chip').first.get_attribute('aria-pressed') == 'true'
                 page.locator('#ds-switches .ds-section-spec > summary').click()
                 assert page.locator('#ds-switches .ds-section-spec').get_attribute('open') is not None
-                page.locator('[data-ds-category="navigation"]').click()
+                page.locator('[data-ds-category="chips"]').click()
+                assert chips.nth(0).get_attribute('aria-pressed') == 'true'
                 assert_hover(chips.nth(0))
+                page.locator('#ds-chips .ds-section-spec > summary').click()
+                assert page.locator('#ds-chips .ds-section-spec').get_attribute('open') is not None
                 assert_hover(page.locator('[data-ds-tab="components"]'))
                 assert_hover(page.locator('#theme'))
                 page.locator('[data-ds-category="buttons"]').click()
