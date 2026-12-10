@@ -46,33 +46,92 @@ try:
                     assert page.locator('#main h1').is_visible()
                 page.locator('[data-view="team"]').click()
                 assert page.locator('[data-staff]').count() == 8
+                # T-01.1: clear remains visible after blur; clearing preserves other filters.
+                search = page.locator('#tm-staffq')
+                clear = page.locator('[data-tact="clear-staff-search"]')
+                assert not clear.is_visible()
+                for _ in range(2):
+                    search.fill('no-such-employee')
+                    page.locator('h1').click()
+                    assert clear.is_visible() and page.locator('[data-staff]').count() == 0
+                    clear.click()
+                    assert search.input_value() == '' and page.locator('[data-staff]').count() == 8
+                    assert not clear.is_visible() and search.evaluate('(e) => e === document.activeElement')
+                assert page.locator('.tm-filterbar [data-tact="needs"]').is_visible()
+                needs = page.locator('[data-tact="needs"]')
+                needs.click()
+                assert needs.get_attribute('aria-pressed') == 'true'
+                assert page.locator('[data-staff]').count() == 1
+                assert page.locator('[data-staff="s6"]').is_visible()
+                reset = page.locator('[data-tact="needs-clear"]')
+                assert reset.is_visible()
+                assert reset.bounding_box()['width'] == 36 and reset.bounding_box()['height'] == 36
+                assert reset.locator('svg').bounding_box()['width'] == 20
+                search.fill('nothing')
+                clear.click()
+                assert needs.get_attribute('aria-pressed') == 'true' and page.locator('[data-staff]').count() == 1
+                reset.click()
+                assert needs.get_attribute('aria-pressed') == 'false' and not reset.is_visible()
+                assert page.locator('[data-staff]').count() == 8
+                page.locator('[data-tact="filter-toggle"]').click()
+                page.locator('[data-tfilter="job"]').select_option('Тестировщик')
+                page.locator('[data-tact="filter-apply"]').click()
+                assert page.locator('[data-staff]').count() == 1
+                page.locator('[data-tact="filter-remove"]').click()
+                assert page.locator('[data-staff]').count() == 8
+                page.locator('[data-tact="filter-toggle"]').click()
+                page.locator('[data-tact="filter-close"]').click()
+                assert not page.locator('.tm-filterpanel').is_visible()
+                page.locator('[data-tact="staff-view"][data-tid="s6"]').click()
+                assert page.locator('dialog').is_visible()
+                assert page.locator('#demo-modal-title').inner_text() == 'Елена Демо'
+                assert not page.locator('#tm-staffbody .tm-role-detail').count()
+                close = page.locator('dialog .icon-close')
+                assert close.bounding_box()['width'] == 36 and close.locator('svg').bounding_box()['width'] == 20
+                close.click()
+                assert not page.locator('dialog').is_visible()
+                page.locator('[data-staff="s6"] > span').first.click()
+                assert page.locator('dialog').is_visible()
+                page.keyboard.press('Escape')
+                assert not page.locator('dialog').is_visible()
                 page.locator('[data-tact="add"]').click()
                 page.locator('[data-tfield="name"]').fill('Новый Демо')
                 page.locator('[data-tfield="email"]').fill('new@example.invalid')
                 page.locator('[data-tact="save"]').click()
                 assert page.get_by_text('new@example.invalid', exact=True).is_visible()
+                page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
                 page.locator('[data-tact="edit"][data-tid="s10"]').click()
+                assert not page.locator('dialog').is_visible()
                 page.locator('[data-tfield="name"]').fill('Обновлённый Демо')
                 page.locator('[data-tact="save"]').click()
                 assert page.get_by_text('Обновлённый Демо', exact=True).is_visible()
+                page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
                 page.locator('[data-tact="edit"][data-tid="s10"]').click()
+                assert not page.locator('dialog').is_visible()
                 page.locator('[data-tact="disable"]').click()
                 page.locator('[data-act="save"]').click()
                 assert page.locator('[data-tact="restore"][data-tid="s10"]').is_visible()
                 page.locator('[data-tact="restore"][data-tid="s10"]').click()
                 page.locator('[data-act="save"]').click()
-                assert page.locator('[data-tact="edit"][data-tid="s10"]').is_visible()
+                page.locator('[data-tact="off"]').click()
+                assert page.locator('[data-staff="s10"]').is_visible()
+                page.locator('[data-tact="tab"][data-tid="roles"]').click()
                 page.locator('[data-tact="new-role"]').click()
                 page.locator('[data-tfield="rname"]').fill('Новая тестовая роль')
                 page.locator('[data-tact="level"][data-tid="0:1"]').click()
                 page.locator('[data-tact="save-role"]').click()
                 assert page.get_by_text('Новая тестовая роль', exact=True).is_visible()
-                page.locator('[data-tact="log"]').click()
+                page.locator('[data-view="team-log"]').click()
                 page.locator('#tm-logq').fill('new@example.invalid')
                 assert page.locator('#tm-loglist tbody tr').count() == 4
                 page.locator('[data-view="clients"]').click()
                 page.locator('#search').fill('DEMO-C001')
                 assert page.locator('[data-detail^="client:"]').count() == 1
+                page.locator('h1').click()
+                assert page.locator('#search-clear').is_visible()
+                page.locator('#search-clear').click()
+                assert page.locator('#search').input_value() == ''
+                page.locator('#search').fill('DEMO-C001')
                 page.locator('[data-detail="client:DEMO-C001"]').click()
                 assert 'Алексей' in page.locator('h1').inner_text()
                 page.locator('[data-act="edit-client"]').click()
