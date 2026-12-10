@@ -35,9 +35,13 @@ function tStaffRow(s){
 }
 const tCardLabels={name:'Имя',job:'Должность',role:'Роль',telegram:'Telegram',telegramId:'Telegram ID',way:'Способ входа',ips:'Адреса входа',city:'Город склада'};
 function tCardCanEdit(s,k){
- if(!s||s.self||s.disabled||s.role==='warehouse')return false;
+ if(!s||s.disabled)return false;
+ if(k==='name'||k==='job')return true;
+ if(s.self)return false;
+ if(k==='city')return s.role==='warehouse';
+ if(s.role==='warehouse')return false;
  if(k==='way')return ['support','lead'].includes(s.role);
- return ['name','job','role','telegram','telegramId','ips'].includes(k);
+ return ['role','telegram','telegramId','ips'].includes(k);
 }
 function tCardPencil(s,k){
  const label='Изменить: '+tCardLabels[k];
@@ -49,7 +53,10 @@ function tCardEditor(s,k){
  if(k==='role'){const choices=tActiveRoles().map(r=>[r.id,r.name,r.id==='owner'&&!s.keys.length&&s.role!=='owner']);control='<select class="select tm-cardinput" id="tm-cardinput" aria-label="Роль">'+tOptions(choices,s.role)+'</select>';}
  if(k==='way')control='<select class="select tm-cardinput" id="tm-cardinput" aria-label="Способ входа">'+tOptions([['Ключ','Ключ'],['Почта','Почта']],s.way)+'</select>';
  if(k==='telegramId')control='<input class="field tm-cardinput" id="tm-cardinput" aria-label="Telegram ID" inputmode="numeric" autocomplete="off" value="'+esc(v)+'">';
- const hint=k==='role'?'Разрешения обновятся согласно выбранной роли. Для владельца необходим привязанный ключ.':k==='ips'?'Учебные адреса 192.0.2.0/24 через запятую. Пустое поле — без ограничений.':'';
+ if(k==='name')control='<input class="field tm-cardinput" id="tm-cardinput" aria-label="Имя" maxlength="60" autocomplete="off" value="'+esc(v)+'">';
+ if(k==='city')control='<select class="select tm-cardinput" id="tm-cardinput" aria-label="Город склада">'+tOptions([['Москва','Москва'],['Дубай','Дубай']],s.city||'Москва')+'</select>';
+ if(k==='ips'){const limited=Boolean(s.ips?.length);control='<label class="tm-check tm-cardrestrict"><input type="checkbox" id="tm-card-restrict"'+(limited?' checked':'')+'> Только с указанных адресов</label><input class="field tm-cardinput" id="tm-cardinput" aria-label="Разрешённые IP-адреса" placeholder="192.0.2.10, 192.0.2.20" autocomplete="off" value="'+esc(v)+'"'+(limited?'':' disabled')+'>';}
+ const hint=k==='role'?'Разрешения обновятся согласно выбранной роли. Для владельца необходим привязанный ключ.':k==='ips'?'Учебные адреса 192.0.2.0/24 через запятую. Без ограничения — вход с любого адреса.':k==='telegramId'?'Числовой идентификатор пользователя. Пустое поле — без доступа через бот в демонстрации.':k==='name'?'До 60 знаков.':'';
  return '<div class="tm-cardeditor">'+control+(hint?'<small>'+esc(hint)+'</small>':'')+'<p id="tm-carderror" class="tm-error" role="alert"></p><div class="tm-cardeditactions">'+tbtn('staff-card','Отмена',s.id)+tbtn('card-save','Сохранить',s.id+':'+k,'action')+'</div></div>';
 }
 function tCardRow(s,k,value,editing){
@@ -60,6 +67,8 @@ function tCardSave(s,k,value){
  if(!tCardCanEdit(s,k))return 'Поле недоступно для редактирования.';
  let v=String(value??'').trim(),old=s[k];
  if(k==='name'&&!v)return 'Укажите имя.';
+ if(k==='name'&&v.length>60)return 'Имя должно содержать не более 60 знаков.';
+ if(k==='city'&&!['Москва','Дубай'].includes(v))return 'Выберите город.';
  if(k==='role'){const r=tRole(v);if(!r||r.archived)return 'Выберите доступную роль.';if(v==='owner'&&s.role!=='owner'&&!s.keys.length)return 'Сначала привяжите ключ.';}
  if(k==='way'&&!['Ключ','Почта'].includes(v))return 'Выберите способ входа.';
  if(k==='telegram'&&v){if(!/^@?[A-Za-z0-9_]{1,32}$/.test(v))return 'Укажите имя пользователя Telegram, например @demo_user.';v='@'+v.replace(/^@/,'');}
@@ -78,10 +87,10 @@ function tStaffCard(s,editing=''){
  const invite=TM.link?.id===s.id&&!s.disabled?'<div class="tm-cardinvite"><small>Учебный код приглашения</small><div class="tm-inline"><input class="field" readonly id="tm-link" aria-label="Учебный код" value="'+esc(TM.link.value)+'">'+tbtn('copy','Скопировать',s.id)+'</div><small>Код не открывает кабинет и не привязывает устройство.</small></div>':'';
  const loginActions=canKeys?tbtn('invite',s.keys.length?'Ещё ключ':'Ссылка на ключ',s.id):!s.self&&!s.disabled&&s.way==='Почта'?tbtn('guide',s.sent?'Письмо ещё раз':'Письмо со входом',s.id):'';
  const brands=s.brands?.length?'<div class="tm-cardbrands">'+s.brands.map((b,i)=>tbtn('brand',b,s.id+':'+i+':card','secondary')).join('')+'</div>':'<p class="tm-cardempty">Нет закреплённых брендов</p>';
- return '<div class="tm-staffcard">'+detailRows([['Почта',s.email]])+
- tCardRow(s,'role',r?.name,editing)+detailRows([['Доступ',tRoleSections(r).join(', ')||'—']])+
+ return '<div class="tm-staffcard">'+
+ tCardRow(s,'role',r?.name,editing)+(s.self?'<p class="tm-cardhint">Собственная роль и параметры доступа защищены от изменения.</p>':'')+detailRows([['Доступ',tRoleSections(r).join(', ')||'—']])+
  tCardRow(s,'telegram',s.telegram,editing)+tCardRow(s,'telegramId',s.telegramId,editing)+
- (s.role==='warehouse'?detailRows([['Город склада',s.city||'—']]):'')+
+ (s.role==='warehouse'?tCardRow(s,'city',s.city||'—',editing):'')+
  tCardRow(s,'ips',s.ips?.length?s.ips.join(', '):'Без ограничений',editing)+
  '<section class="tm-cardsection">'+tCardRow(s,'way',s.way,editing)+(s.way==='Почта'?'<p class="tm-cardempty">Входит по коду из письма</p>':'')+
  '<h3>Ключи · '+s.keys.length+'</h3>'+keyRows+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite+'</section>'+
@@ -93,7 +102,8 @@ function tStaffHeader(s,editing=''){
  return '<div class="tm-cardhead"><div class="tm-cardtitle">'+pencil('name')+'<h2 id="demo-modal-title">'+esc(s.name||s.email)+'</h2></div>'+
  (editing==='name'?tCardEditor(s,'name'):'')+
  '<div class="tm-cardsubtitle"><div class="tm-cardjob">'+pencil('job')+'<span>'+esc(tJob(s)||'Должность не указана')+'</span></div>'+status+'</div>'+
- (editing==='job'?tCardEditor(s,'job'):'')+'</div>';
+ (editing==='job'?tCardEditor(s,'job'):'')+
+ (/^[^\s@]+@example\.invalid$/i.test(s.email)?'<a class="tm-cardemail" href="mailto:'+esc(s.email)+'" title="Написать письмо">'+esc(s.email)+'</a>':'<span class="tm-cardemail">'+esc(s.email||'—')+'</span>')+'</div>';
 }
 function tStaffModal(s,editing=''){
  const canEdit=!s.self&&!s.disabled&&s.role!=='warehouse';
@@ -189,7 +199,9 @@ function tClick(a,id){let s=tPerson(id),d=TM.draft;
   if(!tCardCanEdit(p,k))return;
   if(a==='card-edit'){tStaffModal(p,k);return;}
   const input=$('#tm-cardinput');if(!input)return;
-  const error=tCardSave(p,k,input.value);
+  const restriction=k==='ips'?$('#tm-card-restrict'):null;
+  const value=restriction&&!restriction.checked?'':input.value;
+  const error=restriction?.checked&&!value.trim()?'Укажите хотя бы один учебный IP-адрес.':tCardSave(p,k,value);
   if(error){$('#tm-carderror').textContent=error;input.focus();return;}
   tRefresh();tStaffModal(p);document.querySelector('[data-tact="card-edit"][data-tid="'+id+'"]')?.focus();notify('Сохранено в демо');return;
  }
@@ -227,5 +239,5 @@ if(a==='tab'){if(TM.tab===id)return;if((TM.draft||TM.roleDraft)&&!window.confirm
  tRefresh();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tact]');if(S.view!=='team')return;if(b){tClick(b.dataset.tact,b.dataset.tid||'');return;}if(e.target.closest('button,input,select,a,[tabindex]'))return;const p=e.target.closest('[data-staff]:not(.tm-header)');if(p){tClick('staff-view',p.dataset.staff);return;}const r=e.target.closest('[data-trole]');if(r)tClick('role-view',r.dataset.trole);});
 document.addEventListener('input',e=>{if(!['team','team-log'].includes(S.view))return;const el=e.target,k=el.dataset.tfield;if(el.id==='tm-staffq'){tStaffSearchChanged(el);return;}if(el.id==='tm-logq'){TM.query=el.value;$('#tm-loglist').innerHTML=tLogRows();return;}if(!k||el.tagName==='SELECT'||el.type==='checkbox')return;const d=TM.roleDraft||TM.draft;if(!d)return;if(k.startsWith('ip:'))d.ips[Number(k.slice(3))]=el.value;else d[k]=el.value;});
-document.addEventListener('change',e=>{if(!['team','team-log'].includes(S.view))return;const el=e.target,k=el.dataset.tfield;if(['tm-compare-a','tm-compare-b'].includes(el.id)){$('#tm-compare-body').innerHTML=tCompareRows(tRole($('#tm-compare-a').value),tRole($('#tm-compare-b').value));return;}if(el.dataset.textra){const draft=TM.roleDraft||TM.draft;const x=el.dataset.textra;let set=new Set(draft.extras||[]);if(el.checked)set.add(x);else set.delete(x);if(x==='Проверка личности'&&el.checked)set.add('Данные клиента');if(x==='Данные клиента'&&!el.checked)set.delete('Проверка личности');draft.extras=[...set];tRefresh();return;}if(el.id==='tm-logaction'){TM.action=el.value;$('#tm-loglist').innerHTML=tLogRows();return;}const d=TM.draft;if(!k||!d)return;if(k==='restricted'){d.restricted=el.checked;if(d.restricted&&!d.ips.length)d.ips=['192.0.2.10'];tRefresh();}else if(k==='role'){d.role=el.value;if(!['support','lead'].includes(d.role))d.way='Ключ';if(d.role==='new'){d.rname='';d.levels=TSECS.map(()=> '—');d.extras=[];}tRefresh();}else if(k==='city')d.city=el.value;});
+document.addEventListener('change',e=>{if(!['team','team-log'].includes(S.view))return;const el=e.target,k=el.dataset.tfield;if(el.id==='tm-card-restrict'){const input=$('#tm-cardinput');if(input){input.disabled=!el.checked;if(el.checked)input.focus();}return;}if(['tm-compare-a','tm-compare-b'].includes(el.id)){$('#tm-compare-body').innerHTML=tCompareRows(tRole($('#tm-compare-a').value),tRole($('#tm-compare-b').value));return;}if(el.dataset.textra){const draft=TM.roleDraft||TM.draft;const x=el.dataset.textra;let set=new Set(draft.extras||[]);if(el.checked)set.add(x);else set.delete(x);if(x==='Проверка личности'&&el.checked)set.add('Данные клиента');if(x==='Данные клиента'&&!el.checked)set.delete('Проверка личности');draft.extras=[...set];tRefresh();return;}if(el.id==='tm-logaction'){TM.action=el.value;$('#tm-loglist').innerHTML=tLogRows();return;}const d=TM.draft;if(!k||!d)return;if(k==='restricted'){d.restricted=el.checked;if(d.restricted&&!d.ips.length)d.ips=['192.0.2.10'];tRefresh();}else if(k==='role'){d.role=el.value;if(!['support','lead'].includes(d.role))d.way='Ключ';if(d.role==='new'){d.rname='';d.levels=TSECS.map(()=> '—');d.extras=[];}tRefresh();}else if(k==='city')d.city=el.value;});
 

@@ -52,7 +52,7 @@ html[data-theme=dark]{
     --vk4:#d8667f;
   }
 *{box-sizing:border-box}
-html{overflow-y:scroll;scrollbar-gutter:stable}
+html{overflow-y:auto;scrollbar-gutter:stable}
 html,body{margin:0;height:100%}
 body{background:var(--n50);color:var(--n900);
   font:var(--font-weight-regular) var(--font-size-body)/var(--font-line-body) Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -448,3 +448,12 @@ b,strong{font-weight:var(--font-weight-semibold)}
 small{font-size:var(--font-size-caption);line-height:var(--font-line-caption);font-weight:var(--font-weight-regular)}
 h1{font-size:32px;line-height:40px}h2{font-size:24px;line-height:32px}h3{font-size:var(--font-size-body);line-height:var(--font-line-body)}
 button,input,select,textarea{font-size:var(--font-size-body);line-height:var(--font-line-body)}
+
+/* Transient scrollbars: keep native wheel, touch, keyboard and drag scrolling. */
+:where(*){scrollbar-width:thin;scrollbar-color:transparent transparent}
+:where(*)::-webkit-scrollbar{width:6px;height:6px}
+:where(*)::-webkit-scrollbar-track{background:transparent}
+:where(*)::-webkit-scrollbar-thumb{background:transparent;border-radius:999px}
+:where(*)::-webkit-scrollbar-button{display:none}
+.ui-scrolling{scrollbar-color:var(--n400) transparent}
+.ui-scrolling::-webkit-scrollbar-thumb{background:var(--n400)}

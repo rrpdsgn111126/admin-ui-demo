@@ -69,9 +69,17 @@
 .tm-pencil:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
 .tm-cardhead .tm-cardeditor{margin:8px 0}
 .tm-staffcard .detail-pair>span:first-child{font-weight:var(--font-weight-regular)}
-.tm-staffcard .detail-pair b,.tm-staffcard h3{font-weight:var(--font-weight-semibold);font-size:var(--font-size-body);line-height:var(--font-line-body)}
+.tm-staffcard .detail-pair b{font-weight:var(--font-weight-regular);font-size:var(--font-size-body);line-height:var(--font-line-body);color:var(--n900)}
+.tm-staffcard h3{font-weight:var(--font-weight-semibold);font-size:var(--font-size-body);line-height:var(--font-line-body)}
 .tm-staffcard .tm-cardempty{font-size:var(--font-size-body);line-height:var(--font-line-body)}
 .tm-staffcard .tm-keyrow>span{font-weight:var(--font-weight-regular)}
 .tm-staffcard .detail-pair>span:first-child{flex:0 0 116px}
 .tm-staffcard .detail-pair>b{min-width:0;text-align:right;overflow-wrap:anywhere}
 .tm-cardhead .tm-cardeditor,.tm-staffcard .tm-cardeditor{font-size:var(--font-size-body);line-height:var(--font-line-body)}
+
+/* T-01.6: contact in the header; body values use Body/Regular. */
+.tm-cardemail{display:block;width:fit-content;max-width:100%;font-size:var(--font-size-body);line-height:var(--font-line-body);font-weight:var(--font-weight-regular);overflow-wrap:anywhere}
+a.tm-cardemail{color:var(--ok-ink);text-decoration:underline;text-underline-offset:3px}
+.tm-cardhint{font-size:var(--font-size-caption);line-height:var(--font-line-caption);color:var(--n500);margin:6px 0 0}
+.tm-cardrestrict{align-items:center;color:var(--n900)}
+.tm-cardinput:disabled{opacity:.55;cursor:default}

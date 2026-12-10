@@ -58,7 +58,16 @@ try:
                 assert card.locator('.tm-staffcard').get_by_text('Руководитель', exact=True).count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Статус', exact=True).count() == 0
                 assert card.locator('.tm-cardjob span').evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
-                assert card.locator('.tm-staffcard .detail-pair b').first.evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','600']
+                assert card.locator('.tm-staffcard .detail-pair b').first.evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
+                # T-01.6: contact, protected own access, transient scrollbar.
+                assert card.locator('.tm-cardhead a.tm-cardemail').get_attribute('href') == 'mailto:owner@example.invalid'
+                assert card.locator('.tm-staffcard').get_by_text('owner@example.invalid', exact=True).count() == 0
+                assert card.locator('.tm-cardtitle [data-tact="card-edit"]').is_visible()
+                assert card.locator('[data-tid="s1:role"][data-tact="card-edit"]').count() == 0
+                assert card.evaluate("(e)=>getComputedStyle(e).scrollbarColor") == 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)'
+                card.evaluate("(e)=>{e.scrollTop=20;e.dispatchEvent(new Event('scroll'));}")
+                assert card.evaluate("(e)=>e.classList.contains('ui-scrolling')")
+                page.wait_for_function("!document.querySelector('dialog').classList.contains('ui-scrolling')")
                 assert card.get_by_text('Способ входа', exact=True).is_visible()
                 assert card.get_by_text('MacBook', exact=True).is_visible()
                 assert card.get_by_text('iPhone', exact=True).is_visible()
@@ -291,6 +300,19 @@ try:
                 card.locator('#tm-cardinput').fill('10000001')
                 card.locator('[data-tact="card-save"]').click()
                 assert card.get_by_text('10000001', exact=True).is_visible()
+                card.locator('[data-tact="card-edit"][data-tid="s5:ips"]').click()
+                assert not card.locator('#tm-card-restrict').is_checked()
+                assert card.locator('#tm-cardinput').is_disabled()
+                card.locator('#tm-card-restrict').check()
+                card.locator('[data-tact="card-save"]').click()
+                assert card.locator('#tm-carderror').is_visible()
+                card.locator('#tm-cardinput').fill('192.0.2.10')
+                card.locator('[data-tact="card-save"]').click()
+                assert card.get_by_text('192.0.2.10', exact=True).is_visible()
+                card.locator('[data-tact="card-edit"][data-tid="s5:ips"]').click()
+                card.locator('#tm-card-restrict').uncheck()
+                card.locator('[data-tact="card-save"]').click()
+                assert card.get_by_text('Без ограничений', exact=True).is_visible()
                 card.locator('[data-tact="card-edit"][data-tid="s5:way"]').click()
                 card.locator('#tm-cardinput').select_option('Ключ')
                 card.locator('[data-tact="card-save"]').click()
