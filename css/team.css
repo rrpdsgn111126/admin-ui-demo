@@ -83,3 +83,6 @@ a.tm-cardemail{color:var(--ok-ink);text-decoration:underline;text-underline-offs
 .tm-cardhint{font-size:var(--font-size-caption);line-height:var(--font-line-caption);color:var(--n500);margin:6px 0 0}
 .tm-cardrestrict{align-items:center;color:var(--n900)}
 .tm-cardinput:disabled{opacity:.55;cursor:default}
+
+/* Employee role tags and scoped history reuse table and dialog styles. */
+.tm-rowroles{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}.tm-staffroles .tm-tags{align-items:center;gap:8px}.tm-rolechip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:4px 10px;border-radius:999px;font-size:var(--font-size-caption);line-height:var(--font-line-caption)}.tm-rolechip:has(.tm-role-remove){padding-right:2px}.tm-role-remove.icon-close{width:28px;height:28px;min-width:28px;min-height:28px}.tm-role-remove svg{width:16px;height:16px}.tm-staffhistory{max-width:100%;margin-top:12px}.tm-staffhistory .demo-table{min-width:560px}.tm-staffhistory .demo-table td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}.tm-staffhistory .demo-table th{white-space:nowrap}

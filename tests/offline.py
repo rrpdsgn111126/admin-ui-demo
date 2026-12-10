@@ -245,10 +245,10 @@ try:
                 assert page.locator('dialog').get_by_text('new@example.invalid', exact=True).is_visible()
                 assert page.locator('dialog #tm-link').input_value() == 'DEMO-INVITE-s10'
                 # T-01.5: pencil size, leading position and shared typography.
-                pencil = card.locator('[data-tact="card-edit"][data-tid="s10:role"]')
+                assert card.locator('[data-staff-role="r1"]').is_visible()
+                pencil = card.locator('[data-tact="card-edit"][data-tid="s10:name"]')
                 assert pencil.bounding_box()['width'] == 36
                 assert pencil.locator('svg').bounding_box()['width'] == 16
-                assert pencil.evaluate("(e)=>e.nextElementSibling.tagName === 'B'")
                 assert card.locator('.tm-cardtitle [data-tid="s10:name"]').is_visible()
                 assert card.locator('.tm-cardjob [data-tid="s10:job"]').is_visible()
                 assert card.locator('.tm-cardsubtitle .status.warn').inner_text() == 'Нужно действие'
@@ -267,8 +267,34 @@ try:
                 card.locator('#tm-cardinput').fill('Не сохранять')
                 card.locator('[data-tact="staff-card"]').click()
                 assert card.get_by_text('Не сохранять', exact=True).count() == 0
-                card.locator('[data-tact="card-edit"][data-tid="s10:role"]').click()
-                assert card.locator('#tm-cardinput option[value="owner"]').is_disabled()
+                # Assign a second role, validate effective permissions and employee history.
+                card.locator('[data-tact="staff-role-picker"]').click()
+                assert card.locator('#tm-add-role option[value="owner"]').is_disabled()
+                assert card.locator('#tm-add-role option[value="r1"]').count() == 0
+                card.locator('#tm-add-role').select_option('r2')
+                card.locator('[data-tact="staff-role-add"]').click()
+                assert card.locator('[data-staff-role]').count() == 2
+                assert card.get_by_text('Воронка · Правка', exact=False).is_visible()
+                assert page.locator('[data-staff="s10"] .tm-rowroles .tm-tag').count() == 2
+                card.locator('[data-tact="staff-history"]').click()
+                assert card.locator('#demo-modal-title').inner_text() == 'История изменений'
+                assert card.locator('.tm-staffhistory tbody tr').count() == 3
+                assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Аналитик, Контент-менеджер', exact=True).is_visible()
+                card.locator('[data-tact="staff-card"]').click()
+                card.locator('.icon-close').click()
+                page.locator('[data-tact="filter-toggle"]').click()
+                card.locator('[data-tact="filter-expand"][data-tid="role"]').click()
+                card.locator('[data-tact="filter-value"][data-tid="role:r2"]').click()
+                card.locator('[data-tact="filter-apply"]').click()
+                assert page.locator('[data-staff="s10"]').is_visible()
+                page.locator('[data-tact="filter-clear-all"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
+                card.locator('[data-tact="staff-role-remove"][data-tid="s10:r2"]').click()
+                assert card.locator('[data-staff-role]').count() == 1
+                assert card.locator('[data-tact="staff-role-remove"]').count() == 0
+                card.locator('[data-tact="staff-history"]').click()
+                assert card.locator('.tm-staffhistory tbody tr').count() == 4
+                assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Аналитик', exact=True).is_visible()
                 card.locator('[data-tact="staff-card"]').click()
                 card.locator('[data-tact="disable"]').click()
                 page.locator('[data-act="save"]').click()
@@ -286,7 +312,7 @@ try:
                 assert page.get_by_text('Новая тестовая роль', exact=True).is_visible()
                 page.locator('[data-view="team-log"]').click()
                 page.locator('#tm-logq').fill('new@example.invalid')
-                assert page.locator('#tm-loglist tbody tr').count() == 4
+                assert page.locator('#tm-loglist tbody tr').count() == 6
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
                 card.locator('[data-tact="card-edit"][data-tid="s5:telegram"]').click()
