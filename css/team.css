@@ -18,3 +18,18 @@
 
 /* Team filter dialog: multi-select toggle chips */
 #modal.tm-filtermodal{width:min(680px,calc(100% - 32px));max-height:85vh;overflow:hidden;margin:auto}#modal.tm-filtermodal .tm-filterinner{display:flex;flex-direction:column;max-height:85vh;min-height:0} .tm-filterinner .modal-head{flex-shrink:0;margin-bottom:16px}.tm-filtergroups{overflow:auto;min-height:0;overscroll-behavior:contain;padding:0 4px 4px}.tm-filtergroup{min-width:0;border:0;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid var(--line-soft)}.tm-filtergroup:last-child{border-bottom:0;margin-bottom:0}.tm-filtergroup legend{font-weight:600;padding:0;margin:0 0 8px}.tm-filterchips{display:flex;flex-wrap:wrap;gap:8px}.tm-filterchip{display:inline-flex;align-items:center;min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--n100);color:var(--n900);font-size:14px;text-align:left}.tm-filterchip[aria-pressed=true]{background:var(--brand);color:#161514;border-color:var(--brand);font-weight:600}.tm-filterchip:hover{border-color:var(--n500)}.tm-filterclear{display:block;padding:8px 0 0;color:var(--n500);font-size:13px}.tm-filterclear:not(:disabled):hover{text-decoration:underline}.tm-filterclear:disabled,.tm-filterreset:disabled{opacity:.45;cursor:default}.tm-filterinner .tm-filteractions{flex-shrink:0;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}.tm-filterreset{margin-right:auto}.tm-filtertag{gap:4px;padding:2px 3px 2px 9px}.tm-filterchip:focus-visible,.tm-filterclear:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
+
+/* T-01.3: four-column staff list and employee card. */
+.tm-staffinner{min-width:560px}
+.tm-staffrow{grid-template-columns:minmax(175px,1.55fr) minmax(135px,1.15fr) minmax(145px,1.35fr) minmax(75px,.65fr)}
+.tm-cardsection{padding-top:18px}
+.tm-cardsection h3{font-size:15px;font-weight:600;margin:0 0 8px}
+.tm-cardsection .detail-pair{padding-top:8px;margin-bottom:12px}
+.tm-cardkeys{display:grid;gap:0}
+.tm-keyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.tm-cardempty{color:var(--n500);font-size:14px;margin:4px 0 8px}
+.tm-cardbrands,.tm-cardactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tm-cardactions{margin-top:12px}
+.tm-cardinvite{display:grid;gap:8px;margin-top:12px;padding:12px;background:var(--n50);border-radius:12px}
+.tm-cardinvite .field{width:100%;min-width:0}
+@media(max-width:640px){.tm-staffrow{grid-template-columns:minmax(155px,1.4fr) minmax(110px,1fr) minmax(115px,1fr) minmax(70px,.6fr)}}

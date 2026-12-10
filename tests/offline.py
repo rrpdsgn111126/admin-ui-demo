@@ -46,6 +46,38 @@ try:
                     assert page.locator('#main h1').is_visible()
                 page.locator('[data-view="team"]').click()
                 assert page.locator('[data-staff]').count() == 8
+                # T-01.3: four columns; details and brand drilldown use the shared dialog.
+                assert page.locator('.tm-header [data-tact="staff-sort"]').count() == 4
+                assert page.locator('.tm-header [data-tid="job"], .tm-header [data-tid="login"]').count() == 0
+                assert page.locator('[data-staff="s1"]').locator(':scope > *').count() == 4
+                assert page.locator('[data-staff="s1"] [data-tact="keys"]').count() == 0
+                page.locator('[data-tact="staff-view"][data-tid="s1"]').click()
+                card = page.locator('dialog')
+                assert card.get_by_text('Руководитель', exact=True).is_visible()
+                assert card.get_by_text('Способ входа', exact=True).is_visible()
+                assert card.get_by_text('MacBook', exact=True).is_visible()
+                assert card.get_by_text('iPhone', exact=True).is_visible()
+                card.get_by_role('button', name='Demo One', exact=True).click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Demo One'
+                assert card.get_by_text('Клиенты', exact=True).is_visible()
+                card.get_by_role('button', name='К сотруднику').click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Александр Дёмин'
+                card.locator('.icon-close').click()
+                page.locator('[data-tact="led"][data-tid="s1"]').click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Demo One'
+                page.keyboard.press('Escape')
+                page.locator('[data-tact="led"][data-tid="s2"]').click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Бренды сотрудника'
+                card.get_by_role('button', name='Demo Three', exact=True).click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Demo Three'
+                assert card.get_by_text('На проверке', exact=True).is_visible()
+                card.get_by_role('button', name='К списку брендов').click()
+                assert card.get_by_role('button', name='Demo Two', exact=True).is_visible()
+                card.locator('.icon-close').click()
+                page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
+                assert card.get_by_text('Ключи не используются', exact=True).is_visible()
+                assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
+                card.locator('.icon-close').click()
                 # T-01.1: clear remains visible after blur; clearing preserves other filters.
                 search = page.locator('#tm-staffq')
                 clear = page.locator('[data-tact="clear-staff-search"]')
@@ -123,8 +155,8 @@ try:
                 page.locator('[data-tfield="name"]').fill('Новый Демо')
                 page.locator('[data-tfield="email"]').fill('new@example.invalid')
                 page.locator('[data-tact="save"]').click()
-                assert page.get_by_text('new@example.invalid', exact=True).is_visible()
-                page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
+                assert page.locator('dialog').get_by_text('new@example.invalid', exact=True).is_visible()
+                assert page.locator('dialog #tm-link').input_value() == 'DEMO-INVITE-s10'
                 page.locator('[data-tact="edit"][data-tid="s10"]').click()
                 assert not page.locator('dialog').is_visible()
                 page.locator('[data-tfield="name"]').fill('Обновлённый Демо')
@@ -135,7 +167,8 @@ try:
                 assert not page.locator('dialog').is_visible()
                 page.locator('[data-tact="disable"]').click()
                 page.locator('[data-act="save"]').click()
-                assert page.locator('[data-tact="restore"][data-tid="s10"]').is_visible()
+                page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
+                assert page.locator('dialog [data-tact="restore"][data-tid="s10"]').is_visible()
                 page.locator('[data-tact="restore"][data-tid="s10"]').click()
                 page.locator('[data-act="save"]').click()
                 page.locator('[data-tact="off"]').click()
@@ -149,6 +182,16 @@ try:
                 page.locator('[data-view="team-log"]').click()
                 page.locator('#tm-logq').fill('new@example.invalid')
                 assert page.locator('#tm-loglist tbody tr').count() == 4
+                page.locator('[data-view="team"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
+                card.get_by_role('button', name='Отозвать', exact=True).click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Отозвать ключ'
+                card.locator('[data-tact="key-revoke"]').click()
+                assert card.get_by_text('Нет привязанных ключей', exact=True).is_visible()
+                assert card.get_by_role('button', name='Ссылка на ключ').is_visible()
+                card.get_by_role('button', name='Ссылка на ключ').click()
+                assert card.locator('#tm-link').input_value().startswith('DEMO-INVITE-')
+                card.locator('.icon-close').click()
                 page.locator('[data-view="clients"]').click()
                 page.locator('#search').fill('DEMO-C001')
                 assert page.locator('[data-detail^="client:"]').count() == 1
