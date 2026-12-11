@@ -475,8 +475,23 @@ try:
                 card.get_by_role('button', name='Ключ', exact=True).click()
                 assert card.get_by_text('Windows · Chrome', exact=True).is_visible()
                 assert card.get_by_text('Привязан:', exact=False).is_visible()
-                assert card.get_by_role('button', name='Ещё ключ').is_visible()
-                card.get_by_role('button', name='Отозвать', exact=True).click()
+                more_key = card.get_by_role('button', name='Ещё ключ')
+                revoke_key = card.get_by_role('button', name='Отозвать', exact=True)
+                back_key = card.get_by_role('button', name='К сотруднику')
+                assert card.locator('.modal-actions [data-act="close"]').count() == 0
+                assert card.locator('.modal-head .icon-close').count() == 1
+                assert more_key.evaluate("(e)=>e.classList.contains('action')")
+                assert revoke_key.evaluate("(e)=>e.matches('.btn.quiet.negative.ico')")
+                assert revoke_key.locator('svg').count() == 1
+                assert revoke_key.evaluate("(e)=>e.parentElement.classList.contains('tm-keyrow')")
+                assert back_key.locator('svg').count() == 1
+                assert back_key.bounding_box()['x'] < more_key.bounding_box()['x']
+                assert revoke_key.bounding_box()['x'] > card.locator('.tm-keyinfo').bounding_box()['x']
+                assert card.locator('.tm-keynotes p').count() == 2
+                assert card.locator('.tm-keynotes').bounding_box()['y'] >= card.locator('.tm-cardkeys').bounding_box()['y'] + card.locator('.tm-cardkeys').bounding_box()['height'] - 1
+                assert card.locator('.tm-keynotes').get_by_text('Потерян телефон', exact=False).is_visible()
+                assert card.locator('.tm-keynotes').get_by_text('Ключ из Связки iCloud', exact=False).is_visible()
+                revoke_key.click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Отозвать ключ'
                 card.locator('[data-tact="key-revoke"]').click()
                 assert card.get_by_text('Нет привязанных ключей', exact=True).is_visible()

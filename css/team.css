@@ -107,8 +107,13 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-keyinfo{flex:1;min-width:0;overflow-wrap:anywhere}
 .tm-keyinfo small,.tm-keynote{color:var(--n500)}
 .tm-keynote{margin:12px 0;font-size:var(--font-size-body);line-height:var(--font-line-body)}
-.tm-keyrevoke{color:var(--n500);font-weight:var(--font-weight-semibold);padding:8px 4px;flex:none}
-.tm-keyrevoke:hover{color:var(--err-ink)}
+.tm-keyrevoke{flex:none;white-space:nowrap}
+.tm-keyback{display:inline-flex;align-items:center;gap:8px;margin-right:auto;white-space:nowrap}
+.tm-keyback svg,.tm-keyrevoke svg{flex:none}
+.tm-keypanel .tm-keynote{margin:0}
+.tm-keynotes{display:grid;gap:8px;margin-top:14px}
+.modal-inner:has(.tm-keypanel) .modal-actions{justify-content:space-between;flex-wrap:wrap}
+@media(max-width:420px){.tm-keypanel .tm-keyrow{flex-wrap:wrap}.tm-keypanel .tm-keyrevoke{margin-left:auto}}
 
 /* T-01.8: compact field labels, inline help and right-aligned login restriction. */
 #modal:has(.tm-staffcard){width:min(70vw,calc(100% - 32px))}
