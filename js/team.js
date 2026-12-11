@@ -1,18 +1,22 @@
 'use strict';
 const TM={edit:null,draft:null,roleEdit:null,roleDraft:null,off:false,led:null,log:false,query:'',action:'Все',seq:10,rseq:3,link:null,tab:'staff',roleView:null,staffView:null,staffQuery:'',filters:{job:[],role:[],section:[],way:[],brands:[]},filterDraft:{job:[],role:[],section:[],way:[],brands:[]},filterOpen:false,needs:false,staffSort:{key:'name',dir:1},roleSort:{key:'name',dir:1},returnView:'team'};
-const TSECS=['Сводка','Клиенты','Транзакции','Воронка','Финансы','Поддержка','Журнал'];
+// Role matrix and separate built-in capabilities, transcribed from the observed UI.
+const TSECS=['Сводка','Клиенты','Транзакции','Воронка','Партнёрка','Журнал'];
 const TLEVEL=['—','Просмотр','Правка'];
 const TEXTRAS=['Данные клиента','Проверка личности','Тарифы клиента'];
 const TRSYS=[
- ['owner','Владелец',['Правка','Правка','Правка','Правка','Правка','Правка','Просмотр']],
- ['manager','Аккаунт-менеджер',['Просмотр']],
- ['admin','Админ',['—','Поиск']],
- ['support','Сотрудник службы поддержки',['—','Поиск']],
- ['lead','Руководитель службы поддержки',['—','Поиск']],
- ['tester','Тестировщик',[]],['auditor','Аудитор',[]],['warehouse','Офис и склады',[]],['operator','Оператор',[]]
-].map(([id,name,levels])=>({id,name,levels,system:true}));
-const TROLES=[{id:'r1',name:'Аналитик',levels:['Просмотр','—','Просмотр','Просмотр','Просмотр','—','—']},{id:'r2',name:'Контент-менеджер',levels:['—','—','—','Правка','—','—','—']}];
-const TLOG=[{time:'08.12.2026, 14:20',who:'Александр Дёмин',action:'Изменение роли',target:'Аналитик',change:'Демонстрационная роль обновлена'},{time:'08.12.2026, 11:40',who:'Александр Дёмин',action:'Отключение',target:'former@example.invalid',change:'Активен → Отключён',staffId:'s9',field:'Статус',before:'Активен',after:'Отключён'}];
+ ['owner','Владелец',['Просмотр','Правка','Просмотр','Правка','Правка','Просмотр'],['White Label','Команда','Кошельки'],['Откат выкатки','Личные разрешения','Корректировка баланса'],'Все разделы, WL и Команда'],
+ ['manager','Аккаунт-менеджер',['Просмотр'],['Бренды'],[],'Ведёт бренды; Сводка без правки'],
+ ['admin','Админ',['—','Поиск'],['Проверка пополнений','Агенты'],[],'Поиск, проверка пополнений, агенты'],
+ ['support','Сотрудник службы поддержки',['—','Поиск'],['Транзакции','Поддержка'],['Данные клиента','Проверка личности'],'Клиенты, транзакции, консоль поддержки, правка данных и проверка личности'],
+ ['lead','Саппорт',['—','Поиск'],['Транзакции','Поддержка','Команда поддержки'],['Данные клиента','Проверка личности','Личные разрешения клиентам'],'Права сотрудника поддержки, команда поддержки и личные разрешения клиентам'],
+ ['tester','Тестировщик',[],['Проверки'],[],'Только проверки, без клиентов и денег'],
+ ['auditor','Аудитор',[],['Журнал'],[],'Только журнал'],
+ ['warehouse','Офис и склады',[],['Пластик'],[],'Только пластик своего города'],
+ ['operator','Оператор',[],[],['Создание клиентов'],'Только создание клиентов']
+].map(([id,name,levels,specialSections,extras,description])=>({id,name,levels,system:true,specialSections,extras,description}));
+const TROLES=[{id:'r1',name:'Дизайнер',levels:['Просмотр','Просмотр','Просмотр','Просмотр','Правка','Просмотр']},{id:'r2',name:'Маркетолог',levels:['—','—','—','Правка','—','—']}];
+const TLOG=[{time:'08.12.2026, 14:20',who:'Александр Дёмин',action:'Изменение роли',target:'Дизайнер',change:'Демонстрационная роль обновлена'},{time:'08.12.2026, 11:40',who:'Александр Дёмин',action:'Отключение',target:'former@example.invalid',change:'Активен → Отключён',staffId:'s9',field:'Статус',before:'Активен',after:'Отключён'}];
 const tbtn=(action,label,id='',cls='secondary')=>'<button type="button" class="'+cls+'" data-tact="'+action+'" data-tid="'+esc(id)+'">'+esc(label)+'</button>';
 function tClose(action,label,id='',extra='',hidden=false){return uiCloseButton(label,'data-tact="'+action+'" data-tid="'+esc(id)+'"'+(hidden?' hidden':''),extra);}
 const tRole=id=>[...TRSYS,...TROLES].find(r=>r.id===id);
@@ -20,7 +24,7 @@ const tPerson=id=>D.team.find(s=>s.id===id);
 function tRoleIds(s){return [...new Set(s?.roles||[s?.role])].filter(id=>id&&tRole(id));}
 function tHasRole(s,id){return tRoleIds(s).includes(id);}
 function tRoleNames(s){return tRoleIds(s).map(id=>tRole(id).name).join(', ')||'—';}
-function tEffectiveRole(s){const roles=tRoleIds(s).map(tRole),order=['—','Поиск','Просмотр','Правка'];return {levels:TSECS.map((_,i)=>order[Math.max(0,...roles.map(r=>order.indexOf(r.levels[i]||'—')))]),extras:[...new Set(roles.flatMap(r=>r.extras||[]))]};}
+function tEffectiveRole(s){const roles=tRoleIds(s).map(tRole),order=['—','Поиск','Просмотр','Правка'];return {levels:TSECS.map((_,i)=>order[Math.max(0,...roles.map(r=>order.indexOf(r.levels[i]||'—')))]),extras:[...new Set(roles.flatMap(r=>r.extras||[]))],specialSections:[...new Set(roles.flatMap(r=>r.specialSections||[]))]};}
 function tCanEmail(s){const ids=tRoleIds(s);return ids.length>0&&ids.every(id=>['support','lead'].includes(id));}
 function tCanManageRoles(s){return !!s&&!s.self&&!s.disabled&&!tHasRole(s,'warehouse');}
 function tSetRoles(s,ids){s.roles=[...new Set(ids)];s.role=s.roles[0];}
@@ -37,7 +41,7 @@ const tOptions=(list,cur)=>list.map(([v,n,dis])=>'<option value="'+esc(v)+'"'+(v
 function teamLeave(){Object.assign(TM,{cardDraft:null,edit:null,draft:null,roleEdit:null,roleDraft:null,off:false,led:null,log:false,link:null,query:'',action:'Все',tab:'staff',roleView:null,staffView:null,staffQuery:'',filters:{job:[],role:[],section:[],way:[],brands:[]},filterDraft:{job:[],role:[],section:[],way:[],brands:[]},filterOpen:false,needs:false,staffSort:{key:'name',dir:1},roleSort:{key:'name',dir:1}});}
 function tStaffRow(s){
  const open=TM.edit===s.id,access=tRoleSections(tEffectiveRole(s)),issue=tNeedsAction(s);
- const tags=access.length?'<div class="tm-tags">'+(access.length===TSECS.length?'<span class="tm-tag">Все разделы</span>':access.slice(0,2).map(v=>'<span class="tm-tag">'+esc(v)+'</span>').join('')+(access.length>2?'<span class="tm-tag" tabindex="0" title="'+esc(access.join(', '))+'">+'+(access.length-2)+'</span>':''))+'</div>':'<span class="muted">—</span>';
+ const tags=access.length?'<div class="tm-tags">'+(access.slice(0,2).map(v=>'<span class="tm-tag">'+esc(v)+'</span>').join('')+(access.length>2?'<span class="tm-tag" tabindex="0" title="'+esc(access.join(', '))+'">+'+(access.length-2)+'</span>':''))+'</div>':'<span class="muted">—</span>';
  return '<div class="tm-staffrow'+(open?' tm-open':'')+(s.disabled?' tm-off':'')+'" data-staff="'+esc(s.id)+'"><div class="tm-staffidentity">'+uiAvatar(s.name||s.email,s.avatar)+'<div class="stack"><button type="button" class="tm-person" data-tact="staff-view" data-tid="'+esc(s.id)+'" aria-haspopup="dialog">'+esc(s.name||s.email)+'</button><small>'+esc(s.email)+'</small>'+(s.disabled?'<small>Отключён '+esc(s.disabledDate||'')+'</small>':issue?'<small class="tm-warning">Не привязан ключ</small>':'')+'</div></div><span class="tm-rowroles">'+tRoleIds(s).map(id=>'<span class="tm-tag">'+esc(tRole(id).name)+'</span>').join('')+'</span><div>'+tags+'</div><div>'+tBrandChips(s,'row')+'</div></div>'+(open?tForm(false):'');
 }
 const tCardLabels={avatar:'Фото сотрудника',name:'Имя',email:'Почта',telegram:'Telegram',telegramId:'Telegram ID',way:'Способ входа',ips:'Адреса входа',city:'Город склада'};
@@ -94,7 +98,8 @@ function tChangeStaffRole(s,id,add){if(!tCanManageRoles(s))return 'Измене�
 function tStaffHistory(s){const rows=TLOG.filter(x=>x.staffId===s.id||x.staffIds?.includes(s.id)||(!x.staffId&&!x.staffIds&&x.target===s.email));const body=rows.length?table(['Дата и время','Автор','Изменение','Было','Стало'],rows.map(x=>tr([esc(x.time),esc(x.who),esc(x.field&&x.action!==x.field?x.action+' · '+x.field:x.action),esc(x.before||'—'),esc(x.after||x.change||'—')]))):'<div class="tm-empty"><p>Изменений пока нет</p></div>';show('История изменений','<p class="tm-cardempty">'+esc(s.name||s.email)+' · '+esc(s.email)+'</p><div class="tm-staffhistory">'+body+'</div>',null,tbtn('staff-card','К сотруднику',s.id));}
 function tCardChipRow(label,content,kind=''){return '<div class="tm-cardfield tm-cardchiprow '+kind+'"><span>'+esc(label)+'</span><div class="tm-cardfieldbody">'+content+'</div></div>';}
 function tStaffAccess(s){
- const r=tEffectiveRole(s),parts=TSECS.map((sec,i)=>r.levels[i]!=='—'?sec+' · '+r.levels[i]:null).filter(Boolean);
+ const r=tEffectiveRole(s),matrix=TSECS.filter((_,i)=>r.levels[i]!=='—'),parts=TSECS.map((sec,i)=>r.levels[i]!=='—'?sec+' · '+r.levels[i]:null).filter(Boolean);
+ parts.push(...r.specialSections.filter(sec=>!matrix.includes(sec)).map(sec=>sec==='Пластик'&&s.city?sec+' · '+s.city:sec));
  const chips=items=>items.length?'<div class="tm-tags">'+items.map(v=>'<span class="tm-tag">'+esc(v)+'</span>').join('')+'</div>':'<span class="muted">—</span>';
  return tCardChipRow('Доступ',chips(parts),'tm-accessrow')+(r.extras.length?tCardChipRow('Доп. права',chips(r.extras),'tm-extrasrow'):'');
 }
@@ -138,7 +143,7 @@ function tStaffCard(s,editing=''){
  tCardChipRow('Бренды',brands,'tm-brandsrow')+'<p id="tm-carderror" class="tm-error" role="alert"></p></div>';
 }
 function tStaffHeader(s,editing=''){
- const saved=tPerson(s.id),status=s.disabled?badge('Отключён'):tNeedsAction(saved)?'<span class="status warn">Нужно действие</span>':badge('Активен');
+ const saved=tPerson(s.id),status=s.disabled?badge('Отключён'):tNeedsAction(saved)?'<span class="status warn">Нужно действие</span>':'';
  const pencil=k=>tCardCanEdit(s,k)?tCardPencil(s,k):'';
  const email=/^[^\s@]+@example\.invalid$/i.test(s.email)?'<a class="tm-cardemail" href="mailto:'+esc(s.email)+'" title="Написать письмо"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>'+esc(s.email)+'</span></a>':'<span class="tm-cardemail">'+esc(s.email||'—')+'</span>';
  return '<div class="tm-cardhead">'+tStaffAvatar(s)+'<div class="tm-cardtitle"><h2 id="demo-modal-title">'+esc(s.name||saved.name||s.email)+'</h2>'+pencil('name')+status+'</div>'+
@@ -171,14 +176,15 @@ function tAccessLevels(d,catalog=false){const edit=d.levels?.[1]==='Правка
 function tRoleFields(d){return tRow('Название роли',tInput('rname','Название роли',d.rname||''))+tRow('Разделы',tAccessLevels(d));}
 function tRoleEditor(){return '<div class="tm-edit">'+tRoleFields(TM.roleDraft)+tErr()+'<div class="tm-actions"><small>Настройки применятся к демонстрационной роли.</small>'+tbtn('cancel-role','Отмена')+tbtn('save-role','Сохранить','','action')+'</div></div>';}
 function tActiveRoles(){return [...TRSYS,...TROLES.filter(r=>!r.archived)];}
-function tRoleSections(r){return TSECS.filter((_,i)=>r?.levels[i]&&r.levels[i]!=='—');}
-function tRoleSummary(r){const a=tRoleSections(r);return a.length===TSECS.length?'Все разделы':a.join(', ')||'Нет настроенных разделов';}
+function tRoleSections(r){return [...new Set([...TSECS.filter((_,i)=>r?.levels[i]&&r.levels[i]!=='—'),...(r?.specialSections||[])])];}
+function tRoleSummary(r){return r.description||tRoleSections(r).join(', ')||'Нет настроенных разделов';}
+function tSpecialRoleNote(r){return (r.specialSections?.length||r.extras?.length)?'<div class="tm-role-special"><h3>Дополнительные возможности</h3><div class="tm-tags">'+[...(r.specialSections||[]),...(r.extras||[])].map(x=>'<span class="tm-tag">'+esc(x)+'</span>').join('')+'</div><small>Для этих возможностей отдельный уровень в матрице не указан.</small></div>':'';}
 function tRoleModified(r){return TLOG.find(x=>x.target===r.name&&['Создание роли','Изменение роли'].includes(x.action))?.time||'—';}
 function tRoleDate(r){const t=tRoleModified(r),m=t.match(/(\d{2})\.(\d{2})\.(\d{4})/);return m?Number(m[3]+m[2]+m[1]):0;}
-function tRoleView(r){return '<div class="tm-role-detail"><h3>Разрешения</h3><div class="tm-role-perms">'+TSECS.map((sec,i)=>'<div><span>'+esc(sec)+'</span><b>'+esc(r.levels[i]||'—')+'</b></div>').join('')+'</div><h3>Сотрудники</h3><p>'+esc(D.team.filter(s=>tHasRole(s,r.id)&&!s.disabled).map(s=>s.name).join(', ')||'Нет сотрудников')+'</p>'+(r.system?'<small>Встроенная роль — изменить нельзя</small>':tbtn('edit-role','Изменить',r.id)+(tUsed(r.id)?'':tbtn('archive','В архив',r.id)))+'</div>';}
+function tRoleView(r){return '<div class="tm-role-detail"><h3>Разрешения</h3><div class="tm-role-perms">'+TSECS.map((sec,i)=>'<div><span>'+esc(sec)+'</span><b>'+esc(r.levels[i]||'—')+'</b></div>').join('')+'</div>'+tSpecialRoleNote(r)+'<h3>Сотрудники</h3><p>'+esc(D.team.filter(s=>tHasRole(s,r.id)&&!s.disabled).map(s=>s.name).join(', ')||'Нет сотрудников')+'</p>'+(r.system?'<small>Встроенная роль — изменить нельзя</small>':tbtn('edit-role','Изменить',r.id)+(tUsed(r.id)?'':tbtn('archive','В архив',r.id)))+'</div>';}
 function tSortButton(key,label,kind){const sort=kind==='staff'?TM.staffSort:TM.roleSort,active=sort.key===key;return '<button type="button" class="tm-sort'+(active?' on':'')+'" data-tact="'+kind+'-sort" data-tid="'+key+'" aria-label="'+esc(label+(active?(sort.dir===1?', по возрастанию':', по убыванию'):', сортировать'))+'">'+esc(label)+'<span aria-hidden="true">'+(active?(sort.dir===1?'↑':'↓'):'↕')+'</span></button>';}
 function tSorted(rows,sort,value){return [...rows].sort((a,b)=>{const x=value(a,sort.key),y=value(b,sort.key);return sort.dir*(typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'ru',{numeric:true,sensitivity:'base'}));});}
-function tRoles(){const rows=tSorted(tActiveRoles(),TM.roleSort,(r,k)=>({name:r.name,description:tRoleSummary(r),count:tCount(r.id),changed:tRoleDate(r)})[k]);return '<section class="block tm-roles">'+(TM.roleEdit==='new'?tRoleEditor():'')+'<div class="table-scroll"><table class="demo-table tm-rolelist"><thead><tr>'+[['name','Роль'],['description','Описание'],['count','Людей'],['changed','Изменена']].map(([key,label])=>'<th>'+tSortButton(key,label,'role')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr data-trole="'+esc(r.id)+'"><td><button type="button" class="tm-role-name" data-tact="role-view" data-tid="'+esc(r.id)+'" aria-expanded="'+(TM.roleView===r.id)+'"><b>'+esc(r.name)+'</b></button>'+(r.system?'<small class="tm-system">Встроенная</small>':'')+'</td><td>'+esc(tRoleSummary(r))+'</td><td>'+tCount(r.id)+'</td><td><div class="tm-role-date">'+esc(tRoleModified(r))+'<button type="button" class="tm-person" data-tact="role-view" data-tid="'+esc(r.id)+'" aria-label="Открыть роль">›</button></div></td></tr>'+(TM.roleEdit===r.id?'<tr><td colspan="4">'+tRoleEditor()+'</td></tr>':TM.roleView===r.id?'<tr><td colspan="4">'+tRoleView(r)+'</td></tr>':'')).join('')+'</tbody></table></div><div class="tm-foot">Всего '+rows.length+' ролей. Разрешения используют существующие демонстрационные уровни.</div></section>';}
+function tRoles(){const rows=tSorted(tActiveRoles(),TM.roleSort,(r,k)=>({name:r.name,description:tRoleSummary(r),count:tCount(r.id),changed:tRoleDate(r)})[k]);return '<section class="block tm-roles">'+(TM.roleEdit==='new'?tRoleEditor():'')+'<div class="table-scroll"><table class="demo-table tm-rolelist"><thead><tr>'+[['name','Роль'],['description','Описание'],['count','Людей'],['changed','Изменена']].map(([key,label])=>'<th>'+tSortButton(key,label,'role')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr data-trole="'+esc(r.id)+'"><td><button type="button" class="tm-role-name" data-tact="role-view" data-tid="'+esc(r.id)+'" aria-expanded="'+(TM.roleView===r.id)+'"><b>'+esc(r.name)+'</b></button>'+(r.system?'<small class="tm-system">Встроенная</small>':'')+'</td><td>'+esc(tRoleSummary(r))+'</td><td>'+tCount(r.id)+'</td><td><div class="tm-role-date">'+esc(tRoleModified(r))+'<button type="button" class="tm-person" data-tact="role-view" data-tid="'+esc(r.id)+'" aria-label="Открыть роль">›</button></div></td></tr>'+(TM.roleEdit===r.id?'<tr><td colspan="4">'+tRoleEditor()+'</td></tr>':TM.roleView===r.id?'<tr><td colspan="4">'+tRoleView(r)+'</td></tr>':'')).join('')+'</tbody></table></div><div class="tm-foot">Всего '+rows.length+' ролей. Матрица и встроенные возможности соответствуют изученному интерфейсу. Все операции остаются демонстрационными.</div></section>';}
 function tCompareRows(a,b){return '<table class="demo-table tm-compare"><thead><tr><th>Раздел</th><th>'+esc(a.name)+'</th><th>'+esc(b.name)+'</th></tr></thead><tbody>'+TSECS.map((v,i)=>{const x=a.levels[i]||'—',y=b.levels[i]||'—';return '<tr'+(x!==y?' class="tm-different"':'')+'><td>'+esc(v)+'</td><td>'+esc(x)+'</td><td>'+esc(y)+'</td></tr>';}).join('')+'</tbody></table>';}
 function tCompare(){const rs=tActiveRoles();if(rs.length<2){notify('Для сравнения нужны две роли');return;}const opts=rs.map(r=>[r.id,r.name]);show('Сравнить роли','<div class="tm-compare-select"><select id="tm-compare-a" class="select" aria-label="Первая роль">'+tOptions(opts,rs[0].id)+'</select><select id="tm-compare-b" class="select" aria-label="Вторая роль">'+tOptions(opts,rs[1].id)+'</select></div><div id="tm-compare-body" class="table-scroll">'+tCompareRows(rs[0],rs[1])+'</div><small>Сравнение существующих демонстрационных уровней доступа.</small>');}
 function tLogRows(){let rows=TLOG.filter(x=>(TM.action==='Все'||x.action===TM.action)&&Object.values(x).join(' ').toLowerCase().includes(TM.query.toLowerCase()));return rows.length?table(['Время','Сотрудник','Действие','Объект','Изменение'],rows.map(x=>tr([esc(x.time),esc(x.who),esc(x.action),esc(x.target),esc(x.change)]))):noRows;}
@@ -188,7 +194,7 @@ function tSeedJobs(){const jobs={s1:'Руководитель',s2:'Менедж�
 function tBlankFilters(){return {job:[],role:[],section:[],way:[],brands:[]};}
 function tCopyFilters(f){return Object.fromEntries(Object.entries(f).map(([k,v])=>[k,[...v]]));}
 function tStaffMatches(s,filters=TM.filters){if(Boolean(s.disabled)!==TM.off)return false;if(TM.needs&&!tNeedsAction(s))return false;const r=tEffectiveRole(s);const matches=(k,values)=>!filters[k].length||filters[k].some(v=>values.includes(v));return matches('job',[tJob(s)])&&matches('role',tRoleIds(s))&&matches('way',[s.way])&&matches('section',tRoleSections(r))&&matches('brands',[s.brands?.length?'yes':'no'])&&[s.name,s.email,tJob(s)].join(' ').toLowerCase().includes(TM.staffQuery.trim().toLowerCase());}
-function tFilterDefs(){return [['job','Должность',[...new Set(D.team.map(tJob).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')).map(v=>[v,v])],['role','Роль',tActiveRoles().map(r=>[r.id,r.name])],['section','Доступ к разделу',TSECS.map(v=>[v,v])],['way','Способ входа',['Ключ','Почта','Telegram'].map(v=>[v,v])],['brands','Бренды',[['yes','Есть бренды'],['no','Нет брендов']]]];}
+function tFilterDefs(){return [['job','Должность',[...new Set(D.team.map(tJob).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')).map(v=>[v,v])],['role','Роль',tActiveRoles().map(r=>[r.id,r.name])],['section','Доступ к разделу',[...new Set([...TSECS,...TRSYS.flatMap(r=>r.specialSections)])].map(v=>[v,v])],['way','Способ входа',['Ключ','Почта','Telegram'].map(v=>[v,v])],['brands','Бренды',[['yes','Есть бренды'],['no','Нет брендов']]]];}
 function tFilterCount(f){return Object.values(f).reduce((n,v)=>n+v.length,0);}
 function tFilterId(k,v){return k+':'+v;}
 function tFilterParts(id){const i=id.indexOf(':');return [id.slice(0,i),id.slice(i+1)];}

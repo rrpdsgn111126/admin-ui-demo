@@ -60,11 +60,15 @@ try:
                 page.locator('[data-tact="staff-view"][data-tid="s1"]').click()
                 card = page.locator('dialog')
                 assert card.locator('.tm-cardhead [data-staff-role="owner"]').is_visible()
-                assert card.locator('.tm-cardtitle .status.ok').inner_text() == 'Активен'
+                assert card.locator('.tm-cardtitle .status.ok').count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Руководитель', exact=True).count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Статус', exact=True).count() == 0
                 assert card.locator('.tm-cardjob').count() == 0
-                assert card.locator('.tm-accessrow .tm-tag').count() == 7
+                assert card.locator('.tm-accessrow .tm-tag').count() == 9
+                assert card.locator('.tm-accessrow').get_by_text('Сводка · Просмотр', exact=True).is_visible()
+                assert card.locator('.tm-accessrow').get_by_text('Партнёрка · Правка', exact=True).is_visible()
+                assert card.locator('.tm-accessrow').get_by_text('White Label', exact=True).is_visible()
+                assert card.locator('.tm-extrasrow').get_by_text('Корректировка баланса', exact=True).is_visible()
                 assert card.locator('.tm-brandsrow .tm-brandlink').count() == 1
                 assert card.locator('.tm-cardemail svg').count() == 1
                 assert card.locator('.tm-cardemail').evaluate("(e)=>getComputedStyle(e).textDecorationLine") == 'none'
@@ -385,7 +389,7 @@ try:
                 card.locator('[data-tact="staff-history"]').click()
                 assert card.locator('#demo-modal-title').inner_text() == 'История изменений'
                 assert card.locator('.tm-staffhistory tbody tr').count() == 3
-                assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Аналитик, Контент-менеджер', exact=True).is_visible()
+                assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Дизайнер, Маркетолог', exact=True).is_visible()
                 card.locator('[data-tact="staff-card"]').click()
                 card.locator('.icon-close').click()
                 page.locator('[data-tact="filter-toggle"]').click()
@@ -401,7 +405,7 @@ try:
                 save_card.click()
                 card.locator('[data-tact="staff-history"]').click()
                 assert card.locator('.tm-staffhistory tbody tr').count() == 4
-                assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Аналитик', exact=True).is_visible()
+                assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Дизайнер', exact=True).is_visible()
                 card.locator('[data-tact="staff-card"]').click()
                 card.locator('[data-tact="disable"]').click()
                 assert card.get_by_text('потеряет доступ', exact=False).is_visible()
@@ -522,8 +526,8 @@ try:
                 # Access-level component catalog uses the same renderer as role editing.
                 page.locator('[data-ds-category="switches"]').click()
                 levels = page.locator('#ds-switches .tm-level')
-                assert levels.count() == 7
-                assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 7
+                assert levels.count() == 6
+                assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 6
                 client = levels.nth(1)
                 extras = page.locator('#ds-switches .tm-extra')
                 assert extras.is_visible()
@@ -537,7 +541,7 @@ try:
                 assert not extras.locator('input').first.is_checked()
                 extras.locator('input').first.check()
                 assert extras.locator('input').first.is_checked()
-                assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 7
+                assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 6
                 page.locator('#ds-switches .ds-section-spec > summary').click()
                 assert page.locator('#ds-switches .ds-section-spec').get_attribute('open') is not None
                 page.locator('[data-ds-category="chips"]').click()
