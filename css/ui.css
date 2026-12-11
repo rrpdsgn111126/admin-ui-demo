@@ -343,6 +343,9 @@ button.wz-set{border:0;text-align:left;font:inherit;color:inherit;cursor:pointer
 .btn.go{background:var(--brand);color:var(--ink)}
 .btn.danger{background:var(--err-solid);color:var(--on-err)}
 .btn.quiet{background:transparent;color:var(--n500)}
+.btn.quiet.positive{color:var(--ok-ink)}
+.btn.quiet.negative{color:var(--err-ink)}
+.btn.compact{height:32px;padding:0 8px;font-size:var(--font-size-caption);line-height:var(--font-line-caption)}
 .btn.ico{display:inline-flex;align-items:center;gap:7px}
 .btn.dz{background:var(--err-bg);color:var(--err-ink);border-radius:999px}
 .seg.tx-sm{padding:3px}

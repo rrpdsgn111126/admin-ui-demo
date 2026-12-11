@@ -83,7 +83,7 @@ try:
                 field = card.locator('#tm-card-telegramId').bounding_box()
                 close = card.locator('.modal-head > .icon-close').bounding_box()
                 col = card.locator('#tm-card-telegramId').locator('..').bounding_box()
-                assert abs(field['width'] - max(144, col['width'] * .3)) < 2
+                assert abs(field['width'] - max(173, col['width'] * .36)) < 2
                 assert abs(card.locator('.tm-accessrow .tm-cardfieldbody').bounding_box()['width'] - col['width']) < 2
                 assert abs(card.locator('.tm-brandsrow .tm-cardfieldbody').bounding_box()['width'] - col['width']) < 2
                 assert abs((field['x'] + field['width']) - (inner['x'] + inner['width'] - 24)) < 2
@@ -138,9 +138,18 @@ try:
                 card.locator('.icon-close').click()
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
-                card.get_by_role('button', name='+1').click()
-                assert card.locator('.tm-brandchips a').count() == 3
-                card.get_by_role('button', name='К сотруднику').click()
+                assert card.locator('.tm-brandsrow .tm-brandlink').count() == 3
+                assert card.locator('.tm-brandsrow .tm-brandmore').count() == 0
+                for selector in ('.tm-accessrow', '.tm-brandsrow'):
+                    assert card.locator(selector + ' .tm-tags').evaluate("(e)=>getComputedStyle(e).justifyContent") == 'flex-end'
+                assert card.locator('.modal-actions [data-act="close"]').count() == 0
+                assert card.locator('.modal-head [data-act="close"]').count() == 1
+                disable = card.locator('[data-tact="disable"]')
+                assert disable.locator('svg').count() == 1
+                assert disable.evaluate("(e)=>e===e.parentElement.firstElementChild")
+                add_role = card.locator('[data-tact="staff-role-picker"]')
+                assert add_role.evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
+                assert add_role.evaluate("(e)=>getComputedStyle(e).height") == '32px'
                 card.locator('.icon-close').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
                 assert card.get_by_text('Ключи не используются', exact=True).is_visible()
@@ -508,6 +517,11 @@ try:
                 page.locator('[data-ds-category="buttons"]').click()
                 assert_hover(page.locator('#ds-buttons .action').first)
                 assert_hover(page.locator('#ds-buttons .secondary').first)
+                green_text = page.locator('#ds-buttons .btn.quiet.positive')
+                assert green_text.is_visible()
+                assert green_text.evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
+                assert_hover(green_text)
+                assert page.locator('#ds-buttons .btn.quiet.negative svg').count() == 1
                 disabled = page.locator('#ds-buttons button:disabled').first
                 disabled.hover(force=True)
                 assert disabled.evaluate("(e) => getComputedStyle(e).filter") == 'none'
