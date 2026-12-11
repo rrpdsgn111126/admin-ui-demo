@@ -37,7 +37,7 @@ SYSTEM = """Ты симулируешь пользователя админис�
 Используй только текущий видимый интерфейс, предыдущие наблюдения и поставленную цель.
 Не угадывай скрытые данные, не придумывай интерфейс и не изображай ошибки специально.
 Не считай задачу выполненной только потому, что нажата кнопка. Проверь доступный результат.
-Выбери ровно одно действие. target — номер видимого элемента на текущем шаге (0 для scroll, key, finish, abandon).
+Выбери ровно одно действие. target — номер видимого элемента на текущем шаге (0 для key, finish, abandon; для scroll — номер области или 0).
 click — нажать; fill — заменить текст в поле; choose — выбрать видимое значение нативного списка;
 hover — посмотреть подсказку; scroll — value 'up' или 'down', target 0 для основной видимой области;
 key — value Tab, Shift+Tab, Enter или Escape; finish — завершить задачу; abandon — прекратить, если не удаётся.
@@ -52,7 +52,7 @@ OBSERVE = """
 selector => {
  const popup = document.querySelector('.ui-select-panel:popover-open');
  const root = popup || document.querySelector('dialog[open]') || document.querySelector('#main');
- if (!root) return {text:'',controls:[],scrolls:[]};
+ if (!root) return {text:'',rows:[],controls:[],scrolls:[]};
  const all = Array.from(document.querySelectorAll(selector));
  function visible(el, rect) {
    if (!el || el.closest('[hidden],[aria-hidden="true"],[inert]')) return false;
@@ -87,12 +87,12 @@ selector => {
       position:[Math.round(r.x),Math.round(r.y)]});
  }
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- const pieces=[];let n;
+ const pieces=[],byRow=new Map();let n;
  while(n=walker.nextNode()){
    const s=norm(n.textContent),parent=n.parentElement;
    if(!s||!parent||parent.closest('script,style,option'))continue;
    const range=document.createRange();range.selectNodeContents(n);
-   if(Array.from(range.getClientRects()).some(r=>visible(parent,r)))pieces.push(s);
+   if(Array.from(range.getClientRects()).some(r=>visible(parent,r))){pieces.push(s);const row=parent.closest('tr,[role=row]');if(row){if(!byRow.has(row))byRow.set(row,[]);byRow.get(row).push(s);}}
  }
  // Include visible scrolling regions without exposing implementation selectors.
  const scrolls=[];
@@ -107,7 +107,7 @@ selector => {
    const e=document.scrollingElement;
    if(e&&e.scrollHeight>innerHeight+5)scrolls.push({x:Math.round(innerWidth/2),y:Math.round(innerHeight/2),availableUp:e.scrollTop>1,availableDown:e.scrollTop+innerHeight<e.scrollHeight-2});
  }
- return {text:pieces.join(' | ').slice(0,8500),controls:controls.slice(0,85),scrolls:scrolls.slice(0,8)};
+ return {text:pieces.join(' | ').slice(0,6000),rows:Array.from(byRow.values()).map(parts=>parts.join(' | ')),controls:controls.slice(0,75),scrolls:scrolls.slice(0,8)};
 }
 """
 
@@ -116,9 +116,21 @@ def observe(p):
     # Ephemeral human-readable numbers only, not selectors or DOM indices.
     for i, c in enumerate(data["controls"], 1):
         c["id"] = i
-    public = {"text":data["text"],
-              "controls":[{k:v for k,v in c.items() if k!="index" and v not in ("",None,[])} for c in data["controls"]],
-              "scroll_regions":[{"id":i+1,**r} for i,r in enumerate(data["scrolls"])]}
+    # Compact wire format. Keep disabled/checked/pressed values when meaningful.
+    controls=[]
+    for c in data["controls"]:
+        item={"id":c["id"],"label":c["label"],"role":c["role"]}
+        for k in ("type","value","checked","pressed","expanded","options"):
+            if c[k] not in ("",None,[]):
+                item[k]=c[k]
+        for k in ("disabled","readonly","focused"):
+            if c[k]:
+                item[k]=True
+        if not item["label"]:
+            item["position"]=c["position"]
+        controls.append(item)
+    public={"text":data["text"],"controls":controls,
+            "scroll_regions":[{"id":i+1,"up":r["availableUp"],"down":r["availableDown"]} for i,r in enumerate(data["scrolls"])]}
     return data, public
 
 def local_request(path, body=None, timeout=120):
@@ -183,6 +195,8 @@ def execute(p,a,data):
     if kind=="key":
         if a["target"]!=0 or a["value"] not in ("Tab","Shift+Tab","Enter","Escape"):
             raise ValueError("Unsupported key")
+        if a["value"]=="Enter" and not any(c["focused"] and not c["disabled"] for c in data["controls"]):
+            raise ValueError("Enter requires a visible allowed focused control")
         p.keyboard.press(a["value"])
         return
     if kind=="scroll":
@@ -276,13 +290,13 @@ def answer_evidence(task,answer,observations):
         b=answer.get("support","")
         def witnessed(claim,terms,role):
             return any(norm(term) in norm(claim) and any(
-                norm(role) in norm(o) and norm(term) in norm(o) for o in observations) for term in terms)
+                norm(role) in norm(o) and norm(term) in norm(o) for obs in observations for o in obs["rows"]) for term in terms)
         return witnessed(a,admin,"Админ") and witnessed(b,support,"Сотрудник службы поддержки")
     if task=="S05":
         # The facts must be observed together in a visible journal state.
         return (norm(answer.get("actor",""))=="александр демин" and
                 norm(answer.get("before",""))=="почта" and norm(answer.get("after",""))=="ключ" and
-                any(all(norm(v) in norm(o) for v in ("Александр Дёмин","Способ входа","Почта","Ключ")) for o in observations))
+                any(all(norm(v) in norm(o) for v in ("Александр Дёмин","Способ входа","Почта","Ключ")) for obs in observations for o in obs["rows"]))
     return False
 
 def goal(task,initial,current,answer,observations):
@@ -340,7 +354,7 @@ def run_session(browser,persona,task,repeat,args,out):
         row["trace"]=session_id+"/trace.zip"
         for step in range(1,args.max_steps+1):
             data,public=observe(p)
-            observations.append(public["text"])
+            observations.append({"text":public["text"],"rows":data["rows"]})
             sig=fingerprint(public)
             seen[sig]=seen.get(sig,0)+1
             if seen[sig]>4:
@@ -349,7 +363,7 @@ def run_session(browser,persona,task,repeat,args,out):
             image=p.screenshot(animations="disabled",caret="hide") if args.vision or args.evidence=="all" else None
             if args.evidence=="all":
                 (directory/("step-%02d.png"%step)).write_bytes(image)
-            entry={"step":step,"observation":public,"state":sig}
+            entry={"step":step,"observation":public,"visible_rows":data["rows"],"state":sig}
             row["steps"].append(entry)
             try:
                 a,usage=decide(args.model,persona,task,public,history,args.seed+repeat*1000+step,
@@ -386,8 +400,8 @@ def run_session(browser,persona,task,repeat,args,out):
                 break
         else:
             stop="limit"
-        _,public=observe(p)
-        observations.append(public["text"])
+        data,public=observe(p)
+        observations.append({"text":public["text"],"rows":data["rows"]})
         current=snapshot(p)
         for issue in deviations(task["id"],initial,current):
             if issue not in row["unexpected"]:
@@ -412,7 +426,7 @@ def run_session(browser,persona,task,repeat,args,out):
             ctx.close()
     # These are agent metrics, never estimates of human task completion time.
     actions=[s for s in row["steps"] if s.get("action",{}).get("action") not in (None,"finish","abandon")]
-    row["metrics"]={"actions":len(actions),"invalid_or_failed_actions":sum("error" in s for s in row["steps"]),
+    row["metrics"]={"first_action":actions[0]["action"]["action"] if actions else None,"actions":len(actions),"invalid_or_failed_actions":sum("error" in s for s in row["steps"]),
                     "revisited_observations":sum(max(0,n-1) for n in seen.values()),
                     "scrolls":sum(s["action"]["action"]=="scroll" for s in actions),
                     "help_attempts":sum(s["action"]["action"]=="hover" for s in actions),
@@ -469,10 +483,14 @@ def self_test():
     after["staff"]["s2"]["roles"]=["owner"]
     assert deviations("S04",old,after)
     assert not goal("S05",old,old,{"actor":"Александр Дёмин","before":"Почта","after":"Ключ"},[])
-    assert goal("S05",old,old,{"actor":"Александр Дёмин","before":"Почта","after":"Ключ"},["Александр Дёмин | Способ входа | Почта | Ключ"])
+    assert goal("S05",old,old,{"actor":"Александр Дёмин","before":"Почта","after":"Ключ"},[{"rows":["Александр Дёмин | Способ входа | Почта | Ключ"]}])
     assert status_for(True,["unrelated"],"finish")=="CRITICAL_SIDE_EFFECT"
     assert status_for(False,[],"finish")=="FALSE_SUCCESS"
-    print("Self-test passed: action validation, independent goal, evidence and side-effect classification.")
+    assert not goal("S05",old,old,{"actor":"Александр Дёмин","before":"Почта","after":"Ключ"},
+                    [{"rows":["Александр Дёмин | Способ входа","Почта | Ключ"]}])
+    assert goal("S02",old,old,{"admin":"Агенты","support":"Проверка личности"},
+                [{"rows":["Админ | Агенты","Сотрудник службы поддержки | Проверка личности"]}])
+    print("Self-test passed: action validation, independent goal, row evidence and side-effect classification.")
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
