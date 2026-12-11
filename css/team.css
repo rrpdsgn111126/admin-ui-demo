@@ -174,3 +174,6 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-staffhistory .tm-history-title{font-size:var(--font-size-body);line-height:var(--font-line-body);font-weight:var(--font-weight-semibold);margin:4px 0 16px}
 @media(max-width:1150px){.tm-history-back{width:36px;height:36px;min-width:36px;padding:0;justify-content:center}.tm-history-back span{display:none}}
 
+
+/* T-03: direct journal links and removable employee context. */
+.tm-card-history{padding-top:18px}.tm-card-history .tm-history-link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 0;color:var(--n900);font-size:var(--font-size-body);font-weight:var(--font-weight-regular);text-align:left;border-bottom:1px solid var(--line-soft)}.tm-history-link svg{flex:none;color:var(--n500)}.tm-journal-context{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tm-journal-chips{align-items:center;gap:8px;min-width:0}.tm-journal-return{white-space:normal;text-align:left;margin-left:auto}
