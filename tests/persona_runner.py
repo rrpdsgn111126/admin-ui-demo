@@ -527,6 +527,8 @@ def report(out,rows,meta):
     for (p,t),g in groups.items():
         result.append("<tr><td>"+e(p)+"</td><td>"+e(t)+"</td><td>"+e(str(g["success"])+"/"+str(g["sessions"]))+"</td><td>"+e(g["blocked"])+"</td></tr>")
     result.append("</table><h2>Ход сессий</h2>")
+    if meta.get("mode")=="screenshot-only":
+        result.append("<p>Визуальный режим: изменения изображения могут включать курсор, фокус и анимации; это не подтверждение изменения данных.</p>")
     for r in rows:
         m=r["metrics"]
         result.append("<details open><summary>"+e(r["id"]+" · "+r["status"])+"</summary>")
