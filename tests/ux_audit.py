@@ -95,11 +95,16 @@ def fresh(browser, width, theme):
     p.on("console", lambda m: errors.append("console: " + m.text) if m.type == "error" else None)
     p.on("dialog", lambda d: (steps.append("native dialog: " + d.message), d.dismiss()))
     p.on("popup", lambda popup: popup.close())
-    p.goto(URL, wait_until="load")
-    p.locator(TEAM).click()
-    expect(button(p, "tab", "staff")).to_be_visible()
-    expect(p.locator("html")).to_have_attribute("data-theme", theme)
-    return ctx, p, errors, blocked, steps
+    p.on("requestfailed", lambda req: errors.append("Request failed: " + req.url + " / " + str(req.failure)) if req.url.startswith(ORIGIN+"/") else None)
+    try:
+        p.goto(URL, wait_until="load")
+        p.locator(TEAM).click()
+        expect(button(p, "tab", "staff")).to_be_visible()
+        expect(p.locator("html")).to_have_attribute("data-theme", theme)
+        return ctx, p, errors, blocked, steps
+    except Exception:
+        ctx.close()
+        raise
 
 def staff_ids(p):
     return p.locator(ROWS).evaluate_all("(rows) => rows.map(r => r.dataset.staff)")
@@ -449,7 +454,7 @@ def explorer(browser, width, theme, limit, depth):
     return {"paths":paths,"unique_states":len(seen),"pending_paths":len(queue),"findings":findings}
 
 def axe_audit(p, source):
-    p.evaluate("(source) => { (0,eval)(source); }", source)
+    p.evaluate(source)
     return p.evaluate("""async () => {
       const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
       return r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
@@ -491,8 +496,48 @@ def run_one(browser, name, priority, fn, width, theme, out):
     item["seconds"] = round(time.monotonic()-start,2)
     return item
 
-def report(out, rows, exploration, accessibility):
-    payload = {"cases":rows,"explorer":exploration,"accessibility":accessibility}
+def visual_audit(p, width, theme, baseline, update, out):
+    from PIL import Image, ImageChops
+    results = []
+    baseline.mkdir(parents=True, exist_ok=True)
+    for state in ("staff", "roles", "log", "card"):
+        if state == "card":
+            tab(p,"staff")
+            staff(p,"s2")
+        else:
+            tab(p,state)
+        key = "visual-%s-%s-%s.png" % (width,theme,state)
+        target, previous = out/key, baseline/key
+        p.evaluate("async () => { await document.fonts.ready; }")
+        p.screenshot(path=str(target), animations="disabled", caret="hide", full_page=True)
+        row = {"width":width,"theme":theme,"state":state,"image":key}
+        if update:
+            shutil.copyfile(target,previous)
+            row["status"] = "BASELINE_SAVED"
+        elif not previous.exists():
+            row["status"] = "NO_BASELINE"
+        else:
+            with Image.open(previous) as old, Image.open(target) as new:
+                if old.size != new.size:
+                    row.update(status="REVIEW",reason="Image dimensions differ",before=list(old.size),after=list(new.size))
+                else:
+                    diff = ImageChops.difference(old.convert("RGB"),new.convert("RGB"))
+                    # Any RGB channel difference, including differences rounded away by luminance conversion.
+                    from PIL import ImageChops as Chops
+                    r,g,b = diff.split()
+                    mask = Chops.lighter(Chops.lighter(r,g),b).point(lambda v: 255 if v else 0)
+                    changed = mask.histogram()[255]
+                    ratio = changed/(new.width*new.height)
+                    row.update(status="REVIEW" if changed else "MATCH",changed_fraction=ratio)
+                    if changed:
+                        diff_name = key.replace(".png","-diff.png")
+                        diff.save(out/diff_name)
+                        row["diff"] = diff_name
+        results.append(row)
+    return results
+
+def report(out, rows, exploration, accessibility, visual):
+    payload = {"cases":rows,"explorer":exploration,"accessibility":accessibility,"visual":visual}
     (out/"report.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     esc = lambda v: html.escape(str(v))
     counts = {s:sum(r["status"]==s for r in rows) for s in ("PASS","FAIL","BLOCKED")}
@@ -505,6 +550,7 @@ def report(out, rows, exploration, accessibility):
         body.append("<tr><td>"+esc(r["name"])+"</td><td>"+esc(str(r["width"])+" / "+r["theme"])+"</td><td class='"+r["status"]+"'>"+r["status"]+"</td><td>"+links+"<pre>"+esc(r.get("error",""))+"</pre></td></tr>")
     body.extend(["</table><h2>Explorer (review candidates, not confirmed defects)</h2><pre>"+esc(json.dumps(exploration,ensure_ascii=False,indent=2))+"</pre>",
                  "<h2>Accessibility</h2><pre>"+esc(json.dumps(accessibility,ensure_ascii=False,indent=2))+"</pre>"])
+    body.append("<h2>Visual regression (review, not automatic defects)</h2><pre>"+esc(json.dumps(visual,ensure_ascii=False,indent=2))+"</pre>")
     (out/"report.html").write_text("".join(body),encoding="utf-8")
     failures = [r for r in rows if r["status"]!="PASS"]
     # Compact machine-generated input for an optional AI review.
@@ -524,6 +570,8 @@ def main():
     ap.add_argument("--explore", type=int, default=0, help="max replay paths per configuration")
     ap.add_argument("--depth", type=int, default=3)
     ap.add_argument("--axe", type=Path, help="local axe.min.js; no automatic download")
+    ap.add_argument("--visual-baseline", type=Path, help="local approved screenshots folder outside repository")
+    ap.add_argument("--update-baseline", action="store_true", help="explicitly accept current screenshots as baseline")
     ap.add_argument("--browser", help="local Chromium/Chrome executable")
     ap.add_argument("--headed", action="store_true")
     ap.add_argument("--out", type=Path, default=Path.home()/ "admin-ui-ux-reports")
@@ -541,7 +589,11 @@ def main():
     if out.is_relative_to(ROOT):
         ap.error("Reports must be outside repository (avoid accidental publication)")
     out.mkdir(parents=True)
-    rows, exploration, accessibility = [], [], []
+    if args.update_baseline and not args.visual_baseline:
+        ap.error("--update-baseline requires --visual-baseline")
+    if args.visual_baseline and args.visual_baseline.resolve().is_relative_to(ROOT):
+        ap.error("Visual baseline must be outside repository")
+    rows, exploration, accessibility, visual = [], [], [], []
     matrix = [(1440,"light")] if args.quick else [(w,t) for w in (1440,1024) for t in ("light","dark")]
     with sync_playwright() as pw:
         executable = args.browser or os.environ.get("UX_CHROMIUM") or shutil.which("chromium")
@@ -579,7 +631,17 @@ def main():
                         ctx.close()
             else:
                 accessibility.append({"width":width,"theme":theme,"status":"SKIPPED","reason":"No local --axe file"})
-            report(out,rows,exploration,accessibility)
+            if args.visual_baseline:
+                ctx = None
+                try:
+                    ctx,p,_,_,_ = fresh(browser,width,theme)
+                    visual.extend(visual_audit(p,width,theme,args.visual_baseline.resolve(),args.update_baseline,out))
+                except Exception as e:
+                    visual.append({"width":width,"theme":theme,"status":"BLOCKED","error":str(e)[:1000]})
+                finally:
+                    if ctx:
+                        ctx.close()
+            report(out,rows,exploration,accessibility,visual)
         browser.close()
     print("Report:",out/"report.html")
     return 1 if any(r["status"]!="PASS" for r in rows) else 0
