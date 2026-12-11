@@ -181,3 +181,21 @@ Update the toolkit once:
 Then use existing launch commands as usual. Before every real test, the terminal prints the origin/main SHA. Reports record the SHA and fresh-main or cached-main mode. The target stays fixed within a run even if someone pushes a new main during it. If fetching or preparing the current build fails, execution stops instead of silently testing old files. --offline explicitly opts into the cached origin/main ref; it never means the toolkit's UI. --self-test, --dry-run and --list do not fetch.
 
 The snapshot preparation was checked with a local Git repository: outdated toolkit checkout, a newer main commit, explicit cached mode, unchanged working tree, and a failed fetch that blocks execution. The URL identity check was stubbed only for the local fixture; fetch/archive/extraction were real. Live end-to-end Ollama/browser runs against the actual main still require the local Windows environment. Existing scenario assumptions may require adjustment when product behavior or synthetic fixtures change.
+
+
+### Visual computer-use mode (recommended for observed sessions)
+
+Use visual_agent.py rather than persona_runner.py when you want the model to find controls on the screenshot itself. No DOM tree, selectors, element list, hidden values, expected path or oracle result is passed to the model. It receives a screenshot, persona, task and its recent actions. Its output is normalized coordinates, clicks, pointer moves, scroll, focused text typing, allowed keyboard keys and a brief stated intent. The browser pointer is animated and marked in red; clicks flash yellow. This is a real Playwright browser pointer, not the Windows system mouse. Default starting point is the dashboard; --start-team starts inside the target section. Current main is fetched and pinned automatically as before.
+
+    cd D:\admin-ux-tests
+    git pull --ff-only origin ux-test-toolkit
+    D:\python\python.exe tests/visual_agent.py --self-test
+    D:\python\python.exe tests/visual_agent.py --task S01 --video
+
+The last command runs all three existing personas sequentially on S01, with a fresh browser context each time. To run every persona and task (15 independent sessions):
+
+    D:\python\python.exe tests/visual_agent.py --video
+
+Options: --persona novice, --persona experienced, --persona expert; --task S01 through S05; --model qwen3-vl:8b-instruct (default); --pause 1000 for slower visible interaction; --max-steps 30; --start-team; --headless for unobserved runs. Video is optional; omit --video if FFmpeg is missing. Each session saves before/after screenshots regardless of video. The model is local only (Ollama with cloud disabled).
+
+The visual agent can make a mistake and keep trying to recover; the independent verifier records historical unexpected mutations as well as final deviations. No test oracle tells the agent what to do. Native browser dialogs are not available in page screenshots; the shared runner dismisses them and the visual session flags this limitation rather than fabricating a decision. OS dialogs, file uploads, desktop control, gaze tracking and human time estimates are outside scope. The screenshot-only agent may misread small text or miss coordinates; distinguish model grounding failures from actual UX problems. Actual app navigation, Qwen grounding, all persona sessions and video still need a local end-to-end run. Pointer animation, coordinate clicks, modal cursor alignment, Cyrillic entry and screenshot capture were checked with Chromium on a synthetic fixture; no app files were modified.
