@@ -550,7 +550,7 @@ def report(out, rows, exploration, accessibility, visual):
     counts = {s:sum(r["status"]==s for r in rows) for s in ("PASS","FAIL","BLOCKED")}
     body = ["<!doctype html><meta charset='utf-8'><title>UX audit</title>",
             "<style>body{font:15px system-ui;margin:32px;max-width:1200px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere}.FAIL{color:#a00}.PASS{color:#075}</style>",
-            "<h1>Offline UX audit</h1><p>"+esc(counts)+"</p>",
+            "<h1>Offline UX audit</h1><p>"+esc(counts)+"</p><p>Prototype: "+esc(SOURCE_META)+"</p>",
             "<table><tr><th>Test</th><th>Viewport</th><th>Result</th><th>Evidence</th></tr>"]
     for r in rows:
         links = " ".join("<a href='"+esc(r[k])+"'>"+k+"</a>" for k in ("screenshot","trace") if k in r)
@@ -561,7 +561,7 @@ def report(out, rows, exploration, accessibility, visual):
     (out/"report.html").write_text("".join(body),encoding="utf-8")
     failures = [r for r in rows if r["status"]!="PASS"]
     # Compact machine-generated input for an optional AI review.
-    lines = ["# UX audit — failures only", str(counts)]
+    lines = ["# UX audit — failures only", str(SOURCE_META), str(counts)]
     for r in failures:
         lines += ["", "- "+r["status"]+" / "+r["priority"]+" / "+r["name"]+" / "+str(r["width"])+" "+r["theme"],
                   "  "+r.get("error","").replace("\n"," ")[:750],
