@@ -43,11 +43,18 @@ try:
                 assert main_nav.evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
                 assert main_nav.locator('button.on').get_attribute('data-view') == 'team'
                 assert main_nav.locator('button.on').evaluate("(e)=>getComputedStyle(e,'::after').height") == '2px'
-                toolbar = page.locator('.tm-staff > .tm-filterbar')
-                assert toolbar.evaluate("(e)=>getComputedStyle(e).backgroundColor") != page.locator('.tm-staff').evaluate("(e)=>getComputedStyle(e).backgroundColor")
-                assert toolbar.evaluate("(e)=>getComputedStyle(e).backgroundColor") == ('rgb(22, 21, 20)' if theme == 'dark' else 'rgb(229, 232, 236)')
-                assert toolbar.evaluate("(e)=>getComputedStyle(e).marginBottom") == '12px'
-                assert toolbar.evaluate("(e)=>getComputedStyle(e).paddingBottom") == '24px'
+                toolbar = page.locator('.toolbar.tm-filterbar')
+                staff_table = page.locator('.block.tm-staff')
+                assert staff_table.locator('.tm-filterbar').count() == 0
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).marginBottom") == '16px'
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).paddingLeft") == '0px'
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).paddingBottom") == '0px'
+                assert staff_table.evaluate("(e)=>getComputedStyle(e).borderTopLeftRadius") == '20px'
+                assert staff_table.evaluate("(e)=>getComputedStyle(e).overflow") == 'hidden'
+                tb, st = toolbar.bounding_box(), staff_table.bounding_box()
+                assert abs(st['y'] - (tb['y'] + tb['height']) - 16) < 2
+                assert abs(st['x'] - tb['x']) < 2
                 assert main_nav.evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
                 assert page.locator('.tm-tabs .seg').evaluate("(e)=>getComputedStyle(e).backgroundColor") != 'rgba(0, 0, 0, 0)'
                 for tab_id in ('staff', 'roles', 'log'):
@@ -60,6 +67,9 @@ try:
                 assert page.locator('#main h1').inner_text() == 'Команда'
                 assert page.locator('[data-tact="tab"][data-tid="log"] .tm-count').count() == 0
                 assert page.locator('.tm-tabactions button').count() == 0
+                assert page.locator('.block.tm-journal .tm-filterbar').count() == 0
+                assert page.locator('.block.tm-journal').evaluate("(e)=>getComputedStyle(e).borderTopLeftRadius") == '20px'
+                assert page.locator('.tm-journal-table th').first.evaluate("(e)=>getComputedStyle(e).borderBottomWidth") == '1px'
                 journal = page.locator('#tm-loglist')
                 rows = journal.locator('tbody tr')
                 dialog = page.locator('dialog')
@@ -262,6 +272,7 @@ try:
                 search_border = page.locator('.tm-searchbox').evaluate("(e)=>getComputedStyle(e).borderTopColor")
                 divider = page.locator('[data-staff="s1"]').evaluate("(e)=>getComputedStyle(e).borderTopColor")
                 assert page.locator('.tm-staffinner > .tm-header').evaluate("(e)=>getComputedStyle(e).borderTopWidth") == '0px'
+                assert page.locator('.tm-staffinner > .tm-header').evaluate("(e)=>getComputedStyle(e).borderBottomWidth") == '1px'
                 assert page.locator('.tm-staffinner > .tm-header + .tm-staffrow').evaluate("(e)=>getComputedStyle(e).borderTopWidth") == '0px'
                 assert page.locator('.tm-staffinner > [data-staff]').nth(1).evaluate("(e)=>getComputedStyle(e).borderTopWidth") == '1px'
                 page.locator('[data-tact="staff-view"][data-tid="s1"]').click()
