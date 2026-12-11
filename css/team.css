@@ -193,3 +193,6 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 
 /* Team tab icons inherit the existing segmented control state. */
 .tm-tabs .seg{max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:none}.tm-tabs .seg button{flex:0 0 auto;white-space:nowrap}.tm-tabs .tm-tabicon{flex:none;display:block;width:18px;height:18px;pointer-events:none}
+
+/* No separators around the employee table heading. */
+.tm-staffinner>.tm-header,.tm-staffinner>.tm-header+.tm-staffrow{border-top-width:0}

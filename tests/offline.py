@@ -249,6 +249,9 @@ try:
                 assert page.locator('[data-staff="s1"] [data-tact="keys"]').count() == 0
                 search_border = page.locator('.tm-searchbox').evaluate("(e)=>getComputedStyle(e).borderTopColor")
                 divider = page.locator('[data-staff="s1"]').evaluate("(e)=>getComputedStyle(e).borderTopColor")
+                assert page.locator('.tm-staffinner > .tm-header').evaluate("(e)=>getComputedStyle(e).borderTopWidth") == '0px'
+                assert page.locator('.tm-staffinner > .tm-header + .tm-staffrow').evaluate("(e)=>getComputedStyle(e).borderTopWidth") == '0px'
+                assert page.locator('.tm-staffinner > [data-staff]').nth(1).evaluate("(e)=>getComputedStyle(e).borderTopWidth") == '1px'
                 page.locator('[data-tact="staff-view"][data-tid="s1"]').click()
                 card = page.locator('dialog')
                 assert card.locator('.tm-cardhead [data-staff-role="owner"]').is_visible()
