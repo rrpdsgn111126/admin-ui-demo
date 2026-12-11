@@ -25,6 +25,11 @@ function tRoleIds(s){return [...new Set(s?.roles||[s?.role])].filter(id=>id&&tRo
 function tHasRole(s,id){return tRoleIds(s).includes(id);}
 function tRoleNames(s){return tRoleIds(s).map(id=>tRole(id).name).join(', ')||'—';}
 function tEffectiveRole(s){const roles=tRoleIds(s).map(tRole),order=['—','Поиск','Просмотр','Правка'];return {levels:TSECS.map((_,i)=>order[Math.max(0,...roles.map(r=>order.indexOf(r.levels[i]||'—')))]),extras:[...new Set(roles.flatMap(r=>r.extras||[]))],specialSections:[...new Set(roles.flatMap(r=>r.specialSections||[]))]};}
+function tSupportFamily(s){const ids=tRoleIds(s);return ids.length===1&&(['support','lead'].includes(ids[0])||(ids[0]==='owner'&&(s.supportFamily||tPerson(s.id)?.supportFamily||['support','lead'].includes(tPerson(s.id)?.role))));}
+function tSupportChoices(s){return [['support','Сотрудник'],['lead','Саппорт'],['owner','Владелец']];}
+function tSupportRoleChange(s,id){if(!tSupportFamily(s)||!tCanManageRoles(s)||!tSupportChoices(s).some(([v])=>v===id))return 'Изменение роли недоступно.';if(id==='owner'&&!s.keys.length)return 'Сначала привяжите ключ.';s.supportFamily=true;tSetRoles(s,[id]);if(!tCanEmail(s))s.way='Ключ';return '';}
+function tCardSegment(s,label,action,choices,selected){return '<div class="seg tm-cardseg" role="group" aria-label="'+esc(label)+'">'+choices.map(([id,name,disabled])=>'<button type="button" class="'+(id===selected?'on':'')+'" aria-pressed="'+(id===selected)+'" data-tact="'+action+'" data-tid="'+esc(s.id+':'+id)+'"'+(disabled?' disabled':'')+'>'+esc(name)+'</button>').join('')+'</div>';}
+function tSupportRoleRow(s){if(!tSupportFamily(s))return '';const can=tCanManageRoles(s),current=tRoleIds(s)[0];return tCardChipRow('Роль',tCardSegment(s,'Роль поддержки','support-role',tSupportChoices(s).map(([id,name])=>[id,name,!can||(id==='owner'&&!s.keys.length)]),current),'tm-supportrole');}
 function tCanEmail(s){const ids=tRoleIds(s);return ids.length>0&&ids.every(id=>['support','lead'].includes(id));}
 function tCanManageRoles(s){return !!s&&!s.self&&!s.disabled&&!tHasRole(s,'warehouse');}
 function tSetRoles(s,ids){s.roles=[...new Set(ids)];s.role=s.roles[0];}
@@ -79,7 +84,7 @@ function tCardCommit(s){
  if(changes.some(([k])=>!tCardCanEdit(s,k)&&!(k==='way'&&changedRoles)))return 'Одно из полей недоступно для редактирования.';
  const before=tRoleNames(s),old=Object.fromEntries(changes.map(([k])=>[k,s[k]]));
  for(const [k,value] of changes)s[k]=value;
- if(changedRoles){tSetRoles(s,next);tStaffLog(s,next.length>ids.length?'Добавление роли':next.length<ids.length?'Удаление роли':'Изменение ролей','Роли',before,tRoleNames(s));}
+ if(changedRoles){if(tSupportFamily(s)&&tSupportFamily(d))s.supportFamily=true;tSetRoles(s,next);tStaffLog(s,next.length>ids.length?'Добавление роли':next.length<ids.length?'Удаление роли':'Изменение ролей','Роли',before,tRoleNames(s));}
  for(const [k,value] of changes)tStaffLog(s,'Изменение сотрудника',tCardLabels[k],k==='avatar'?(old[k]?'Фото':'—'):old[k],k==='avatar'?(value?(old[k]?'Фото заменено':'Фото добавлено'):'Фото удалено'):value);
  if(s.way==='Почта'&&TM.link?.id===s.id)TM.link=null;
  TM.cardDraft=tCardSnapshot(s);return '';
@@ -92,7 +97,7 @@ function tCardInput(s,k,placeholder='',extra=''){const editable=tCardCanEdit(s,k
 function tCardField(s,k,placeholder,hint,extra=''){return '<div class="tm-cardfield"><div class="tm-cardfieldlabel"><label for="tm-card-'+k+'">'+esc(tCardLabels[k])+'</label>'+uiFieldHelp('tm-help-'+k,tCardLabels[k],hint)+'</div><div class="tm-cardfieldbody">'+tCardInput(s,k,placeholder,extra)+'</div></div>';}
 function tCardSelect(s,k,choices){return '<div class="tm-cardfield"><label for="tm-card-'+k+'">'+esc(tCardLabels[k])+'</label><div class="tm-cardfieldbody"><select class="select tm-cardinput" id="tm-card-'+k+'" data-card-field="'+k+'"'+(tCardCanEdit(s,k)?'':' disabled')+'>'+tOptions(choices,s[k])+'</select></div></div>';}
 function tCardAddresses(s){return '<div class="tm-cardfield"><div class="tm-cardfieldlabel"><span>Адреса входа</span>'+uiFieldHelp('tm-help-ips','Адреса входа','Включите, чтобы сотрудник входил только из офиса или через VPN компании. Учебные IP-адреса через запятую.')+'</div><div class="tm-cardfieldbody"><label class="tm-addressswitch"><b id="tm-address-label">'+(s.restricted?'Только с указанных адресов':'С любого адреса')+'</b><input type="checkbox" role="switch" id="tm-card-restrict" aria-label="Ограничить адреса входа"'+(s.restricted?' checked':'')+(tCardCanEdit(s,'ips')?'':' disabled')+'><span class="tm-switchtrack" aria-hidden="true"></span></label><div id="tm-card-addresses"'+(s.restricted?'':' hidden')+'><input class="field tm-cardinput" id="tm-card-ips" data-card-field="ipsText" aria-label="Разрешённые IP-адреса" placeholder="192.0.2.10, 192.0.2.20" value="'+esc(s.ipsText)+'"'+(tCardCanEdit(s,'ips')?'':' disabled')+'></div></div></div>';}
-function tStaffRoleTags(s){const ids=tRoleIds(s),can=tCanManageRoles(s);return '<section class="tm-staffroles" aria-label="Роли"><div class="tm-tags">'+ids.map(id=>'<span class="tm-tag tm-rolechip" data-staff-role="'+esc(id)+'">'+esc(tRole(id).name)+(can&&ids.length>1?tClose('staff-role-remove','Удалить роль '+tRole(id).name,s.id+':'+id,'tm-role-remove'):'')+'</span>').join('')+(can?tbtn('staff-role-picker','＋ Добавить роль',s.id,'btn quiet positive compact'):'')+'</div></section>';}
+function tStaffRoleTags(s){const ids=tRoleIds(s),can=tCanManageRoles(s);return '<section class="tm-staffroles" aria-label="Роли"><div class="tm-tags">'+ids.map(id=>'<span class="tm-tag tm-rolechip" data-staff-role="'+esc(id)+'">'+esc(tRole(id).name)+(can&&ids.length>1?tClose('staff-role-remove','Удалить роль '+tRole(id).name,s.id+':'+id,'tm-role-remove'):'')+'</span>').join('')+(can&&!tSupportFamily(s)?tbtn('staff-role-picker','＋ Добавить роль',s.id,'btn quiet positive compact'):'')+'</div></section>';}
 function tStaffRolePicker(s){if(!tCanManageRoles(s))return;s=tCardState(s);const ids=tRoleIds(s),choices=tActiveRoles().filter(r=>!ids.includes(r.id)).map(r=>[r.id,r.name,r.id==='warehouse'||(r.id==='owner'&&!s.keys.length)]);show('Добавить роль','<p class="tm-cardempty">'+esc(s.name||s.email)+'</p><div class="field-row"><label for="tm-add-role">Роль</label><select class="select tm-cardinput" id="tm-add-role">'+tOptions([['','Выберите роль',true],...choices],'')+'</select></div><small>Права объединяются. Для владельца нужен ключ; складская роль назначается отдельно.</small><p id="tm-roleerror" class="tm-error" role="alert"></p>',null,tbtn('staff-card','К сотруднику',s.id)+tbtn('staff-role-add','Добавить',s.id,'action'));$('#tm-add-role')?.focus();}
 function tChangeStaffRole(s,id,add){if(!tCanManageRoles(s))return 'Изменение ролей недоступно.';const ids=tRoleIds(s),r=tRole(id);if(add){if(!r||r.archived||ids.includes(id)||id==='warehouse')return 'Выберите доступную роль.';if(id==='owner'&&!s.keys.length)return 'Сначала привяжите ключ.';}else if(!ids.includes(id)||ids.length<=1)return 'У сотрудника должна остаться хотя бы одна роль.';tSetRoles(s,add?[...ids,id]:ids.filter(x=>x!==id));if(!tCanEmail(s))s.way='Ключ';return '';}
 function tStaffHistory(s){const rows=TLOG.filter(x=>x.staffId===s.id||x.staffIds?.includes(s.id)||(!x.staffId&&!x.staffIds&&x.target===s.email));const body=rows.length?table(['Дата и время','Автор','Изменение','Было','Стало'],rows.map(x=>tr([esc(x.time),esc(x.who),esc(x.field&&x.action!==x.field?x.action+' · '+x.field:x.action),esc(x.before||'—'),esc(x.after||x.change||'—')]))):'<div class="tm-empty"><p>Изменений пока нет</p></div>';show('История изменений','<p class="tm-cardempty">'+esc(s.name||s.email)+' · '+esc(s.email)+'</p><div class="tm-staffhistory">'+body+'</div>',null,tbtn('staff-card','К сотруднику',s.id));}
@@ -132,18 +137,25 @@ async function tReadAvatar(file){if(!file||!['image/jpeg','image/png','image/web
 async function tHandleAvatar(input){const d=TM.cardDraft,s=d&&tPerson(d.id),file=input.files?.[0];if(!s||!file||!tCardCanEdit(s,'avatar'))return;const ticket={};TM.avatarTicket=ticket;try{const data=await tReadAvatar(file);if(TM.avatarTicket!==ticket||TM.cardDraft!==d||!modal.open||!modal.querySelector('.tm-staffcard'))return;d.avatar=data;tStaffModal(s);}catch(e){if(TM.avatarTicket===ticket&&TM.cardDraft===d){const error=$('#tm-carderror');if(error){error.textContent=e.message;error.scrollIntoView({block:'nearest'});}else notify(e.message);}}finally{input.value='';}}
 function tKeyChips(s){if(s.way==='Почта')return '<span class="tm-tag">Почта</span>';if(!s.keys.length)return '<span class="muted">Нет привязанных ключей</span>';return '<div class="tm-tags">'+s.keys.map((k,i)=>uiToggleChip(s.keys.length===1?'Ключ':'Ключ '+(i+1),false,'data-tact="key-detail" data-tid="'+esc(s.id+':'+i)+'" aria-haspopup="dialog"').replace(' aria-pressed="false"','')).join('')+'</div>';}
 function tKeyDetail(s,i){if(!s||!Number.isInteger(i)||s.keys[i]===undefined)return;const canKeys=!s.self&&!s.disabled&&s.way==='Ключ';show(s.keys.length===1?'Ключ':'Ключ '+(i+1),'<div class="tm-keypanel"><div class="tm-cardkeys">'+tKeyRow(s,i,canKeys)+'</div>'+tKeyNotes()+tKeyInvite(s)+'</div>',null,tKeyBack(s)+(canKeys?tbtn('key-invite','Ещё ключ',s.id,'action'):''),'',false);}
+function tStaffLogin(s,saved,loginActions,invite){
+ if(!tSupportFamily(s))return tCardChipRow('Способ входа',tKeyChips(saved)+(saved.way==='Почта'?'<small>Входит по коду из письма</small>':'')+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite,'tm-loginrow');
+ const editable=tCardCanEdit(s,'way'),same=s.way===saved.way;
+ const method=tCardSegment(s,'Способ входа','support-way',[['Ключ','Ключ',!editable],['Почта','Почта',!editable]],s.way);
+ const extra=!same?'<small>Сохраните изменения способа входа.</small>':(s.way==='Почта'?'<small>Входит по коду из письма</small>':'')+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite;
+ return tCardChipRow('Способ входа',method+extra,'tm-loginrow')+(s.way==='Ключ'&&same?tCardChipRow('Ключи',tKeyChips(saved),'tm-loginkeys'):'');
+}
 function tStaffCard(s,editing=''){
  const saved=tPerson(s.id)||s,canKeys=!saved.self&&!saved.disabled&&saved.way==='Ключ';
  const invite=tKeyInvite(saved);
  const loginActions=!saved.self&&!saved.disabled&&saved.way==='Почта'?tbtn('guide',saved.sent?'Письмо ещё раз':'Письмо со входом',s.id):canKeys&&!saved.keys.length?tbtn('invite','Ссылка на ключ',s.id):'';
  const brands=s.brands?.length?tBrandChips(s,'card',true):'<p class="tm-cardempty">Нет закреплённых брендов</p>';
  return '<div class="tm-staffcard">'+
- (s.self?'<p class="tm-cardhint">Собственная роль и параметры доступа защищены от изменения.</p>':'')+tStaffAccess(s)+
+ (s.self?'<p class="tm-cardhint">Собственная роль и параметры доступа защищены от изменения.</p>':'')+tSupportRoleRow(s)+tStaffAccess(s)+
  tCardField(s,'telegramId','Не задан','Учебный бот сотрудников допускает только этот номер. Свой номер сотрудник может узнать командой /start. Пустое поле — бот не допускает сотрудника.','inputmode="numeric"')+
  tCardField(s,'telegram','@username','Бренды увидят Telegram сотрудника в своей «Команде» рядом с именем и почтой: @name или ссылка t.me/name.')+
  (tHasRole(s,'warehouse')?tCardSelect(s,'city',[['Москва','Москва'],['Дубай','Дубай']]):'')+
  tCardAddresses(s)+
- tCardChipRow('Способ входа',tKeyChips(saved)+(saved.way==='Почта'?'<small>Входит по коду из письма</small>':'')+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite,'tm-loginrow')+
+ tStaffLogin(s,saved,loginActions,invite)+
  tCardChipRow('Бренды',brands,'tm-brandsrow')+'<p id="tm-carderror" class="tm-error" role="alert"></p></div>';
 }
 function tStaffHeader(s,editing=''){
@@ -245,6 +257,12 @@ function tClick(a,id){let s=tPerson(id),d=TM.draft;
  if(a==='avatar-remove'){if(s&&tCardCanEdit(s,'avatar')){TM.avatarTicket=null;tCardState(s).avatar='';tStaffModal(s);}return;}
  if(a==='key-detail'){const [sid,index]=id.split(':');tKeyDetail(tPerson(sid),Number(index));return;}
  if(a==='staff-history'){if(s)tStaffHistory(s);return;}
+ if(a==='support-role'||a==='support-way'){
+ const pos=id.indexOf(':'),p=tPerson(id.slice(0,pos)),value=id.slice(pos+1);if(!p)return;const draft=tCardState(p);
+ if(!tSupportFamily(draft)||!tCanManageRoles(p))return;
+ if(a==='support-role'){const error=tSupportRoleChange(draft,value);if(error){notify(error);return;}}
+ else {if(!tCardCanEdit(draft,'way')||!['Ключ','Почта'].includes(value))return;draft.way=value;}
+ tStaffModal(p);modal.querySelector('[data-tact="'+a+'"][aria-pressed="true"]')?.focus();return;}
  if(a==='staff-role-picker'){if(s)tStaffRolePicker(s);return;}
  if(a==='staff-role-add'){if(!s)return;const error=tChangeStaffRole(tCardState(s),$('#tm-add-role')?.value,true);if(error){$('#tm-roleerror').textContent=error;return;}tStaffModal(s);return;}
  if(a==='staff-role-remove'){const [sid,rid]=id.split(':'),p=tPerson(sid);if(!p)return;const error=tChangeStaffRole(tCardState(p),rid,false);if(error){notify(error);return;}tStaffModal(p);return;}

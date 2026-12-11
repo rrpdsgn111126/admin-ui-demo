@@ -470,6 +470,34 @@ try:
                 save_card.click()
                 assert card.locator('#tm-address-label').inner_text() == 'С любого адреса'
                 card.locator('.icon-close').click()
+                # Support-specific role and login controls: draft, commit, restore.
+                page.locator('[data-tact="staff-view"][data-tid="s4"]').click()
+                support_role = card.locator('.tm-supportrole .seg')
+                assert support_role.get_by_role('button', name='Саппорт', exact=True).get_attribute('aria-pressed') == 'true'
+                assert card.locator('#tm-card-telegramId').input_value() == '10000004'
+                assert card.locator('.tm-loginkeys .toggle-chip').count() == 1
+                support_role.get_by_role('button', name='Владелец', exact=True).click()
+                assert card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта').is_disabled()
+                assert page.locator('[data-staff="s4"] .tm-rowroles').inner_text() == 'Саппорт'
+                card.locator('[data-tact="card-save-all"]').click()
+                assert page.locator('[data-staff="s4"] .tm-rowroles').inner_text() == 'Владелец'
+                assert support_role.get_by_role('button', name='Владелец').get_attribute('aria-pressed') == 'true'
+                support_role.get_by_role('button', name='Саппорт', exact=True).click()
+                card.locator('[data-tact="card-save-all"]').click()
+                card.locator('.icon-close').click()
+                page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
+                assert support_role.get_by_role('button', name='Сотрудник', exact=True).get_attribute('aria-pressed') == 'true'
+                assert support_role.get_by_role('button', name='Владелец').is_disabled()
+                support_role.get_by_role('button', name='Саппорт', exact=True).click()
+                card.locator('.tm-loginrow .seg').get_by_role('button', name='Ключ').click()
+                card.locator('[data-tact="card-save-all"]').click()
+                assert page.locator('[data-staff="s5"] .tm-rowroles').inner_text() == 'Саппорт'
+                assert card.get_by_role('button', name='Ссылка на ключ').is_visible()
+                support_role.get_by_role('button', name='Сотрудник', exact=True).click()
+                card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта').click()
+                card.locator('[data-tact="card-save-all"]').click()
+                assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
+                card.locator('.icon-close').click()
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
                 card.get_by_role('button', name='Ключ', exact=True).click()

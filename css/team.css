@@ -145,3 +145,6 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 
 /* Employee disable confirmation: secondary copy, primary employee name. */
 .tm-disable-copy b{color:var(--n900);font-weight:var(--font-weight-semibold)}
+
+/* Support employee role and login use the shared segmented control. */
+.tm-cardseg{justify-self:end;max-width:100%;width:fit-content;flex-wrap:wrap;justify-content:flex-end}.tm-cardseg button:disabled{opacity:.45;cursor:default}.tm-loginkeys .tm-tags{justify-content:flex-end}
