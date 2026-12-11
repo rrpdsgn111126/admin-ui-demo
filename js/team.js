@@ -223,8 +223,8 @@ function tFilterDefs(){if(TM.tab==='log')return tLogDefs();return [['job','До�
 function tFilterCount(f){return Object.values(f).reduce((n,v)=>n+v.length,0);}
 function tFilterId(k,v){return k+':'+v;}
 function tFilterParts(id){const i=id.indexOf(':');return [id.slice(0,i),id.slice(i+1)];}
-function tClearAll(action,cls,hidden=false){return '<button type="button" class="secondary tm-clearall '+cls+'" data-tact="'+action+'"'+(hidden?' hidden':'')+'>'+uiTrashIcon()+'Очистить всё</button>';}
-function tQuickFilter(action,label,count,active,marker=''){const inline=['off','log-rights'].includes(action);return '<div class="tm-needs-group"><button type="button" class="secondary tm-needs'+(active?' on':'')+'" data-tact="'+action+'" aria-pressed="'+active+'"'+(inline&&active?' aria-label="'+esc(label+' · '+count+' — сбросить фильтр')+'"':'')+'>'+marker+esc(label)+' · '+count+(inline&&active?'<span class="tm-quick-x" aria-hidden="true">'+uiCloseIcon()+'</span>':'')+'</button>'+(active&&!inline?uiCloseButton('Сбросить фильтр «'+label+'»','data-tact="'+action+'-clear"','tm-needs-clear',uiTrashIcon):'')+'</div>';}
+function tClearAll(action,cls,hidden=false){return '<button type="button" class="btn quiet tm-clearall '+cls+'" data-tact="'+action+'"'+(hidden?' hidden':'')+'>'+uiTrashIcon()+'Очистить всё</button>';}
+function tQuickFilter(action,label,count,active,marker=''){return '<div class="tm-needs-group"><button type="button" class="secondary tm-needs'+(active?' on':'')+'" data-tact="'+action+'" aria-pressed="'+active+'"'+(active?' aria-label="'+esc(label+' · '+count+' — сбросить фильтр')+'"':'')+'>'+marker+esc(label)+' · '+count+(active?'<span class="tm-quick-x" aria-hidden="true">'+uiCloseIcon()+'</span>':'')+'</button></div>';}
 function tFilterApplied(){return TM.tab==='log'?TJ.filters:TM.filters;}
 function tFilterEmpty(){return TM.tab==='log'?tBlankLogFilters():tBlankFilters();}
 function tFilterResultCount(){return TM.tab==='log'?TLOG.filter(x=>tLogMatches(x,TM.filterDraft,TJ.draftScope)).length:D.team.filter(s=>tStaffMatches(s,TM.filterDraft)).length;}

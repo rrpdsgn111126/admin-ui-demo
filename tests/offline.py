@@ -433,10 +433,10 @@ try:
                 assert needs.get_attribute('aria-pressed') == 'true'
                 assert page.locator('[data-staff]').count() == 1
                 assert page.locator('[data-staff="s6"]').is_visible()
-                reset = page.locator('[data-tact="needs-clear"]')
+                reset = needs.locator('.tm-quick-x')
                 assert reset.is_visible()
-                assert reset.bounding_box()['width'] == 36 and reset.bounding_box()['height'] == 36
-                assert reset.locator('svg').bounding_box()['width'] == 20
+                assert reset.locator('svg').count() == 1
+                assert page.locator('[data-tact="needs-clear"]').count() == 0
                 search.fill('nothing')
                 clear.click()
                 assert needs.get_attribute('aria-pressed') == 'true' and page.locator('[data-staff]').count() == 1
@@ -489,6 +489,7 @@ try:
                 assert clear_job.is_visible() and not clear_role.is_visible()
                 assert clear_job.inner_text() == 'Очистить'
                 assert draft_reset.is_visible() and draft_reset.inner_text() == 'Очистить всё'
+                assert draft_reset.evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
                 assert draft_reset.locator('svg path').get_attribute('d') == clear_job.locator('svg path').get_attribute('d')
                 assert clear_job.locator('svg').count() == 1
                 assert clear_job.bounding_box()['x'] + clear_job.bounding_box()['width'] <= job.locator('svg').bounding_box()['x']
@@ -511,6 +512,7 @@ try:
                 dialog.locator('[data-tact="filter-apply"]').click()
                 assert trigger.locator('.tm-count').inner_text() == '2'
                 assert inline_reset.is_visible() and inline_reset.inner_text() == 'Очистить всё'
+                assert inline_reset.evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
                 assert inline_reset.bounding_box()['x'] >= trigger.bounding_box()['x'] + trigger.bounding_box()['width']
                 assert inline_reset.locator('svg path').get_attribute('d') == clear_job.locator('svg path').get_attribute('d')
                 assert page.locator('.tm-activefilters').count() == 0
