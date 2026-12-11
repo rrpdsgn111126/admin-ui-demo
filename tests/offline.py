@@ -64,7 +64,22 @@ try:
                 bounds = dialog.bounding_box()
                 assert abs(bounds['x']+bounds['width']/2-width/2)<20
                 assert abs(bounds['y']+bounds['height']/2-450)<20
-                for key, value in [('employee','s4'),('action','Изменение клиента'),('section','Клиенты'),('client','DEMO-C002')]:
+                dialog.locator('[data-tact="filter-expand"][data-tid="employee"]').click()
+                employee_input = dialog.locator('#tm-logemployee-q')
+                assert dialog.locator('[data-tact="filter-value"][data-tid^="employee:"]').count() == 0
+                scope = dialog.locator('.tm-logscope')
+                assert scope.bounding_box()['width'] < dialog.locator('.tm-logscope-wrap').bounding_box()['width']
+                employee_input.fill('Анна')
+                assert dialog.locator('#tm-logemployee-results').is_visible()
+                employee_input.press('ArrowDown')
+                employee_input.press('Enter')
+                assert dialog.locator('#tm-logemployee-chips').get_by_text('Анна Тестова').is_visible()
+                employee_input.fill('Иван')
+                dialog.locator('[data-tact="log-draft-add"][data-tid="s3"]').click()
+                assert dialog.locator('#tm-logemployee-chips .tm-rolechip').count() == 2
+                dialog.locator('[data-tact="log-draft-remove"][data-tid="s3"]').click()
+                assert dialog.locator('#tm-logemployee-chips .tm-rolechip').count() == 1
+                for key, value in [('action','Изменение клиента'),('section','Клиенты'),('client','DEMO-C002')]:
                     dialog.locator('[data-tact="filter-expand"][data-tid="'+key+'"]').click()
                     dialog.locator('[data-tact="filter-value"][data-tid="'+key+':'+value+'"]').click()
                 dialog.locator('[data-tact="log-scope"][data-tid="actor"]').click()
@@ -74,11 +89,34 @@ try:
                 assert 'Анна Тестова' in rows.first.inner_text()
                 page.locator('[data-tact="filter-toggle"]').click()
                 dialog.locator('[data-tact="filter-expand"][data-tid="period"]').click()
-                dialog.locator('[data-tact="filter-value"][data-tid="period:today"]').click()
+                dialog.locator('#tm-logdate').fill('2026-12-10')
+                assert dialog.locator('#tm-filter-apply').inner_text().endswith('1')
+                dialog.locator('#tm-logdate').fill('2026-12-09')
+                assert dialog.locator('#tm-filter-apply').inner_text().endswith('0')
                 page.keyboard.press('Escape')
                 assert rows.count() == 1
-                page.locator('[data-tact="log-rights"]').click()
+                page.locator('[data-tact="filter-toggle"]').click()
+                dialog.locator('[data-tact="filter-expand"][data-tid="period"]').click()
+                dialog.locator('#tm-logdate').fill('2026-12-10')
+                dialog.locator('[data-tact="filter-apply"]').click()
+                assert rows.count() == 1
+                page.locator('[data-tact="filter-toggle"]').click()
+                dialog.locator('[data-tact="filter-expand"][data-tid="period"]').click()
+                assert dialog.locator('#tm-logdate').input_value() == '2026-12-10'
+                dialog.locator('[data-tact="log-date-clear"]').click()
+                assert dialog.locator('#tm-logdate').input_value() == ''
+                dialog.locator('[data-tact="filter-value"][data-tid="period:today"]').click()
+                assert dialog.locator('#tm-logdate').input_value() == ''
+                page.keyboard.press('Escape')
+                admins = page.locator('[data-tact="log-rights"]')
+                assert 'Администраторы' in admins.inner_text()
+                admins.click()
+                assert admins.locator('.tm-quick-x svg').count() == 1
+                assert page.locator('[data-tact="log-rights-clear"]').count() == 0
                 assert rows.count() == 0
+                admins.locator('.tm-quick-x').click()
+                assert rows.count() == 1
+                admins.click()
                 assert journal.get_by_text('Нет событий по заданным условиям',exact=True).is_visible()
                 page.locator('[data-tact="reset-log"]').click()
                 assert rows.count() == 6
@@ -90,6 +128,15 @@ try:
                 page.locator('#tm-logq').fill('DEMO-C001')
                 page.locator('[data-tact="log-rights"]').click()
                 page.locator('[data-tact="tab"][data-tid="staff"]').click()
+                assert page.locator('[data-staff]').count() == 8
+                off_filter = page.locator('[data-tact="off"]')
+                off_filter.click()
+                assert off_filter.get_attribute('aria-pressed') == 'true'
+                assert off_filter.locator('.tm-quick-x svg').count() == 1
+                assert page.locator('[data-tact="off-clear"]').count() == 0
+                assert page.locator('[data-staff]').count() == 1
+                off_filter.locator('.tm-quick-x').click()
+                assert off_filter.get_attribute('aria-pressed') == 'false'
                 assert page.locator('[data-staff]').count() == 8
                 page.locator('#tm-staffq').fill('Анна')
                 page.locator('[data-tact="filter-toggle"]').click()
@@ -383,8 +430,9 @@ try:
                 assert disabled_filter.get_attribute('aria-pressed') == 'true'
                 assert needs.get_attribute('aria-pressed') == 'false'
                 assert page.locator('[data-staff]').count() == 1
-                assert page.locator('[data-tact="off-clear"] svg').count() == 1
-                page.locator('[data-tact="off-clear"]').click()
+                assert disabled_filter.locator('.tm-quick-x svg').count() == 1
+                assert page.locator('[data-tact="off-clear"]').count() == 0
+                disabled_filter.click()
                 assert disabled_filter.get_attribute('aria-pressed') == 'false'
                 assert page.locator('[data-staff]').count() == 8
                 # Team filter accordions: collapse, multiple categories, clear and apply.
@@ -607,7 +655,8 @@ try:
                 assert page.locator('#tm-loglist th').last.get_attribute('aria-sort') == 'ascending'
                 page.locator('[data-tact="filter-toggle"]').click()
                 card.locator('[data-tact="filter-expand"][data-tid="employee"]').click()
-                card.locator('[data-tact="filter-value"][data-tid="employee:s1"]').click()
+                card.locator('#tm-logemployee-q').fill('Александр')
+                card.locator('[data-tact="log-draft-add"][data-tid="s1"]').click()
                 card.locator('[data-tact="log-scope"][data-tid="actor"]').click()
                 card.locator('[data-tact="filter-expand"][data-tid="action"]').click()
                 card.locator('[data-tact="filter-value"][data-tid="action:Создание роли"]').click()
