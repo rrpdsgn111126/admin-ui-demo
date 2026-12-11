@@ -199,7 +199,7 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-staffinner>.tm-header+.tm-staffrow,.tm-staff .tm-empty{border-top-width:0}
 
 /* External action toolbar: reuse the Clients layout and the shared rounded table block. */
-.toolbar.tm-filterbar{padding:0;background:transparent}
-.tm-tabs:has(+.tm-filterbar){margin-bottom:16px}
-.tm-journal-context{padding:0;margin-bottom:16px}
+.toolbar.tm-filterbar{padding:0;background:transparent;margin-bottom:32px}
+.tm-tabs{margin-bottom:32px}
+.tm-journal-context{padding:0;margin-bottom:32px}
 

@@ -47,13 +47,15 @@ try:
                 staff_table = page.locator('.block.tm-staff')
                 assert staff_table.locator('.tm-filterbar').count() == 0
                 assert toolbar.evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
-                assert toolbar.evaluate("(e)=>getComputedStyle(e).marginBottom") == '16px'
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).marginBottom") == '32px'
                 assert toolbar.evaluate("(e)=>getComputedStyle(e).paddingLeft") == '0px'
                 assert toolbar.evaluate("(e)=>getComputedStyle(e).paddingBottom") == '0px'
                 assert staff_table.evaluate("(e)=>getComputedStyle(e).borderTopLeftRadius") == '20px'
                 assert staff_table.evaluate("(e)=>getComputedStyle(e).overflow") == 'hidden'
                 tb, st = toolbar.bounding_box(), staff_table.bounding_box()
-                assert abs(st['y'] - (tb['y'] + tb['height']) - 16) < 2
+                assert abs(st['y'] - (tb['y'] + tb['height']) - 32) < 2
+                tabs = page.locator('.tm-tabs').bounding_box()
+                assert abs(tb['y'] - (tabs['y'] + tabs['height']) - 32) < 2
                 assert abs(st['x'] - tb['x']) < 2
                 assert main_nav.evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
                 assert page.locator('.tm-tabs .seg').evaluate("(e)=>getComputedStyle(e).backgroundColor") != 'rgba(0, 0, 0, 0)'
