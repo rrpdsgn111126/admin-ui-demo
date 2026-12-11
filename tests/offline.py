@@ -65,10 +65,40 @@ try:
                 assert card.locator('.tm-cardtitle [data-tact="card-edit"]').is_visible()
                 assert card.locator('.tm-cardemailrow [data-tact="card-edit"]').is_visible()
                 assert card.locator('[data-tid="s1:role"][data-tact="card-edit"]').count() == 0
-                assert card.evaluate("(e)=>getComputedStyle(e).scrollbarColor") == 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)'
-                card.evaluate("(e)=>{e.scrollTop=20;e.dispatchEvent(new Event('scroll'));}")
-                assert card.evaluate("(e)=>e.classList.contains('ui-scrolling')")
-                page.wait_for_function("() => !document.querySelector('dialog').classList.contains('ui-scrolling')")
+                # T-01.8: 70vw card, symmetrical content, overlay scrollbar.
+                scrollbody = card.locator('#modal-body')
+                assert abs(card.bounding_box()['width'] - width * .7) < 2
+                assert scrollbody.evaluate("(e)=>getComputedStyle(e).scrollbarWidth") == 'none'
+                assert scrollbody.evaluate("(e)=>e.clientWidth===e.offsetWidth")
+                inner = card.locator('.modal-inner').bounding_box()
+                field = card.locator('#tm-card-telegramId').bounding_box()
+                close = card.locator('.modal-head > .icon-close').bounding_box()
+                assert abs((field['x'] + field['width']) - (inner['x'] + inner['width'] - 24)) < 2
+                assert abs((close['x'] + close['width']) - (field['x'] + field['width'])) < 2
+                page.set_viewport_size({'width': width, 'height': 480})
+                assert scrollbody.evaluate("(e)=>e.scrollHeight>e.clientHeight")
+                scrollbody.evaluate("(e)=>{e.scrollTop=40;}")
+                page.wait_for_function("() => document.querySelector('#modal-scroll-thumb').classList.contains('is-visible')")
+                assert scrollbody.evaluate("(e)=>e.clientWidth===e.offsetWidth")
+                page.wait_for_function("() => !document.querySelector('#modal-scroll-thumb').classList.contains('is-visible')")
+                page.set_viewport_size({'width': width, 'height': 900})
+                scrollbody.evaluate("(e)=>{e.scrollTop=0;}")
+                # Help remains in the accessible tooltip, not below the input.
+                for label, hint in [('Telegram ID', 'Учебный бот'), ('Telegram', 'Бренды увидят'), ('Адреса входа', 'Включите')]:
+                    help_button = card.get_by_role('button', name='Подсказка: ' + label, exact=True)
+                    tip = card.locator('#' + help_button.get_attribute('aria-describedby'))
+                    assert not tip.is_visible()
+                    help_button.hover()
+                    assert tip.is_visible() and hint in tip.inner_text()
+                    page.mouse.move(0, 0)
+                    help_button.focus()
+                    assert tip.is_visible()
+                    page.keyboard.press('Escape')
+                    assert card.is_visible() and not tip.is_visible()
+                track = card.locator('.tm-switchtrack').bounding_box()
+                address = card.locator('#tm-address-label').bounding_box()
+                assert address['x'] + address['width'] <= track['x'] + 1
+                assert abs(track['x'] + track['width'] - (field['x'] + field['width'])) < 2
                 assert card.get_by_text('Способ входа', exact=True).is_visible()
                 card.get_by_role('button', name='Ключи · 2').click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Ключи · owner@example.invalid'

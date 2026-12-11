@@ -109,3 +109,17 @@ a.tm-cardemail{color:var(--ok-ink);text-decoration:underline;text-underline-offs
 .tm-keynote{margin:12px 0;font-size:var(--font-size-body);line-height:var(--font-line-body)}
 .tm-keyrevoke{color:var(--n500);font-weight:var(--font-weight-semibold);padding:8px 4px;flex:none}
 .tm-keyrevoke:hover{color:var(--err-ink)}
+
+/* T-01.8: compact field labels, inline help and right-aligned login restriction. */
+#modal:has(.tm-staffcard){width:min(70vw,calc(100% - 32px))}
+.tm-cardfield{grid-template-columns:minmax(160px,25%) minmax(0,1fr);align-items:center}
+.tm-cardfield>label,.tm-cardfield>span{padding-top:0}
+.tm-cardfieldlabel{display:flex;align-items:center;gap:4px;min-width:0;color:var(--n500)}
+.tm-cardfieldlabel>label,.tm-cardfieldlabel>span:first-child{min-width:0}
+.tm-cardfieldbody .tm-addressswitch{justify-self:end;width:fit-content;max-width:100%;justify-content:flex-end;text-align:right}
+.tm-addressswitch input{right:0}
+.tm-addressswitch b{order:0}
+.tm-addressswitch .tm-switchtrack{order:1}
+@media(max-width:640px){#modal:has(.tm-staffcard){width:calc(100% - 24px);max-width:calc(100% - 24px)}.tm-cardfield{grid-template-columns:1fr;gap:8px}.tm-cardfieldbody .tm-addressswitch{justify-self:end}}
+
+@media(max-width:640px){.tm-cardfieldlabel{position:relative}.tm-cardfieldlabel .ui-fieldhelp{position:static}.tm-cardfieldlabel .ui-fieldtip{left:0;right:auto;top:100%}}

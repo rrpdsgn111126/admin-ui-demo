@@ -9,3 +9,23 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 .demo-searchfield .search{width:100%;min-width:0;padding-right:44px}
 .demo-searchfield .icon-close{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
 .modal-head{gap:12px}
+
+/* Shared dialog scroll surface: overlay indicator with no reserved gutter. */
+#modal{overflow:hidden;scrollbar-gutter:auto}
+#modal-body{max-height:85vh;overflow:auto;scrollbar-width:none;scrollbar-gutter:auto;overscroll-behavior:contain}
+#modal-body::-webkit-scrollbar,#modal .tm-filtergroups::-webkit-scrollbar{display:none}
+#modal .tm-filtergroups{scrollbar-width:none;scrollbar-gutter:auto}
+#modal-scroll-thumb{position:absolute;z-index:30;top:var(--ui-thumb-top,4px);right:2px;width:10px;height:var(--ui-thumb-height,0px);opacity:0;pointer-events:none;touch-action:none;transition:opacity .12s ease}
+#modal-scroll-thumb::after{content:"";position:absolute;top:0;bottom:0;right:2px;width:4px;background:var(--n400);border-radius:999px}
+#modal-scroll-thumb.is-visible{opacity:1;pointer-events:auto;cursor:ns-resize}
+.modal-head>.icon-close{align-self:flex-start;flex-shrink:0;justify-content:flex-end}
+.modal-head>.icon-close svg{transform:translateX(4px)}
+/* Accessible compact field help. */
+.ui-fieldhelp{position:relative;display:inline-flex;align-items:center;flex:none;vertical-align:middle}
+.ui-helpbutton{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;padding:0;border:0;border-radius:8px;background:transparent;color:var(--n500)}
+.ui-helpbutton svg{flex:none;pointer-events:none}
+.ui-helpbutton:hover,.ui-helpbutton:focus-visible{color:var(--n900)}
+.ui-helpbutton:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
+.ui-fieldtip{display:none;position:absolute;z-index:20;top:100%;left:0;width:max-content;max-width:min(340px,calc(100vw - 72px));padding:10px 12px;background:var(--tip-bg);color:var(--tip-ink);border-radius:var(--r-s);box-shadow:var(--shadow-2);font-size:var(--font-size-caption);line-height:var(--font-line-caption);font-weight:var(--font-weight-regular);white-space:normal;text-align:left;overflow-wrap:anywhere}
+.ui-fieldhelp:not(.is-dismissed):hover>.ui-fieldtip,.ui-fieldhelp:not(.is-dismissed):focus-within>.ui-fieldtip{display:block}
+@media(max-width:640px){.ui-fieldtip{max-width:min(280px,calc(100vw - 80px))}}
