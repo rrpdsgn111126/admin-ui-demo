@@ -145,3 +145,25 @@ Default budget: 25 decision steps per session; each request has a timeout and a 
 Review candidate problems against the trace. Comparison-answer matching is heuristic, and journal evidence checks visible rows rather than natural-language understanding. Native browser confirm dialogs are dismissed by the shared runner (not yet simulated); browser chrome, links, file uploads, horizontal scroll and OS dialogs are outside scope. Text mode is a semantic representation, not a human visual scan; use vision mode for targeted visual review. Different persona prompts are not empirically calibrated user behavior. Do not report results as real user success rates. Confirm important findings with deterministic tests and real users.
 
 Initial implementation status: pure action-validation and oracle self-test code was executed in an isolated Python check; the exact observation code was tested in Chromium with a small synthetic DOM, including hidden controls, clipped content, row evidence and modal isolation. Full end-to-end sessions with Ollama have not been executed: authoring environment does not have Ollama and navigation to the offline demo origin returns ERR_BLOCKED_BY_ADMINISTRATOR. No application files were changed.
+
+
+### Persona session review (v2)
+
+Update your existing local checkout with git pull --ff-only origin ux-test-toolkit.
+Run one scenario with step-by-step screenshots and a visible browser:
+
+    D:\python\python.exe tests/persona_runner.py --model qwen3-vl:8b-instruct --persona novice --task S01 --vision --headed --evidence all
+
+Optional WebM recording (including the pauses while the model generates a decision):
+
+    D:\python\python.exe tests/persona_runner.py --model qwen3-vl:8b-instruct --persona novice --task S01 --vision --headed --evidence all --video
+
+If the optional video feature reports a missing Playwright FFmpeg executable, install it once using:
+
+    D:\python\python.exe -m playwright install ffmpeg
+
+The console logs the current step, the model's stated expectation, target label, actual action, error, observed state change and separate model/action times. The HTML report displays step-by-step before/after screenshots and a video player when recording is enabled. The stated expectation is not evidence of a successful operation, and model generation time is not human UX task time. No eye tracking is performed. Screenshots are saved by default; use --evidence final for large batches. No reports are uploaded.
+
+Custom comboboxes expose click/hover rather than native choose. If the agent requests choose for a visible custom combobox, the adapter opens the popup and records open-combobox, leaving the actual option selection to the next model decision. Consecutive protocol errors stop with AGENT_ACTION_LIMIT instead of treating them as user confusion. A LOOP result is still only a review candidate.
+
+Existing report traces can be viewed using Playwright show-trace even without video recording. Full verification of the updated runner against the local Ollama model and the actual demo remains pending.
