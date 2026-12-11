@@ -415,6 +415,10 @@ try:
                 card.locator('[data-tact="staff-card"]').click()
                 card.locator('[data-tact="disable"]').click()
                 assert card.get_by_text('потеряет доступ', exact=False).is_visible()
+                copy = card.locator('.tm-disable-copy')
+                assert copy.evaluate("(e)=>{const s=document.createElement('span');s.style.color='var(--n500)';e.append(s);const c=getComputedStyle(s).color;s.remove();return getComputedStyle(e).color===c;}")
+                assert copy.locator('b').evaluate("(e)=>{const s=document.createElement('span');s.style.color='var(--n900)';e.append(s);const c=getComputedStyle(s).color;s.remove();return getComputedStyle(e).color===c;}")
+                assert copy.locator('b').evaluate("(e)=>getComputedStyle(e).fontWeight") == '600'
                 assert card.locator('[data-act="save"]').inner_text() == 'Отключить'
                 card.locator('[data-act="close"]').last.click()
                 assert page.locator('[data-staff="s10"]').is_visible()
