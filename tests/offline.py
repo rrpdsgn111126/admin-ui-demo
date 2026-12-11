@@ -414,9 +414,19 @@ try:
                 save_card.click()
                 assert page.locator('[data-staff="s10"] .tm-rowroles .tm-tag').count() == 2
                 card.locator('[data-tact="staff-history"]').click()
-                assert card.locator('#demo-modal-title').inner_text() == 'История изменений'
-                assert card.locator('.tm-staffhistory tbody tr').count() == 3
-                assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Дизайнер, Маркетолог', exact=True).is_visible()
+                assert card.locator('.tm-history-title').inner_text() == 'История изменений'
+                assert card.locator('#demo-modal-title').inner_text() != 'История изменений'
+                assert card.locator('.tm-cardhead a.tm-cardemail').is_visible()
+                assert card.locator('.tm-staffhistory thead th').all_inner_texts() == ['Автор', 'Изменение', 'Было', 'Стало']
+                assert card.locator('.tm-staffhistory .tm-history-record').count() == 3
+                assert card.locator('.tm-history-date td[colspan="4"]').count() == 3
+                assert card.locator('.tm-history-values').first.get_by_text('Дизайнер, Маркетолог', exact=True).is_visible()
+                assert card.locator('.tm-history-values').first.locator('td').count() == 4
+                assert card.locator('.modal-head .tm-history-back').is_visible()
+                assert card.locator('.modal-head [data-act="close"]').count() == 1
+                assert card.locator('.modal-actions').is_hidden()
+                assert abs(card.bounding_box()['width'] - width * .5) < 2
+                assert card.locator('.tm-staffhistory').evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
                 card.locator('[data-tact="staff-card"]').click()
                 card.locator('.icon-close').click()
                 page.locator('[data-tact="filter-toggle"]').click()
@@ -431,8 +441,8 @@ try:
                 assert card.locator('[data-tact="staff-role-remove"]').count() == 0
                 save_card.click()
                 card.locator('[data-tact="staff-history"]').click()
-                assert card.locator('.tm-staffhistory tbody tr').count() == 4
-                assert card.locator('.tm-staffhistory tbody tr').first.get_by_text('Дизайнер', exact=True).is_visible()
+                assert card.locator('.tm-staffhistory .tm-history-record').count() == 4
+                assert card.locator('.tm-history-values').first.get_by_text('Дизайнер', exact=True).is_visible()
                 card.locator('[data-tact="staff-card"]').click()
                 card.locator('[data-tact="disable"]').click()
                 assert card.get_by_text('потеряет доступ', exact=False).is_visible()

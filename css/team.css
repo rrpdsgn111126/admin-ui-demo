@@ -161,3 +161,22 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 #modal:has(.tm-staffcard) .modal-actions{flex:0 0 auto;border-top:1px solid var(--line-soft);padding-top:16px;margin-top:0;flex-wrap:wrap}
 @media(max-width:640px){#modal:has(.tm-staffcard){width:100vw;max-width:none}}
 @media(prefers-reduced-motion:reduce){#modal[open]:has(.tm-staffcard){animation:none}}
+
+/* T-01.13: history shares the employee drawer, with one heading row and dated record groups. */
+.tm-cardjob{color:var(--n500);font-size:var(--font-size-body);line-height:var(--font-line-body);overflow-wrap:anywhere}
+.tm-history-back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;color:var(--n900);white-space:nowrap}
+.tm-history-back svg{flex:none}
+#modal:has(.tm-staffhistory) .modal-actions:empty{display:none}
+#modal:has(.tm-staffhistory) .modal-head{gap:8px}
+.tm-staffhistory .tm-history-title{font-size:var(--font-size-body);line-height:var(--font-line-body);font-weight:var(--font-weight-semibold);margin:4px 0 16px}
+.tm-staffhistory .tm-history-table{width:100%;table-layout:fixed;border-collapse:collapse}
+.tm-history-table th,.tm-history-table td{padding:10px 8px;text-align:left;vertical-align:top}
+.tm-history-table th:first-child,.tm-history-table td:first-child{padding-left:0}
+.tm-history-table th:last-child,.tm-history-table td:last-child{padding-right:0}
+.tm-history-table th{white-space:normal;overflow-wrap:anywhere}
+.tm-history-table col:nth-child(1){width:23%}.tm-history-table col:nth-child(2){width:25%}.tm-history-table col:nth-child(3){width:24%}.tm-history-table col:nth-child(4){width:28%}
+.tm-history-table .tm-history-date td{border-bottom:0;padding-top:16px;padding-bottom:4px;color:var(--n500);font-size:var(--font-size-caption);line-height:var(--font-line-caption);white-space:normal}
+.tm-history-table tbody.tm-history-record .tm-history-values td{padding-top:4px;padding-bottom:16px;overflow-wrap:anywhere;word-break:normal;border-bottom:1px solid var(--line-soft)}
+.tm-history-table .tm-history-record:last-child .tm-history-values td{border-bottom:0}
+@media(max-width:1150px){.tm-history-back{width:36px;height:36px;min-width:36px;padding:0;justify-content:center}.tm-history-back span{display:none}}
+@media(max-width:420px){.tm-history-table th,.tm-history-table td{padding-inline:4px}.tm-history-table .tm-history-values td{font-size:var(--font-size-caption);line-height:var(--font-line-caption)}}
