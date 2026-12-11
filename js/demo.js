@@ -43,7 +43,7 @@ function render(){dsRestoreTheme();main.innerHTML=(views[S.view]||unavailable)()
 function go(v,preset='Все'){if(v==='team-log'&&S.view!=='team-log'){TM.returnView=S.view;TM.query='';TM.action='Все';}if(S.view==='team'&&v!=='team')teamLeave();S.view=v;if(v==='design-system')history.replaceState(null,'','#design-system');else if(['#design-system','#marketing','#finance'].includes(location.hash)||/^#white-label-\d+$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);S.query='';S.filter=preset;S.brand='Все';S.limit=12;render();window.scrollTo(0,0);}
 function results(){const el=$('#result');if(el)el.innerHTML=({clients:clientTable,atx:txTable,sup:ticketTable}[S.view]||(()=>''))();}
 function uiFieldHelp(id,label,hint){return '<span class="ui-fieldhelp"><button type="button" class="ui-helpbutton" aria-label="'+esc('Подсказка: '+label)+'" aria-describedby="'+esc(id)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4.4 2.7c-1.1.6-1.5 1.2-1.5 2.3"/><path d="M12 17h.01"/></svg></button><span class="ui-fieldtip" id="'+esc(id)+'" role="tooltip">'+esc(hint)+'</span></span>';}
-function show(title,body,save,extraActions='',header='',footerClose=true){const bodyEl=$('#modal-body'),changed=!modal.open||$('#demo-modal-title')?.textContent!==title;uiHideModalScroll();bodyEl.innerHTML='<div class="modal-inner"><div class="modal-head">'+(header||'<h2 id="demo-modal-title">'+esc(title)+'</h2>')+uiCloseButton('Закрыть','data-act="close"')+'</div>'+body+'<div class="modal-actions">'+(footerClose?'<button class="secondary" data-act="close">'+(save?'Отмена':'Закрыть')+'</button>':'')+(save?'<button class="action" data-act="save">Сохранить</button>':'')+extraActions+'</div></div>';modal._save=save;modal.setAttribute('aria-labelledby','demo-modal-title');if(changed)bodyEl.scrollTop=0;if(!modal.open)modal.showModal();else modal.querySelector('.icon-close')?.focus();}
+function show(title,body,save,extraActions='',header='',footerClose=true){const bodyEl=$('#modal-body'),changed=!modal.open||$('#demo-modal-title')?.textContent!==title,staffScroll=changed?0:(bodyEl.querySelector('.tm-staffcard')?.scrollTop||0);uiHideModalScroll();bodyEl.innerHTML='<div class="modal-inner"><div class="modal-head">'+(header||'<h2 id="demo-modal-title">'+esc(title)+'</h2>')+uiCloseButton('Закрыть','data-act="close"')+'</div>'+body+'<div class="modal-actions">'+(footerClose?'<button class="secondary" data-act="close">'+(save?'Отмена':'Закрыть')+'</button>':'')+(save?'<button class="action" data-act="save">Сохранить</button>':'')+extraActions+'</div></div>';modal._save=save;modal.setAttribute('aria-labelledby','demo-modal-title');if(changed)bodyEl.scrollTop=0;if(!modal.open)modal.showModal();else modal.querySelector('.icon-close')?.focus();const staffBody=bodyEl.querySelector('.tm-staffcard');if(staffBody)staffBody.scrollTop=staffScroll;}
 function field(label,id,value=''){return '<div class="field-row"><label for="'+id+'">'+esc(label)+'</label><input class="field" id="'+id+'" value="'+esc(value)+'"></div>';}
 function notify(t){$('#toast').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('#toast').textContent='',2500);}
 function openWhiteLabel(index){
@@ -62,8 +62,9 @@ let uiModalScrollTimer=0,uiModalScrollTarget=null,uiModalDrag=null;
 function uiHideModalScroll(){
  clearTimeout(uiModalScrollTimer);uiModalThumb.classList.remove('is-visible');uiModalScrollTarget=null;uiModalDrag=null;
 }
+function uiIsModalScrollTarget(target){return !!target&&(target.id==='modal-body'||target.classList.contains('tm-filtergroups')||target.classList.contains('tm-staffcard'));}
 function uiModalScroll(target){
- if(!modal.open||!target||!(target.id==='modal-body'||target.classList.contains('tm-filtergroups')))return;
+ if(!modal.open||!uiIsModalScrollTarget(target))return;
  const range=target.scrollHeight-target.clientHeight;
  if(range<=1){uiHideModalScroll();return;}
  const bounds=target.getBoundingClientRect(),outer=modal.getBoundingClientRect(),height=Math.max(0,bounds.height-8);
@@ -93,7 +94,7 @@ modal.addEventListener('close',()=>{if(!modal.open)uiHideModalScroll();});
 document.addEventListener('scroll',e=>{
  const target=e.target===document?document.scrollingElement:e.target;
  if(!(target instanceof Element))return;
- if(modal.contains(target)&&target!==modal&&(target.id==='modal-body'||target.classList.contains('tm-filtergroups'))){uiModalScroll(target);return;}
+ if(modal.contains(target)&&target!==modal&&uiIsModalScrollTarget(target)){uiModalScroll(target);return;}
  target.classList.add('ui-scrolling');
  clearTimeout(uiScrollTimers.get(target));
  uiScrollTimers.set(target,setTimeout(()=>{target.classList.remove('ui-scrolling');uiScrollTimers.delete(target);},700));

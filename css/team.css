@@ -116,7 +116,7 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 @media(max-width:420px){.tm-keypanel .tm-keyrow{flex-wrap:wrap}.tm-keypanel .tm-keyrevoke{margin-left:auto}}
 
 /* T-01.8: compact field labels, inline help and right-aligned login restriction. */
-#modal:has(.tm-staffcard){width:min(70vw,calc(100% - 32px))}
+
 .tm-cardfield{grid-template-columns:minmax(160px,25%) minmax(0,1fr);align-items:center}
 .tm-cardfield>label,.tm-cardfield>span{padding-top:0}
 .tm-cardfieldlabel{display:flex;align-items:center;gap:4px;min-width:0;color:var(--n500)}
@@ -125,7 +125,7 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-addressswitch input{right:0}
 .tm-addressswitch b{order:0}
 .tm-addressswitch .tm-switchtrack{order:1}
-@media(max-width:640px){#modal:has(.tm-staffcard){width:calc(100% - 24px);max-width:calc(100% - 24px)}.tm-cardfield{grid-template-columns:1fr;gap:8px}.tm-cardfieldbody .tm-addressswitch{justify-self:end}}
+@media(max-width:640px){.tm-cardfield{grid-template-columns:1fr;gap:8px}.tm-cardfieldbody .tm-addressswitch{justify-self:end}}
 
 @media(max-width:640px){.tm-cardfieldlabel{position:relative}.tm-cardfieldlabel .ui-fieldhelp{position:static}.tm-cardfieldlabel .ui-fieldtip{left:0;right:auto;top:100%}}
 
@@ -148,3 +148,16 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 
 /* Support employee role and login use the shared segmented control. */
 .tm-cardseg{justify-self:end;max-width:100%;width:fit-content;flex-wrap:wrap;justify-content:flex-end}.tm-cardseg button:disabled{opacity:.45;cursor:default}.tm-loginkeys .tm-tags{justify-content:flex-end}
+
+/* Employee details use a full-height right drawer. Other dialogs remain centered. */
+#modal:has(.tm-staffcard){position:fixed;inset:0 calc(100% - 100vw) 0 auto;margin:0;width:50vw;max-width:none;height:100dvh;max-height:none;border-radius:0}
+#modal[open]:has(.tm-staffcard){animation:tm-staffdrawer-in .22s ease-out}
+@keyframes tm-staffdrawer-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+#modal:has(.tm-staffcard) #modal-body{height:100%;max-height:none;overflow:hidden}
+#modal:has(.tm-staffcard) .modal-inner{height:100%;min-height:0;display:flex;flex-direction:column}
+#modal:has(.tm-staffcard) .modal-head{flex:0 0 auto;max-height:45%;overflow:auto;scrollbar-width:none}
+#modal:has(.tm-staffcard) .tm-staffcard{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;scrollbar-gutter:auto;margin-inline:-24px;padding-inline:24px}
+#modal:has(.tm-staffcard) .tm-staffcard::-webkit-scrollbar{display:none}
+#modal:has(.tm-staffcard) .modal-actions{flex:0 0 auto;border-top:1px solid var(--line-soft);padding-top:16px;margin-top:0;flex-wrap:wrap}
+@media(max-width:640px){#modal:has(.tm-staffcard){width:100vw;max-width:none}}
+@media(prefers-reduced-motion:reduce){#modal[open]:has(.tm-staffcard){animation:none}}

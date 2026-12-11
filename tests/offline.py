@@ -79,9 +79,13 @@ try:
                 assert card.locator('.tm-cardtitle [data-tact="card-edit"]').is_visible()
                 assert card.locator('.tm-cardemailrow [data-tact="card-edit"]').is_visible()
                 assert card.locator('[data-tid="s1:role"][data-tact="card-edit"]').count() == 0
-                # T-01.8: 70vw card, symmetrical content, overlay scrollbar.
-                scrollbody = card.locator('#modal-body')
-                assert abs(card.bounding_box()['width'] - width * .7) < 2
+                # Right-side staff drawer: half viewport, fixed header/footer and inner scroll.
+                page.wait_for_function("() => !document.querySelector('#modal').getAnimations().some(a=>a.playState==='running')")
+                scrollbody = card.locator('.tm-staffcard')
+                drawer_box = card.bounding_box()
+                assert abs(drawer_box['width'] - width * .5) < 2
+                assert abs(drawer_box['x'] + drawer_box['width'] - width) < 2
+                assert abs(drawer_box['y']) < 2 and abs(drawer_box['height'] - 900) < 2
                 assert scrollbody.evaluate("(e)=>getComputedStyle(e).scrollbarWidth") == 'none'
                 assert scrollbody.evaluate("(e)=>e.clientWidth===e.offsetWidth")
                 inner = card.locator('.modal-inner').bounding_box()
@@ -95,7 +99,13 @@ try:
                 assert abs((close['x'] + close['width']) - (field['x'] + field['width'])) < 2
                 page.set_viewport_size({'width': width, 'height': 480})
                 assert scrollbody.evaluate("(e)=>e.scrollHeight>e.clientHeight")
+                head_before = card.locator('.modal-head').bounding_box()
+                footer_before = card.locator('.modal-actions').bounding_box()
                 scrollbody.evaluate("(e)=>{e.scrollTop=40;}")
+                assert scrollbody.evaluate("(e)=>e.scrollTop") > 0
+                assert card.locator('.modal-head').bounding_box() == head_before
+                assert card.locator('.modal-actions').bounding_box() == footer_before
+                assert card.locator('#modal-body').evaluate("(e)=>e.scrollTop") == 0
                 page.wait_for_function("() => document.querySelector('#modal-scroll-thumb').classList.contains('is-visible')")
                 assert scrollbody.evaluate("(e)=>e.clientWidth===e.offsetWidth")
                 page.wait_for_function("() => !document.querySelector('#modal-scroll-thumb').classList.contains('is-visible')")
@@ -123,6 +133,9 @@ try:
                 assert card.locator('.tm-loginrow .toggle-chip').count() == 2
                 card.get_by_role('button', name='Ключ 1', exact=True).click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Ключ 1'
+                key_box = card.bounding_box()
+                assert abs(key_box['width'] - 540) < 2
+                assert abs(key_box['y'] + key_box['height']/2 - 450) < 20
                 assert card.get_by_text('MacBook · Chrome', exact=True).is_visible()
                 assert card.get_by_text('iPhone · Safari', exact=True).count() == 0
                 assert card.get_by_role('button', name='Отозвать').count() == 0
