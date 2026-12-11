@@ -398,7 +398,15 @@ try:
                 card.locator('[data-tact="staff-role-picker"]').click()
                 assert card.locator('#tm-add-role option[value="owner"]').is_disabled()
                 assert card.locator('#tm-add-role option[value="r1"]').count() == 0
-                card.locator('#tm-add-role').select_option('r2')
+                role_select = card.locator('[data-select-for="tm-add-role"]')
+                role_select.click()
+                menu = page.locator('.ui-select-panel:popover-open')
+                assert menu.is_visible()
+                assert menu.get_by_role('option', name='Владелец', exact=False).get_attribute('aria-disabled') == 'true'
+                assert menu.get_by_role('option', name='Маркетолог', exact=False).locator('.ui-select-optiondesc').inner_text() == 'Воронка'
+                menu.get_by_role('option', name='Маркетолог', exact=False).click()
+                assert card.locator('#tm-add-role').input_value() == 'r2'
+                assert role_select.get_attribute('aria-expanded') == 'false'
                 card.locator('[data-tact="staff-role-add"]').click()
                 assert card.locator('[data-staff-role]').count() == 2
                 assert card.get_by_text('Воронка · Правка', exact=False).is_visible()
@@ -630,7 +638,23 @@ try:
                 assert disabled.evaluate("(e) => getComputedStyle(e).filter") == 'none'
                 page.locator('[data-ds-category="forms"]').click()
                 assert_hover(page.locator('#ds-name'))
-                assert_hover(page.locator('#ds-select'))
+                select_control = page.locator('[data-select-for="ds-select"]')
+                assert_hover(select_control)
+                select_control.click()
+                menu = page.locator('.ui-select-panel:popover-open')
+                assert menu.get_by_role('option', name='Все').get_attribute('aria-selected') == 'true'
+                assert menu.locator('.ui-select-check').count() == 1
+                page.keyboard.press('ArrowDown')
+                page.keyboard.press('Enter')
+                assert page.locator('#ds-select').input_value() == 'Активен'
+                assert not menu.is_visible()
+                rich_select = page.locator('[data-select-for="ds-role-select"]')
+                rich_select.click()
+                assert menu.get_by_role('option', name='Дизайнер', exact=False).locator('.ui-select-optiondesc').is_visible()
+                assert menu.get_by_role('option', name='Владелец', exact=False).get_attribute('aria-disabled') == 'true'
+                page.keyboard.press('Escape')
+                assert rich_select.get_attribute('aria-expanded') == 'false'
+                assert page.locator('[data-select-for="ds-disabled-select"]').is_disabled()
                 page.locator('[data-ds-category="tables"]').click()
                 assert_hover(page.locator('#ds-search'))
                 page.locator('[data-ds-tab="tokens"]').click()
