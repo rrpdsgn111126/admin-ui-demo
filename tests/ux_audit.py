@@ -17,6 +17,8 @@ from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+APP_ROOT = None
+SOURCE_META = None
 URL = "http://admin-demo.test/index.html"
 ORIGIN = "http://admin-demo.test"
 TEAM = '[data-view="team"]'
@@ -68,7 +70,10 @@ def choose(p, selector, value):
         p.locator('.ui-select-panel:popover-open [data-option-index="%s"]' % index).click()
     expect(native).to_have_value(value)
 
-def fresh(browser, width, theme, video_dir=None):
+def fresh(browser, width, theme, video_dir=None, source_root=None):
+    app_root = Path(source_root or APP_ROOT).resolve() if (source_root or APP_ROOT) else None
+    if app_root is None:
+        raise RuntimeError('No pinned prototype snapshot; run via main or pass source_root')
     video_options = {"record_video_dir": str(video_dir),
                      "record_video_size": {"width": width, "height": 900}} if video_dir is not None else {}
     ctx = browser.new_context(viewport={"width": width, "height": 900},
@@ -85,8 +90,8 @@ def fresh(browser, width, theme, video_dir=None):
             r.abort()
             return
         rel = unquote(u.path).lstrip("/") or "index.html"
-        path = (ROOT / rel).resolve()
-        if not path.is_relative_to(ROOT) or rel.split("/")[0] not in ALLOWED or not path.is_file():
+        path = (app_root / rel).resolve()
+        if not path.is_relative_to(app_root) or rel.split("/")[0] not in ALLOWED or not path.is_file():
             errors.append("Missing/disallowed local asset: " + rel)
             r.abort()
             return
@@ -539,7 +544,7 @@ def visual_audit(p, width, theme, baseline, update, out):
     return results
 
 def report(out, rows, exploration, accessibility, visual):
-    payload = {"cases":rows,"explorer":exploration,"accessibility":accessibility,"visual":visual}
+    payload = {"source":SOURCE_META,"cases":rows,"explorer":exploration,"accessibility":accessibility,"visual":visual}
     (out/"report.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     esc = lambda v: html.escape(str(v))
     counts = {s:sum(r["status"]==s for r in rows) for s in ("PASS","FAIL","BLOCKED")}
@@ -565,7 +570,9 @@ def report(out, rows, exploration, accessibility, visual):
     return counts
 
 def main():
+    global APP_ROOT, SOURCE_META
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--offline", action="store_true", help="Explicitly use cached origin/main instead of fetching")
     ap.add_argument("--quick", action="store_true", help="1440/light only")
     ap.add_argument("--match", default="", help="case name substring")
     ap.add_argument("--list", action="store_true", help="list tests without browser")
@@ -595,6 +602,12 @@ def main():
         ap.error("--update-baseline requires --visual-baseline")
     if args.visual_baseline and args.visual_baseline.resolve().is_relative_to(ROOT):
         ap.error("Visual baseline must be outside repository")
+    from demo_source import prepare_latest
+    try:
+        APP_ROOT, SOURCE_META = prepare_latest(ROOT, offline=args.offline)
+    except Exception as e:
+        print("Prototype update blocked:",e,file=sys.stderr)
+        return 2
     rows, exploration, accessibility, visual = [], [], [], []
     matrix = [(1440,"light")] if args.quick else [(w,t) for w in (1440,1024) for t in ("light","dark")]
     with sync_playwright() as pw:
