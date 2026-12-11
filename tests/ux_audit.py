@@ -68,10 +68,12 @@ def choose(p, selector, value):
         p.locator('.ui-select-panel:popover-open [data-option-index="%s"]' % index).click()
     expect(native).to_have_value(value)
 
-def fresh(browser, width, theme):
+def fresh(browser, width, theme, video_dir=None):
+    video_options = {"record_video_dir": str(video_dir),
+                     "record_video_size": {"width": width, "height": 900}} if video_dir is not None else {}
     ctx = browser.new_context(viewport={"width": width, "height": 900},
                               color_scheme=theme, locale="ru-RU",
-                              service_workers="block", accept_downloads=False)
+                              service_workers="block", accept_downloads=False, **video_options)
     p = ctx.new_page()
     p.set_default_timeout(3500)
     expect.set_options(timeout=3500)
