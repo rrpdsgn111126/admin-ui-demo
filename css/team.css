@@ -198,7 +198,7 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-staffinner>.tm-header,.tm-staffinner>.tm-header+.tm-staffrow{border-top-width:0}
 
 /* Separate the employee/journal action toolbar from table content without dividers. */
-.tm-staff>.tm-filterbar,.tm-journal>.tm-filterbar{background:var(--n50);border-radius:var(--r-plate) var(--r-plate) 0 0;padding-bottom:24px;margin-bottom:12px}
+.tm-staff>.tm-filterbar,.tm-journal>.tm-filterbar{background:var(--toolbar-bg);border-radius:var(--r-plate) var(--r-plate) 0 0;padding-bottom:24px;margin-bottom:12px}
 .tm-journal>.tm-filterbar:has(+.tm-journal-context){margin-bottom:0}
-.tm-journal>.tm-journal-context{background:var(--n50);padding-bottom:16px;margin-bottom:12px}
+.tm-journal>.tm-journal-context{background:var(--toolbar-bg);padding-bottom:16px;margin-bottom:12px}
 @media(max-width:1100px){.tm-staff>.tm-filterbar,.tm-journal>.tm-filterbar{padding-bottom:24px}.tm-journal>.tm-journal-context{padding-inline:16px}}

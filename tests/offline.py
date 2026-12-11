@@ -45,6 +45,7 @@ try:
                 assert main_nav.locator('button.on').evaluate("(e)=>getComputedStyle(e,'::after').height") == '2px'
                 toolbar = page.locator('.tm-staff > .tm-filterbar')
                 assert toolbar.evaluate("(e)=>getComputedStyle(e).backgroundColor") != page.locator('.tm-staff').evaluate("(e)=>getComputedStyle(e).backgroundColor")
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).backgroundColor") == ('rgb(14, 13, 12)' if theme == 'dark' else 'rgb(246, 247, 248)')
                 assert toolbar.evaluate("(e)=>getComputedStyle(e).marginBottom") == '12px'
                 assert toolbar.evaluate("(e)=>getComputedStyle(e).paddingBottom") == '24px'
                 assert main_nav.evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
