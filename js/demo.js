@@ -18,7 +18,8 @@ function uiAvatarPhoto(value){return typeof value==='string'&&/^data:image\/jpeg
 function uiAvatar(name,photo='',size='sm'){const initials=uiInitials(name),tone=Array.from(initials).reduce((n,c)=>n+c.codePointAt(0),0)%6;return '<span class="ava ui-staffavatar ui-avatar-'+(size==='lg'?'lg':'sm')+' ui-avatar-tone-'+tone+'" aria-hidden="true">'+(uiAvatarPhoto(photo)?'<img src="'+esc(photo)+'" alt="">':esc(initials))+'</span>';}
 function uiToggleChip(label,pressed=false,attrs=''){return '<button type="button" class="toggle-chip" aria-pressed="'+Boolean(pressed)+'" '+attrs+'>'+esc(label)+'</button>';}
 function uiCloseButton(label,attrs='',extra='',icon=uiCloseIcon){return '<button type="button" class="icon-close'+(extra?' '+extra:'')+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" '+attrs+'>'+icon()+'</button>';}
-const search=placeholder=>'<div class="demo-searchfield"><input class="search" id="search" type="search" placeholder="'+esc(placeholder)+'" aria-label="Поиск" value="'+esc(S.query)+'">'+uiCloseButton('Очистить поиск','id="search-clear" data-act="clear-search"'+(S.query?'':' hidden'))+'</div>';
+function uiSearchIcon(){return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';}
+const search=placeholder=>'<div class="field field-group demo-searchfield">'+uiSearchIcon()+'<input class="field-control search" id="search" type="search" placeholder="'+esc(placeholder)+'" aria-label="Поиск" value="'+esc(S.query)+'">'+uiCloseButton('Очистить поиск','id="search-clear" data-act="clear-search"'+(S.query?'':' hidden'))+'</div>';
 const brandSelect=()=>'<select class="select" id="brand" aria-label="Бренд">'+['Все',...D.brands.map(b=>b.name)].map(x=>'<option'+(x===S.brand?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>';
 const match=(v)=>JSON.stringify(v).toLowerCase().includes(S.query.trim().toLowerCase());
 const noRows='<div class="empty">Ничего не найдено</div>';
@@ -124,5 +125,6 @@ function updateSearch(input){S.query=input.value;S.limit=12;const clear=$('#sear
 document.addEventListener('input',e=>{if(e.target.id==='search')updateSearch(e.target);});
 document.addEventListener('change',e=>{if(e.target.id==='brand'){S.brand=e.target.value;S.limit=12;results();}});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
-$('#theme').addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';});
-document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';const initialView={'#design-system':'design-system','#marketing':'wlpart','#finance':'wlset'}[location.hash];if(initialView)S.view=initialView;render();const wlStart=location.hash.match(/^#white-label-(\d+)$/);if(wlStart)openWhiteLabel(Number(wlStart[1]));
+function uiSetTheme(theme){document.documentElement.dataset.theme=theme;const button=$('#theme');button.setAttribute('aria-pressed',String(theme==='dark'));button.title=theme==='dark'?'Включить светлую тему':'Включить тёмную тему';}
+$('#theme').addEventListener('click',()=>uiSetTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+uiSetTheme(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const initialView={'#design-system':'design-system','#marketing':'wlpart','#finance':'wlset'}[location.hash];if(initialView)S.view=initialView;render();const wlStart=location.hash.match(/^#white-label-(\d+)$/);if(wlStart)openWhiteLabel(Number(wlStart[1]));

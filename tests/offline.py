@@ -223,10 +223,15 @@ try:
                     page.locator('[data-view="'+tab+'"]').click()
                     assert page.locator('#main h1').is_visible()
                 assert page.locator('.top nav.tabs button').count() == 5
-                assert page.locator('.top .who .header-icon').count() == 7
+                assert page.locator('.top .who .header-icon').count() == 8
                 assert page.locator('[data-view="team-log"]').count() == 0
                 assert page.locator('.demo-footer, #extra').count() == 0
-                assert not page.locator('#theme').is_visible()
+                assert page.locator('#theme').is_visible()
+                assert page.locator('#ds-theme-home + .header-language').count() == 1
+                page.locator('#theme').click()
+                assert page.locator('html').get_attribute('data-theme') != theme
+                page.locator('#theme').click()
+                assert page.locator('html').get_attribute('data-theme') == theme
                 for route in ('marketing','finance'):
                     page.goto(origin + '/index.html?view=' + route + '#' + route, wait_until='networkidle')
                     assert page.locator('#main h1').is_visible()
@@ -237,6 +242,8 @@ try:
                 assert page.locator('.tm-header [data-tid="job"], .tm-header [data-tid="login"]').count() == 0
                 assert page.locator('[data-staff="s1"]').locator(':scope > *').count() == 4
                 assert page.locator('[data-staff="s1"] [data-tact="keys"]').count() == 0
+                search_border = page.locator('.tm-searchbox').evaluate("(e)=>getComputedStyle(e).borderTopColor")
+                divider = page.locator('[data-staff="s1"]').evaluate("(e)=>getComputedStyle(e).borderTopColor")
                 page.locator('[data-tact="staff-view"][data-tid="s1"]').click()
                 card = page.locator('dialog')
                 assert card.locator('.tm-cardhead [data-staff-role="owner"]').is_visible()
@@ -262,6 +269,8 @@ try:
                 assert card.locator('[data-tid="s1:role"][data-tact="card-edit"]').count() == 0
                 # Right-side staff drawer: half viewport, fixed header/footer and inner scroll.
                 page.wait_for_function("() => !document.querySelector('#modal').getAnimations().some(a=>a.playState==='running')")
+                assert card.locator('#tm-card-telegramId').evaluate("(e)=>getComputedStyle(e).borderTopColor") == search_border
+                assert card.locator('.tm-accessrow').evaluate("(e)=>getComputedStyle(e).borderBottomColor") == divider
                 scrollbody = card.locator('.tm-staffcard')
                 drawer_box = card.bounding_box()
                 assert abs(drawer_box['width'] - width * .5) < 2
@@ -882,6 +891,15 @@ try:
                 assert disabled.evaluate("(e) => getComputedStyle(e).filter") == 'none'
                 page.locator('[data-ds-category="forms"]').click()
                 assert_hover(page.locator('#ds-name'))
+                normal = page.locator('#ds-telegram')
+                search = page.locator('#ds-input-search').locator('..')
+                for prop in ('borderTopColor', 'borderTopWidth', 'borderRadius', 'backgroundColor', 'minHeight'):
+                    assert normal.evaluate("(e,p)=>getComputedStyle(e)[p]", prop) == search.evaluate("(e,p)=>getComputedStyle(e)[p]", prop)
+                assert search.get_by_role('button', name='Очистить поиск').is_visible()
+                search.get_by_role('button', name='Очистить поиск').click()
+                assert page.locator('#ds-input-search').input_value() == ''
+                page.locator('#ds-input-search').fill('Демо')
+                assert search.get_by_role('button', name='Очистить поиск').is_visible()
                 select_control = page.locator('[data-select-for="ds-select"]')
                 assert_hover(select_control)
                 select_control.click()
