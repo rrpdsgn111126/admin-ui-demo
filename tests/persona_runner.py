@@ -367,7 +367,7 @@ def run_session(browser,persona,task,repeat,args,out):
     initial=current=None
     start=time.monotonic()
     try:
-        ctx,p,errors,blocked,dialogs=fresh(browser,args.width,args.theme,video_dir=directory if args.video else None)
+        ctx,p,errors,blocked,dialogs=fresh(browser,args.width,args.theme,video_dir=directory if args.video else None,source_root=args.source_root)
         recording=p.video if args.video else None
         print("\n"+session_id+" | "+task["goal"],flush=True)
         initial=current=snapshot(p)
@@ -549,7 +549,7 @@ def report(out,rows,meta):
             result.append("</div></section>")
         result.append("<pre>"+e(json.dumps({"answer":r["answer"],"unexpected":r["unexpected"],"error":r.get("error"),"browser_errors":r.get("browser_errors"),"recording_error":r.get("recording_error")},ensure_ascii=False,indent=2))+"</pre></details>")
     (out/"persona-report.html").write_text("".join(result),encoding="utf-8")
-    lines=["# Synthetic UX sessions — review candidates (not human findings)"]
+    lines=["# Synthetic UX sessions — review candidates (not human findings)","Prototype: "+str(meta.get("source",{}).get("commit","unknown"))+" / "+str(meta.get("source",{}).get("source_mode","unknown"))]
     for r in rows:
         if r["status"]=="SUCCESS":continue
         lines.extend(["", "- "+r["id"]+" / "+r["status"]+(" (agent protocol; not a UX defect)" if r["status"]=="AGENT_ACTION_LIMIT" else ""),"  "+str(r.get("error") or r["unexpected"] or r.get("stop",""))[:400],
@@ -584,6 +584,7 @@ def self_test():
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--offline",action="store_true",help="Explicitly use cached origin/main instead of fetching")
     ap.add_argument("--model",help="Exact installed local Ollama model name")
     ap.add_argument("--persona",action="append",help="Select persona ID (repeatable)")
     ap.add_argument("--task",action="append",help="Select task ID (repeatable)")
@@ -627,14 +628,20 @@ def main():
     except Exception as e:
         print("Ollama preflight blocked:",e,file=sys.stderr)
         return 2
+    from demo_source import prepare_latest
+    try:
+        args.source_root,source_meta=prepare_latest(ROOT,offline=args.offline)
+    except Exception as e:
+        print("Prototype update blocked:",e,file=sys.stderr)
+        return 2
     out=args.out.resolve()/("persona-"+datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     if out.is_relative_to(ROOT):
         ap.error("Reports must be outside repository")
     out.mkdir(parents=True)
-    meta.update(width=args.width,theme=args.theme,seed=args.seed,temperature=args.temperature,
+    meta.update(source=source_meta,width=args.width,theme=args.theme,seed=args.seed,temperature=args.temperature,
                 max_steps=args.max_steps,vision=args.vision,video=args.video,planned_sessions=len(people)*len(tasks)*args.repeat,
-                app_hashes={str(f.relative_to(ROOT)):hashlib.sha256(f.read_bytes()).hexdigest()
-                            for f in [ROOT/"js/team.js",ROOT/"js/demo.js",ROOT/"mocks/data.js",ROOT/"index.html"]})
+                app_hashes={str(f.relative_to(args.source_root)):hashlib.sha256(f.read_bytes()).hexdigest()
+                            for f in [args.source_root/"js/team.js",args.source_root/"js/demo.js",args.source_root/"mocks/data.js",args.source_root/"index.html"]})
     rows=[]
     try:
         from playwright.sync_api import sync_playwright
