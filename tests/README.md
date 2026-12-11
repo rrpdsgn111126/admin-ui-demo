@@ -90,3 +90,58 @@ Method: scripted end-to-end regression, boundary-value and negative cases, bound
 ## First use status
 
 The 18 logic cases were executed against the source fixture from base commit aff12db; 15 passed and three found existing mismatches (role comparison coverage, inconsistent name length validation, same-day role sorting). The browser runner was authored against that commit and has not yet completed its first E2E run. Browser restrictions and unavailable repository checkout in the authoring environment prevented that run. Do not treat an unexecuted browser case as passed. Start with --quick on a local checkout.
+
+
+## Persona Runner: local synthetic-user UX simulations
+
+This module adds AI-based **exploratory** sessions on top of the deterministic tests. The model only receives current visible text, labelled controls, scrolling information, its persona, task and recent action history. Optional vision mode adds screenshots. The model never receives app source, internal selectors, fixtures or task success predicates. The independent verifier reads synthetic state and visible evidence after actions.
+
+### One-time setup on Windows
+
+1. Use the official local Ollama app (https://ollama.com/). Install and download a supported local model once if not already available. No automatic downloads from the runner.
+2. Disable Ollama cloud features before testing: quit Ollama, set the Windows user environment variable OLLAMA_NO_CLOUD=1, then restart it. Alternatively set disable_ollama_cloud to true in ~/.ollama/server.json. Confirm the server log says cloud disabled. See https://docs.ollama.com/faq.
+3. Run ollama list and copy an exact locally installed model name. A text model with reliable JSON output is sufficient; vision is optional. Start with a smaller model if GPU memory is limited.
+4. Python and the Playwright browser are the same as for ux_audit.py. The module adds no Python packages and no external API credentials.
+
+Run from the repo root:
+
+    D:\python\python.exe tests/persona_runner.py --self-test
+    D:\python\python.exe tests/persona_runner.py --dry-run
+
+Pilot a single scenario before running the full matrix (replace MODEL_NAME with the exact local tag):
+
+    D:\python\python.exe tests/persona_runner.py --model MODEL_NAME --persona novice --task S01 --headed
+
+Run all 15 sessions (3 personas x 5 tasks):
+
+    D:\python\python.exe tests/persona_runner.py --model MODEL_NAME
+
+Repeat with three independent clean sessions per persona/task:
+
+    D:\python\python.exe tests/persona_runner.py --model MODEL_NAME --repeat 3
+
+Select another configuration:
+
+    D:\python\python.exe tests/persona_runner.py --model MODEL_NAME --persona expert --task S05 --width 1024 --theme dark
+
+Optional screenshots sent to a locally installed model with advertised vision capability:
+
+    D:\python\python.exe tests/persona_runner.py --model VISION_MODEL_NAME --vision --evidence all --persona novice --task S02
+
+Default budget: 25 decision steps per session; each request has a timeout and a bounded structured output. Use --max-steps 12 for a cheaper pilot or --repeat 1 until model behavior is calibrated. Local model inference uses computer resources, not Codex tokens. Do not infer human task duration from model speed. Use the same model digest, viewport and task definition for comparisons.
+
+### Config and reports
+
+- persona_config.json: novice / experienced / expert, plus S01-S05 goals (add support employee, compare roles, disable staff, revoke a particular key, find an audit event).
+- persona_runner.py: local-only Ollama client (127.0.0.1:11434), allowlisted UI actions, visible observation, independent state/evidence checks, repeated-state stop, session recording, matrix report and a pure self-test.
+- Outputs outside the repo: ~/admin-ui-ux-reports/persona-<timestamp>/persona-report.html, persona-report.json, persona-findings.md, per-session JSON, screenshots and trace ZIPs if captured.
+- SUCCESS: independently verified goal + explicit completion with no unexpected state changes.
+- FALSE_SUCCESS: model declared completion without sufficient evidence or achieved state.
+- GOAL_REACHED_NOT_CONFIRMED: target state reached but model did not complete.
+- CRITICAL_SIDE_EFFECT: unexpected employee/role changes detected; the session stops.
+- ABANDONED, STEP_LIMIT, LOOP: synthetic task remained incomplete.
+- BLOCKED: environment, model, browser or resource failure; do not count it as a usability defect.
+
+Review candidate problems against the trace. Comparison-answer matching is heuristic, and journal evidence checks visible rows rather than natural-language understanding. Native browser confirm dialogs are dismissed by the shared runner (not yet simulated); browser chrome, links, file uploads, horizontal scroll and OS dialogs are outside scope. Text mode is a semantic representation, not a human visual scan; use vision mode for targeted visual review. Different persona prompts are not empirically calibrated user behavior. Do not report results as real user success rates. Confirm important findings with deterministic tests and real users.
+
+Initial implementation status: pure action-validation and oracle self-test code was executed in an isolated Python check; the exact observation code was tested in Chromium with a small synthetic DOM, including hidden controls, clipped content, row evidence and modal isolation. Full end-to-end sessions with Ollama have not been executed: authoring environment does not have Ollama and navigation to the offline demo origin returns ERR_BLOCKED_BY_ADMINISTRATOR. No application files were changed.
