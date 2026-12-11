@@ -38,6 +38,17 @@ try:
                 assert page.locator('html').get_attribute('data-theme') == theme
                 page.locator('[data-view="team"]').click()
                 assert page.locator('.tm-tabs .seg button').count() == 3
+                main_nav = page.locator('.top nav.ui-primary-nav')
+                assert main_nav.count() == 1
+                assert main_nav.evaluate("(e)=>getComputedStyle(e).backgroundColor") == 'rgba(0, 0, 0, 0)'
+                assert main_nav.locator('button.on').get_attribute('data-view') == 'team'
+                assert main_nav.locator('button.on').evaluate("(e)=>getComputedStyle(e,'::after').height") == '2px'
+                toolbar = page.locator('.tm-staff > .tm-filterbar')
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).backgroundColor") != page.locator('.tm-staff').evaluate("(e)=>getComputedStyle(e).backgroundColor")
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).marginBottom") == '12px'
+                assert toolbar.evaluate("(e)=>getComputedStyle(e).paddingBottom") == '24px'
+                assert main_nav.evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
+                assert page.locator('.tm-tabs .seg').evaluate("(e)=>getComputedStyle(e).backgroundColor") != 'rgba(0, 0, 0, 0)'
                 for tab_id in ('staff', 'roles', 'log'):
                     tab_icon = page.locator('[data-tact="tab"][data-tid="' + tab_id + '"] > svg.tm-tabicon')
                     assert tab_icon.count() == 1 and tab_icon.is_visible()

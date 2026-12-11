@@ -65,3 +65,12 @@ select.ui-select-native{display:none!important}
 #theme .theme-sun{display:none}
 html[data-theme=dark] #theme .theme-sun{display:block}
 html[data-theme=dark] #theme .theme-moon{display:none}
+
+/* Keep the header's primary navigation readable without crowding utility icons. */
+.top .ui-primary-nav button{height:48px}
+@media(min-width:561px) and (max-width:1120px){
+ .top{height:auto}
+ .top-in.wide{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:56px auto;gap:0 8px;padding-bottom:8px}
+ .top-in nav.tabs{grid-row:2;grid-column:1/-1;justify-self:stretch;justify-content:flex-start}
+ .top .who{grid-column:2;grid-row:1;max-width:100%;overflow:auto}
+}

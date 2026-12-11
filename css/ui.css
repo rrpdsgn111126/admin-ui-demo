@@ -474,3 +474,11 @@ button,input,select,textarea{font-size:var(--font-size-body);line-height:var(--f
 .field-group>.field-control:focus-visible{outline:none}
 .field-group>svg{flex:none;color:var(--n500)}
 .field-control[type=search]::-webkit-search-cancel-button{appearance:none}
+
+/* Primary navigation: flat labels and an active underline, distinct from segmented controls. */
+.ui-primary-nav{display:flex;align-items:stretch;gap:4px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;background:transparent}
+.ui-primary-nav::-webkit-scrollbar{display:none}
+.ui-primary-nav button{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;height:48px;padding:0 12px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--n500);font-size:var(--font-size-body);line-height:var(--font-line-body);font-weight:var(--font-weight-semibold);white-space:nowrap}
+.ui-primary-nav button.on{background:transparent;box-shadow:none;color:var(--n900)}
+.ui-primary-nav button.on::after{content:"";position:absolute;bottom:3px;left:12px;right:12px;height:2px;border-radius:2px;background:var(--ok-ink)}
+.ui-primary-nav button:focus-visible{outline:2px solid var(--n500);outline-offset:-3px}
