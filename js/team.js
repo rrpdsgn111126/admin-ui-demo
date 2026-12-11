@@ -91,7 +91,12 @@ function tStaffRoleTags(s){const ids=tRoleIds(s),can=tCanManageRoles(s);return '
 function tStaffRolePicker(s){if(!tCanManageRoles(s))return;s=tCardState(s);const ids=tRoleIds(s),choices=tActiveRoles().filter(r=>!ids.includes(r.id)).map(r=>[r.id,r.name,r.id==='warehouse'||(r.id==='owner'&&!s.keys.length)]);show('Добавить роль','<p class="tm-cardempty">'+esc(s.name||s.email)+'</p><div class="field-row"><label for="tm-add-role">Роль</label><select class="select tm-cardinput" id="tm-add-role">'+tOptions([['','Выберите роль',true],...choices],'')+'</select></div><small>Права объединяются. Для владельца нужен ключ; складская роль назначается отдельно.</small><p id="tm-roleerror" class="tm-error" role="alert"></p>',null,tbtn('staff-card','К сотруднику',s.id)+tbtn('staff-role-add','Добавить',s.id,'action'));$('#tm-add-role')?.focus();}
 function tChangeStaffRole(s,id,add){if(!tCanManageRoles(s))return 'Изменение ролей недоступно.';const ids=tRoleIds(s),r=tRole(id);if(add){if(!r||r.archived||ids.includes(id)||id==='warehouse')return 'Выберите доступную роль.';if(id==='owner'&&!s.keys.length)return 'Сначала привяжите ключ.';}else if(!ids.includes(id)||ids.length<=1)return 'У сотрудника должна остаться хотя бы одна роль.';tSetRoles(s,add?[...ids,id]:ids.filter(x=>x!==id));if(!tCanEmail(s))s.way='Ключ';return '';}
 function tStaffHistory(s){const rows=TLOG.filter(x=>x.staffId===s.id||x.staffIds?.includes(s.id)||(!x.staffId&&!x.staffIds&&x.target===s.email));const body=rows.length?table(['Дата и время','Автор','Изменение','Было','Стало'],rows.map(x=>tr([esc(x.time),esc(x.who),esc(x.field&&x.action!==x.field?x.action+' · '+x.field:x.action),esc(x.before||'—'),esc(x.after||x.change||'—')]))):'<div class="tm-empty"><p>Изменений пока нет</p></div>';show('История изменений','<p class="tm-cardempty">'+esc(s.name||s.email)+' · '+esc(s.email)+'</p><div class="tm-staffhistory">'+body+'</div>',null,tbtn('staff-card','К сотруднику',s.id));}
-function tStaffAccess(s){const r=tEffectiveRole(s),parts=TSECS.map((sec,i)=>r.levels[i]!=='—'?sec+' · '+r.levels[i]:null).filter(Boolean);return detailRows([['Доступ',parts.join(', ')||'—'],...(r.extras.length?[['Доп. права',r.extras.join(', ')]]:[])]);}
+function tCardChipRow(label,content,kind=''){return '<div class="tm-cardfield tm-cardchiprow '+kind+'"><span>'+esc(label)+'</span><div class="tm-cardfieldbody">'+content+'</div></div>';}
+function tStaffAccess(s){
+ const r=tEffectiveRole(s),parts=TSECS.map((sec,i)=>r.levels[i]!=='—'?sec+' · '+r.levels[i]:null).filter(Boolean);
+ const chips=items=>items.length?'<div class="tm-tags">'+items.map(v=>'<span class="tm-tag">'+esc(v)+'</span>').join('')+'</div>':'<span class="muted">—</span>';
+ return tCardChipRow('Доступ',chips(parts),'tm-accessrow')+(r.extras.length?tCardChipRow('Доп. права',chips(r.extras),'tm-extrasrow'):'');
+}
 function tBrandChips(s,origin,all=false){
  const names=s.brands||[],visible=all?names:names.slice(0,2);
  if(!names.length)return '<span class="muted">—</span>';
@@ -125,12 +130,12 @@ function tStaffCard(s,editing=''){
  tCardAddresses(s)+
  '<section class="tm-cardsection">'+tCardSelect(s,'way',[['Ключ','Ключ'],...(tCanEmail(s)?[['Почта','Почта']]:[])])+(s.way==='Почта'?'<p class="tm-cardempty">Входит по коду из письма</p>':'')+
  '<div class="tm-keysummary">'+tbtn('keys','Ключи · '+saved.keys.length,s.id,'secondary')+'</div>'+(!saved.keys.length?'<p class="tm-cardempty">'+(saved.way==='Почта'?'Ключи не используются':'Нет привязанных ключей')+'</p>':'')+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite+'</section>'+
- '<section class="tm-cardsection"><h3>Бренды</h3>'+brands+'</section><p id="tm-carderror" class="tm-error" role="alert"></p></div>';
+ tCardChipRow('Бренды',brands,'tm-brandsrow')+'<p id="tm-carderror" class="tm-error" role="alert"></p></div>';
 }
 function tStaffHeader(s,editing=''){
  const saved=tPerson(s.id),status=s.disabled?badge('Отключён'):tNeedsAction(saved)?'<span class="status warn">Нужно действие</span>':badge('Активен');
  const pencil=k=>tCardCanEdit(s,k)?tCardPencil(s,k):'';
- const email=/^[^\s@]+@example\.invalid$/i.test(s.email)?'<a class="tm-cardemail" href="mailto:'+esc(s.email)+'" title="Написать письмо">'+esc(s.email)+'</a>':'<span class="tm-cardemail">'+esc(s.email||'—')+'</span>';
+ const email=/^[^\s@]+@example\.invalid$/i.test(s.email)?'<a class="tm-cardemail" href="mailto:'+esc(s.email)+'" title="Написать письмо"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>'+esc(s.email)+'</span></a>':'<span class="tm-cardemail">'+esc(s.email||'—')+'</span>';
  return '<div class="tm-cardhead"><div class="tm-cardtitle"><h2 id="demo-modal-title">'+esc(s.name||saved.name||s.email)+'</h2>'+pencil('name')+status+'</div>'+
  (editing==='name'?tCardInput(s,'name','Имя','maxlength="60"'):'')+
  tStaffRoleTags(s)+'<div class="tm-cardemailrow">'+email+pencil('email')+'</div>'+

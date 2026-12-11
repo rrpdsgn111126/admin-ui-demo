@@ -79,7 +79,7 @@
 
 /* T-01.6: contact in the header; body values use Body/Regular. */
 .tm-cardemail{display:block;width:fit-content;max-width:100%;font-size:var(--font-size-body);line-height:var(--font-line-body);font-weight:var(--font-weight-regular);overflow-wrap:anywhere}
-a.tm-cardemail{color:var(--ok-ink);text-decoration:underline;text-underline-offset:3px}
+a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink);text-decoration:none}a.tm-cardemail svg{flex:none}a.tm-cardemail span{min-width:0;overflow-wrap:anywhere}
 .tm-cardhint{font-size:var(--font-size-caption);line-height:var(--font-line-caption);color:var(--n500);margin:6px 0 0}
 .tm-cardrestrict{align-items:center;color:var(--n900)}
 .tm-cardinput:disabled{opacity:.55;cursor:default}
@@ -123,3 +123,11 @@ a.tm-cardemail{color:var(--ok-ink);text-decoration:underline;text-underline-offs
 @media(max-width:640px){#modal:has(.tm-staffcard){width:calc(100% - 24px);max-width:calc(100% - 24px)}.tm-cardfield{grid-template-columns:1fr;gap:8px}.tm-cardfieldbody .tm-addressswitch{justify-self:end}}
 
 @media(max-width:640px){.tm-cardfieldlabel{position:relative}.tm-cardfieldlabel .ui-fieldhelp{position:static}.tm-cardfieldlabel .ui-fieldtip{left:0;right:auto;top:100%}}
+
+/* T-01.9: compact editable controls; full-width access and brand chip columns. */
+.tm-staffcard .tm-cardfieldbody>.tm-cardinput,.tm-staffcard #tm-card-addresses>.tm-cardinput{width:30%;min-width:min(144px,100%);max-width:100%;justify-self:end}
+.tm-cardhead>.tm-cardinput{width:30%;min-width:min(180px,100%);max-width:100%}
+.tm-cardchiprow .tm-cardfieldbody{width:100%;justify-self:stretch}
+.tm-cardchiprow .tm-tags{justify-content:flex-start;align-items:center}
+.tm-cardchiprow .tm-cardempty{margin:0}
+@media(max-width:640px){.tm-staffcard .tm-cardfieldbody>.tm-cardinput,.tm-staffcard #tm-card-addresses>.tm-cardinput,.tm-cardhead>.tm-cardinput{width:100%}}

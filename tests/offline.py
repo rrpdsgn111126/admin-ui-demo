@@ -41,8 +41,14 @@ try:
                     assert directives.get(key) == ["'none'"], 'Missing restrictive CSP: ' + key
                 assert page.locator('h1').inner_text() == 'Сводка'
                 assert page.locator('html').get_attribute('data-theme') == theme
-                for tab in ('clients','atx','fun','wlpart','wlset','team','sup','dash'):
+                for tab in ('clients','atx','fun','team','sup','dash','brands','dash'):
                     page.locator('[data-view="'+tab+'"]').click()
+                    assert page.locator('#main h1').is_visible()
+                assert page.locator('.top nav.tabs button').count() == 5
+                assert page.locator('.top .who .header-icon').count() == 8
+                for name in ('Маркетинг','Финансы'):
+                    page.locator('#extra').click()
+                    page.locator('dialog').get_by_role('button', name=name, exact=True).click()
                     assert page.locator('#main h1').is_visible()
                 page.locator('[data-view="team"]').click()
                 assert page.locator('[data-staff]').count() == 8
@@ -58,7 +64,10 @@ try:
                 assert card.locator('.tm-staffcard').get_by_text('Руководитель', exact=True).count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Статус', exact=True).count() == 0
                 assert card.locator('.tm-cardjob').count() == 0
-                assert card.locator('.tm-staffcard .detail-pair b').first.evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
+                assert card.locator('.tm-accessrow .tm-tag').count() == 7
+                assert card.locator('.tm-brandsrow .tm-brandlink').count() == 1
+                assert card.locator('.tm-cardemail svg').count() == 1
+                assert card.locator('.tm-cardemail').evaluate("(e)=>getComputedStyle(e).textDecorationLine") == 'none'
                 # T-01.6: contact, protected own access, transient scrollbar.
                 assert card.locator('.tm-cardhead a.tm-cardemail').get_attribute('href') == 'mailto:owner@example.invalid'
                 assert card.locator('.tm-staffcard').get_by_text('owner@example.invalid', exact=True).count() == 0
@@ -73,6 +82,10 @@ try:
                 inner = card.locator('.modal-inner').bounding_box()
                 field = card.locator('#tm-card-telegramId').bounding_box()
                 close = card.locator('.modal-head > .icon-close').bounding_box()
+                col = card.locator('#tm-card-telegramId').locator('..').bounding_box()
+                assert abs(field['width'] - max(144, col['width'] * .3)) < 2
+                assert abs(card.locator('.tm-accessrow .tm-cardfieldbody').bounding_box()['width'] - col['width']) < 2
+                assert abs(card.locator('.tm-brandsrow .tm-cardfieldbody').bounding_box()['width'] - col['width']) < 2
                 assert abs((field['x'] + field['width']) - (inner['x'] + inner['width'] - 24)) < 2
                 assert abs((close['x'] + close['width']) - (field['x'] + field['width'])) < 2
                 page.set_viewport_size({'width': width, 'height': 480})
@@ -90,6 +103,7 @@ try:
                     assert not tip.is_visible()
                     help_button.hover()
                     assert tip.is_visible() and hint in tip.inner_text()
+                    assert tip.evaluate("(e)=>getComputedStyle(e).backgroundColor") == card.evaluate("(e)=>{const p=document.createElement('span');p.style.backgroundColor='var(--tip-bg)';e.append(p);const color=getComputedStyle(p).backgroundColor;p.remove();return color;}")
                     page.mouse.move(0, 0)
                     help_button.focus()
                     assert tip.is_visible()
@@ -295,7 +309,7 @@ try:
                 assert card.locator('.tm-cardjob').count() == 0
                 assert card.locator('.tm-cardtitle .status.warn').inner_text() == 'Нужно действие'
                 assert pencil.evaluate("(e)=>e.previousElementSibling.tagName === 'H2'")
-                assert card.locator('.tm-staffcard .detail-pair > span').first.evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
+                assert card.locator('.tm-accessrow > span').evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
                 # Card changes are staged until the single save action.
                 save_card = card.locator('[data-tact="card-save-all"]')
                 assert not save_card.is_visible()

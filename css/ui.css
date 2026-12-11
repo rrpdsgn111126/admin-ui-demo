@@ -22,7 +22,7 @@
   
   --viz-1:#0f7533;--viz-2:#2a78d6;--viz-1-soft:#e6f2ea;--col-hl:#f4f7ec;
   --spot:#cbf14a;--spot2:#00d18a;--tint-op:.40;
-  --top-bg:#f6f7f8b8;--err-line:#f4cdc2;--tip-bg:#161514;--tip-ink:#fff;
+  --top-bg:#f6f7f8b8;--err-line:#f4cdc2;--tip-bg:var(--n0);--tip-ink:var(--n900);--tip-line:var(--line);
   
   --role-bg:#161514;
   
@@ -46,7 +46,7 @@ html[data-theme=dark]{
     --plate:0 1px 2px #00000040;
     --viz-1:#35a65f;--viz-2:#4a8fe6;--viz-1-soft:#16301f;--col-hl:#20231a;
     --tint-op:.17;
-    --top-bg:#161514b8;--err-line:#5a2618;--tip-bg:#ece9e7;--tip-ink:#161514;
+    --top-bg:#161514b8;--err-line:#5a2618;--tip-bg:var(--n100);--tip-ink:var(--n900);--tip-line:var(--n200);
     --role-bg:#2a2827;
     --vk1:#3aa362;--vk2:#9e64c8;--vk3:#c27318;--vrg:#5d5958;--vkq:#d6d2d0;
     --vk4:#d8667f;
