@@ -3,9 +3,16 @@
 @media (hover:hover) and (pointer:fine){
   :is(button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab],[role=checkbox],[role=switch],.backbtn,.lc-sw2,.wb-c):not(:disabled,[aria-disabled=true],[aria-busy=true],[readonly],[inert],[inert] *,[aria-disabled=true] *,[data-detail],[data-staff],[data-trole],.wrow,.al.tap,.tile.vd-go),
   label:has(input:is([type=checkbox],[type=radio]):not(:disabled,[aria-disabled=true])),
-  :is([data-detail],[data-staff]:not(.tm-header),[data-trole],.wrow,.al.tap,.tile.vd-go):not([aria-disabled=true],[aria-busy=true],[inert],[inert] *,[aria-disabled=true] *){transition:filter var(--hover-duration) var(--hover-easing)}
+  :is([data-detail],.wrow,.al.tap,.tile.vd-go):not([aria-disabled=true],[aria-busy=true],[inert],[inert] *,[aria-disabled=true] *){transition:filter var(--hover-duration) var(--hover-easing)}
   :is(button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=tab],[role=checkbox],[role=switch],.backbtn,.lc-sw2,.wb-c):not(:disabled,[aria-disabled=true],[aria-busy=true],[readonly],[inert],[inert] *,[aria-disabled=true] *,[data-detail],[data-staff],[data-trole],.wrow,.al.tap,.tile.vd-go):not(label input:is([type=checkbox],[type=radio])):hover,
   label:has(input:is([type=checkbox],[type=radio]):not(:disabled,[aria-disabled=true])):not([inert],[inert] *,[aria-disabled=true],[aria-disabled=true] *):hover,
-  :is([data-detail],[data-staff]:not(.tm-header),[data-trole],.wrow,.al.tap,.tile.vd-go):not([aria-disabled=true],[aria-busy=true],[inert],[inert] *,[aria-disabled=true] *):hover:not(:has(:is(button,a[href],input,select,textarea,summary,[role=button],[role=link],label):hover)){filter:opacity(var(--hover-opacity))}
+  :is([data-detail],.wrow,.al.tap,.tile.vd-go):not([aria-disabled=true],[aria-busy=true],[inert],[inert] *,[aria-disabled=true] *):hover:not(:has(:is(button,a[href],input,select,textarea,summary,[role=button],[role=link],label):hover)){filter:opacity(var(--hover-opacity))}
 }
 @media(prefers-reduced-motion:reduce){:root{--hover-duration:0ms}}
+
+/* Whole-row hover for the two team tables. Keep text and icons at full opacity. */
+@media (hover:hover) and (pointer:fine){
+  :is(.tm-staffrow[data-staff],.tm-rolelist tbody tr[data-trole]){transition:background-color var(--hover-duration) var(--hover-easing)}
+  :is(.tm-staffrow[data-staff],.tm-rolelist tbody tr[data-trole]):hover{background-color:var(--n50)}
+  :is(.tm-staffrow[data-staff],.tm-rolelist tbody tr[data-trole]) :is(.tm-person,.tm-role-name):hover{filter:none}
+}

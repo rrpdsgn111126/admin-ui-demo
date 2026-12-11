@@ -46,9 +46,10 @@ try:
                     assert page.locator('#main h1').is_visible()
                 assert page.locator('.top nav.tabs button').count() == 5
                 assert page.locator('.top .who .header-icon').count() == 8
-                for name in ('Маркетинг','Финансы'):
-                    page.locator('#extra').click()
-                    page.locator('dialog').get_by_role('button', name=name, exact=True).click()
+                assert page.locator('.demo-footer, #extra').count() == 0
+                assert not page.locator('#theme').is_visible()
+                for route in ('marketing','finance'):
+                    page.goto(origin + '/index.html?view=' + route + '#' + route, wait_until='networkidle')
                     assert page.locator('#main h1').is_visible()
                 page.locator('[data-view="team"]').click()
                 assert page.locator('[data-staff]').count() == 8
@@ -168,6 +169,11 @@ try:
                 row_avatar = page.locator('[data-staff="s7"] .ui-staffavatar')
                 assert row_avatar.inner_text() == 'ОП'
                 assert row_avatar.bounding_box()['width'] == 36
+                for sid in ('s4','s6','s7'):
+                    identity = page.locator('[data-staff="'+sid+'"] .tm-staffidentity')
+                    avatar_box = identity.locator('.ui-staffavatar').bounding_box()
+                    contact_box = identity.locator('.tm-staffcontact').bounding_box()
+                    assert abs(avatar_box['y'] + avatar_box['height']/2 - contact_box['y'] - contact_box['height']/2) < 1.5
                 page.locator('[data-tact="staff-view"][data-tid="s7"]').click()
                 large_avatar = card.locator('.tm-avatarblock .ui-staffavatar')
                 assert large_avatar.inner_text() == 'ОП'
@@ -493,9 +499,9 @@ try:
                 assert page.locator('dialog').is_visible()
                 page.keyboard.press('Escape')
                 assert not page.locator('dialog').is_visible()
+                page.goto(origin + '/index.html?view=ds#design-system', wait_until='networkidle')
                 page.locator('#theme').click()
                 assert page.locator('html').get_attribute('data-theme') != theme
-                page.goto(origin + '/index.html#design-system', wait_until='networkidle')
                 page.locator('[data-ds-tab="components"]').click()
                 page.locator('[data-ds-category="chips"]').click()
                 chips = page.locator('#ds-chips .toggle-chip')
@@ -577,8 +583,23 @@ try:
                 page.wait_for_function("(e) => getComputedStyle(e).filter === 'opacity(0.82)'", arg=row.element_handle())
                 page.locator('[data-view="team"]').click()
                 staff = page.locator('[data-staff]').first
-                assert_hover(staff.locator('button.tm-person').first)
-                assert staff.evaluate("(e) => getComputedStyle(e).filter") == 'none'
+                def assert_team_hover(row, target):
+                    page.mouse.move(1, 1)
+                    before = row.evaluate("(e)=>getComputedStyle(e).backgroundColor")
+                    target.hover()
+                    page.wait_for_function("(e)=>getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'", arg=row.element_handle())
+                    page.wait_for_function("(e)=>getComputedStyle(e).backgroundColor === getComputedStyle(document.body).backgroundColor", arg=row.element_handle())
+                    assert row.evaluate("(e)=>getComputedStyle(e).backgroundColor") != before
+                    assert row.evaluate("(e)=>getComputedStyle(e).filter") == 'none'
+                    assert target.evaluate("(e)=>getComputedStyle(e).filter") == 'none'
+                assert_team_hover(staff, staff.locator('button.tm-person'))
+                page.locator('[data-tact="tab"][data-tid="roles"]').click()
+                role_row = page.locator('[data-trole]').first
+                assert role_row.locator('[aria-label="Открыть роль"]').count() == 0
+                assert_team_hover(role_row, role_row.locator('.tm-role-name'))
+                role_row.locator('td').last.click()
+                assert page.locator('.tm-role-detail').is_visible()
+                page.goto(origin + '/index.html?view=ds#design-system', wait_until='networkidle')
                 page.emulate_media(reduced_motion='reduce')
                 assert page.locator('#theme').evaluate("(e) => getComputedStyle(e).transitionDuration") == '0s'
                 errors.extend(page.evaluate('window.__cspViolations'))
