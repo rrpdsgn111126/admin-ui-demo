@@ -190,3 +190,6 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-staff-summary>.tm-cardfield:last-child{border-bottom:0;padding-bottom:0}
 .tm-staff-summary>.tm-cardhint:first-child{margin:0 0 8px}
 #modal:has(.tm-staffcard) .tm-staffcard.tm-more-below{mask-image:linear-gradient(to bottom,#000 calc(100% - 32px),transparent)}
+
+/* Team tab icons inherit the existing segmented control state. */
+.tm-tabs .seg{max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:none}.tm-tabs .seg button{flex:0 0 auto;white-space:nowrap}.tm-tabs .tm-tabicon{flex:none;display:block;width:18px;height:18px;pointer-events:none}

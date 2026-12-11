@@ -38,6 +38,11 @@ try:
                 assert page.locator('html').get_attribute('data-theme') == theme
                 page.locator('[data-view="team"]').click()
                 assert page.locator('.tm-tabs .seg button').count() == 3
+                for tab_id in ('staff', 'roles', 'log'):
+                    tab_icon = page.locator('[data-tact="tab"][data-tid="' + tab_id + '"] > svg.tm-tabicon')
+                    assert tab_icon.count() == 1 and tab_icon.is_visible()
+                    assert tab_icon.bounding_box()['width'] == 18
+                    assert tab_icon.get_attribute('aria-hidden') == 'true'
                 assert page.locator('[data-view="team-log"]').count() == 0
                 page.locator('[data-tact="tab"][data-tid="log"]').click()
                 assert page.locator('#main h1').inner_text() == 'Команда'
