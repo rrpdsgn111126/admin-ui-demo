@@ -17,6 +17,92 @@ try:
     with sync_playwright() as p:
         executable = os.environ.get('CHROMIUM_PATH') or shutil.which('chromium')
         browser = p.chromium.launch(headless=True, **({'executable_path': executable} if executable else {}))
+        # T-02 independently exercises the journal in all four desktop combinations,
+        # before the legacy end-to-end scenarios (which also cover live mutations).
+        for width in (1440, 1024):
+            for theme in ('light', 'dark'):
+                journal_errors = []
+                ctx = browser.new_context(viewport={'width': width, 'height': 900}, color_scheme=theme, service_workers='block')
+                def journal_guard(route):
+                    url = urlsplit(route.request.url)
+                    if f'{url.scheme}://{url.netloc}' != origin or route.request.method != 'GET' or route.request.resource_type in ('fetch', 'xhr', 'websocket', 'eventsource'):
+                        journal_errors.append('Forbidden request: ' + route.request.resource_type)
+                        route.abort()
+                    else:
+                        route.continue_()
+                ctx.route('**/*', journal_guard)
+                page = ctx.new_page()
+                page.on('pageerror', lambda err: journal_errors.append(str(err)))
+                page.add_init_script("window.__cspViolations=[]; document.addEventListener('securitypolicyviolation',e=>window.__cspViolations.push(e.violatedDirective));")
+                page.goto(origin + '/index.html', wait_until='networkidle')
+                assert page.locator('html').get_attribute('data-theme') == theme
+                page.locator('[data-view="team"]').click()
+                assert page.locator('.tm-tabs .seg button').count() == 3
+                assert page.locator('[data-view="team-log"]').count() == 0
+                page.locator('[data-tact="tab"][data-tid="log"]').click()
+                assert page.locator('#main h1').inner_text() == 'Команда'
+                assert page.locator('[data-tact="tab"][data-tid="log"] .tm-count').count() == 0
+                assert page.locator('.tm-tabactions button').count() == 0
+                journal = page.locator('#tm-loglist')
+                rows = journal.locator('tbody tr')
+                dialog = page.locator('dialog')
+                assert rows.count() == 6
+                assert journal.locator('th').count() == 5
+                assert journal.locator('th').last.get_attribute('aria-sort') == 'descending'
+                assert '10.12.2026' in rows.first.inner_text()
+                assert '12.11.2026' in rows.last.inner_text()
+                assert rows.locator('button').count() == 0
+                assert page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1")
+                page.locator('[data-tact="log-sort"][data-tid="time"]').click()
+                assert '12.11.2026' in rows.first.inner_text()
+                page.locator('#tm-logq').fill('DEMO-C001')
+                assert rows.count() == 1
+                page.locator('[data-tact="clear-log-search"]').click()
+                assert rows.count() == 6
+                page.locator('[data-tact="filter-toggle"]').click()
+                assert dialog.locator('.tm-filtergroup').count() == 5
+                bounds = dialog.bounding_box()
+                assert abs(bounds['x']+bounds['width']/2-width/2)<20
+                assert abs(bounds['y']+bounds['height']/2-450)<20
+                for key, value in [('employee','s4'),('action','Изменение клиента'),('section','Клиенты'),('client','DEMO-C002')]:
+                    dialog.locator('[data-tact="filter-expand"][data-tid="'+key+'"]').click()
+                    dialog.locator('[data-tact="filter-value"][data-tid="'+key+':'+value+'"]').click()
+                dialog.locator('[data-tact="log-scope"][data-tid="actor"]').click()
+                assert dialog.locator('#tm-filter-apply').inner_text().endswith('1')
+                dialog.locator('[data-tact="filter-apply"]').click()
+                assert rows.count() == 1
+                assert 'Анна Тестова' in rows.first.inner_text()
+                page.locator('[data-tact="filter-toggle"]').click()
+                dialog.locator('[data-tact="filter-expand"][data-tid="period"]').click()
+                dialog.locator('[data-tact="filter-value"][data-tid="period:today"]').click()
+                page.keyboard.press('Escape')
+                assert rows.count() == 1
+                page.locator('[data-tact="log-rights"]').click()
+                assert rows.count() == 0
+                assert journal.get_by_text('Нет событий по заданным условиям',exact=True).is_visible()
+                page.locator('[data-tact="reset-log"]').click()
+                assert rows.count() == 6
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
+                assert page.locator('[data-staff]').count() == 8
+                page.locator('[data-tact="staff-view"][data-tid="s4"]').click()
+                dialog.locator('[data-tact="staff-history"]').click()
+                assert dialog.locator('.tm-staffhistory table').count() == 0
+                dialog.locator('[data-tact="staff-log-target"]').click()
+                assert not dialog.is_visible()
+                assert rows.count() == 1
+                assert 'Способ входа' in rows.first.inner_text()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s4"]').click()
+                dialog.locator('[data-tact="staff-history"]').click()
+                dialog.locator('[data-tact="staff-log-actor"]').click()
+                assert rows.count() == 1
+                assert 'DEMO-C002' in rows.first.inner_text()
+                page.locator('[data-tact="filter-clear-all"]').click()
+                assert rows.count() == 6
+                journal_errors.extend(page.evaluate("window.__cspViolations"))
+                assert not journal_errors, journal_errors
+                print(f'PASS T-02: {width}px / {theme}', flush=True)
+                ctx.close()
         for width in (1440, 1024):
             for theme in ('light', 'dark'):
                 errors = []
@@ -45,7 +131,8 @@ try:
                     page.locator('[data-view="'+tab+'"]').click()
                     assert page.locator('#main h1').is_visible()
                 assert page.locator('.top nav.tabs button').count() == 5
-                assert page.locator('.top .who .header-icon').count() == 8
+                assert page.locator('.top .who .header-icon').count() == 7
+                assert page.locator('[data-view="team-log"]').count() == 0
                 assert page.locator('.demo-footer, #extra').count() == 0
                 assert not page.locator('#theme').is_visible()
                 for route in ('marketing','finance'):
@@ -64,7 +151,7 @@ try:
                 assert card.locator('.tm-cardtitle .status.ok').count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Руководитель', exact=True).count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Статус', exact=True).count() == 0
-                assert card.locator('.tm-cardjob').count() == 0
+                assert card.locator('.tm-cardjob').is_visible()
                 assert card.locator('.tm-accessrow .tm-tag').count() == 9
                 assert card.locator('.tm-accessrow').get_by_text('Сводка · Просмотр', exact=True).is_visible()
                 assert card.locator('.tm-accessrow').get_by_text('Партнёрка · Правка', exact=True).is_visible()
@@ -371,7 +458,7 @@ try:
                 assert pencil.bounding_box()['width'] == 36
                 assert pencil.locator('svg').bounding_box()['width'] == 16
                 assert card.locator('.tm-cardtitle [data-tid="s10:name"]').is_visible()
-                assert card.locator('.tm-cardjob').count() == 0
+                assert card.locator('.tm-cardjob').is_visible()
                 assert card.locator('.tm-cardtitle .status.warn').inner_text() == 'Нужно действие'
                 assert pencil.evaluate("(e)=>e.previousElementSibling.tagName === 'H2'")
                 assert card.locator('.tm-accessrow > span').evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']
@@ -415,20 +502,14 @@ try:
                 assert page.locator('[data-staff="s10"] .tm-rowroles .tm-tag').count() == 2
                 card.locator('[data-tact="staff-history"]').click()
                 assert card.locator('.tm-history-title').inner_text() == 'История изменений'
-                assert card.locator('#demo-modal-title').inner_text() != 'История изменений'
-                assert card.locator('.tm-cardhead a.tm-cardemail').is_visible()
-                assert card.locator('.tm-staffhistory thead th').all_inner_texts() == ['Автор', 'Изменение', 'Было', 'Стало']
-                assert card.locator('.tm-staffhistory .tm-history-record').count() == 3
-                assert card.locator('.tm-history-date td[colspan="4"]').count() == 3
-                assert card.locator('.tm-history-values').first.get_by_text('Дизайнер, Маркетолог', exact=True).is_visible()
-                assert card.locator('.tm-history-values').first.locator('td').count() == 4
-                assert card.locator('.modal-head .tm-history-back').is_visible()
-                assert card.locator('.modal-head [data-act="close"]').count() == 1
-                assert card.locator('.modal-actions').is_hidden()
-                assert abs(card.bounding_box()['width'] - width * .5) < 2
-                assert card.locator('.tm-staffhistory').evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
-                card.locator('[data-tact="staff-card"]').click()
-                card.locator('.icon-close').click()
+                assert card.locator('.tm-history-back').is_visible()
+                assert card.locator('.tm-staffhistory table').count() == 0
+                card.locator('[data-tact="staff-log-target"]').click()
+                assert not card.is_visible()
+                assert page.locator('[data-tact="tab"][data-tid="log"]').get_attribute('aria-pressed') == 'true'
+                assert page.locator('#tm-loglist tbody tr').count() == 3
+                assert page.locator('#tm-loglist tbody tr').first.get_by_text('Дизайнер, Маркетолог', exact=True).is_visible()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
                 page.locator('[data-tact="filter-toggle"]').click()
                 card.locator('[data-tact="filter-expand"][data-tid="role"]').click()
                 card.locator('[data-tact="filter-value"][data-tid="role:r2"]').click()
@@ -441,9 +522,11 @@ try:
                 assert card.locator('[data-tact="staff-role-remove"]').count() == 0
                 save_card.click()
                 card.locator('[data-tact="staff-history"]').click()
-                assert card.locator('.tm-staffhistory .tm-history-record').count() == 4
-                assert card.locator('.tm-history-values').first.get_by_text('Дизайнер', exact=True).is_visible()
-                card.locator('[data-tact="staff-card"]').click()
+                card.locator('[data-tact="staff-log-target"]').click()
+                assert page.locator('#tm-loglist tbody tr').count() == 4
+                assert page.locator('#tm-loglist tbody tr').first.get_by_text('Дизайнер', exact=True).is_visible()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s10"]').click()
                 card.locator('[data-tact="disable"]').click()
                 assert card.get_by_text('потеряет доступ', exact=False).is_visible()
                 copy = card.locator('.tm-disable-copy')
@@ -468,10 +551,54 @@ try:
                 page.locator('[data-tact="level"][data-tid="0:1"]').click()
                 page.locator('[data-tact="save-role"]').click()
                 assert page.get_by_text('Новая тестовая роль', exact=True).is_visible()
-                page.locator('[data-view="team-log"]').click()
+                page.locator('[data-tact="tab"][data-tid="log"]').click()
+                assert page.locator('#main h1').inner_text() == 'Команда'
+                assert page.locator('[data-tact="tab"][data-tid="log"] .tm-count').count() == 0
+                assert page.locator('.tm-tabactions button').count() == 0
+                page.locator('[data-tact="filter-clear-all"]').click()
                 page.locator('#tm-logq').fill('new@example.invalid')
                 assert page.locator('#tm-loglist tbody tr').count() == 6
-                page.locator('[data-view="team"]').click()
+                page.locator('[data-tact="clear-log-search"]').click()
+                assert page.locator('#tm-loglist th').count() == 5
+                assert page.locator('#tm-loglist th').last.get_attribute('aria-sort') == 'descending'
+                page.locator('[data-tact="log-sort"][data-tid="time"]').click()
+                assert page.locator('#tm-loglist th').last.get_attribute('aria-sort') == 'ascending'
+                page.locator('[data-tact="filter-toggle"]').click()
+                card.locator('[data-tact="filter-expand"][data-tid="employee"]').click()
+                card.locator('[data-tact="filter-value"][data-tid="employee:s1"]').click()
+                card.locator('[data-tact="log-scope"][data-tid="actor"]').click()
+                card.locator('[data-tact="filter-expand"][data-tid="action"]').click()
+                card.locator('[data-tact="filter-value"][data-tid="action:Создание роли"]').click()
+                card.locator('[data-tact="filter-expand"][data-tid="section"]').click()
+                card.locator('[data-tact="filter-value"][data-tid="section:Команда"]').click()
+                card.locator('[data-tact="filter-expand"][data-tid="period"]').click()
+                card.locator('[data-tact="filter-value"][data-tid="period:today"]').click()
+                card.locator('[data-tact="filter-apply"]').click()
+                assert page.locator('#tm-loglist tbody tr').count() == 1
+                page.locator('[data-tact="filter-toggle"]').click()
+                card.locator('[data-tact="filter-clear-draft"]').click()
+                card.locator('[data-tact="filter-expand"][data-tid="employee"]').click()
+                assert card.locator('[data-tact="log-scope"][data-tid="either"]').get_attribute('aria-pressed') == 'true'
+                page.keyboard.press('Escape')
+                assert page.locator('#tm-loglist tbody tr').count() == 1
+                page.locator('[data-tact="filter-clear-all"]').click()
+                page.locator('[data-tact="filter-toggle"]').click()
+                assert card.locator('.tm-filtergroup').count() == 5
+                card.locator('[data-tact="filter-expand"][data-tid="client"]').click()
+                card.locator('[data-tact="filter-value"][data-tid="client:DEMO-C001"]').click()
+                card.locator('[data-tact="filter-apply"]').click()
+                assert page.locator('#tm-loglist tbody tr').count() == 1
+                page.locator('[data-tact="log-rights"]').click()
+                assert page.locator('#tm-loglist tbody tr').count() == 0
+                assert page.get_by_text('Нет событий по заданным условиям', exact=True).is_visible()
+                page.locator('[data-tact="reset-log"]').click()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s4"]').click()
+                card.locator('[data-tact="staff-history"]').click()
+                card.locator('[data-tact="staff-log-actor"]').click()
+                assert page.locator('#tm-loglist tbody tr').count() == 1
+                assert page.locator('.tm-journal-context').get_by_text('Что он менял', exact=False).is_visible()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
                 assert card.locator('#tm-card-telegram').get_attribute('placeholder') == '@username'
                 assert card.locator('#tm-card-telegramId').get_attribute('placeholder') == 'Не задан'
