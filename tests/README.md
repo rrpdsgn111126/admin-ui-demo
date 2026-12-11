@@ -167,3 +167,17 @@ The console logs the current step, the model's stated expectation, target label,
 Custom comboboxes expose click/hover rather than native choose. If the agent requests choose for a visible custom combobox, the adapter opens the popup and records open-combobox, leaving the actual option selection to the next model decision. Consecutive protocol errors stop with AGENT_ACTION_LIMIT instead of treating them as user confusion. A LOOP result is still only a review candidate.
 
 Existing report traces can be viewed using Playwright show-trace even without video recording. Full verification of the updated runner against the local Ollama model and the actual demo remains pending.
+
+
+### Target revision (v3: always current main)
+
+The toolkit branch is deliberately separate from the app branch. All three test commands now fetch origin/main once at the start of each actual run, pin the exact commit, and read only that commit's prototype. The Python browser runners extract a temporary Git archive and remove it at process exit; the JS logic runner reads the same pinned commit via git show. Neither switches branches nor modifies the user's working tree. Network access is used only for the explicit Git fetch before testing; all app requests remain intercepted and offline.
+
+Update the toolkit once:
+
+    cd D:\admin-ux-tests
+    git pull --ff-only origin ux-test-toolkit
+
+Then use existing launch commands as usual. Before every real test, the terminal prints the origin/main SHA. Reports record the SHA and fresh-main or cached-main mode. The target stays fixed within a run even if someone pushes a new main during it. If fetching or preparing the current build fails, execution stops instead of silently testing old files. --offline explicitly opts into the cached origin/main ref; it never means the toolkit's UI. --self-test, --dry-run and --list do not fetch.
+
+The snapshot preparation was checked with a local Git repository: outdated toolkit checkout, a newer main commit, explicit cached mode, unchanged working tree, and a failed fetch that blocks execution. The URL identity check was stubbed only for the local fixture; fetch/archive/extraction were real. Live end-to-end Ollama/browser runs against the actual main still require the local Windows environment. Existing scenario assumptions may require adjustment when product behavior or synthetic fixtures change.
