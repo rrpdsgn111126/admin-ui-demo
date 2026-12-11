@@ -70,7 +70,7 @@ def choose(p, selector, value):
         p.locator('.ui-select-panel:popover-open [data-option-index="%s"]' % index).click()
     expect(native).to_have_value(value)
 
-def fresh(browser, width, theme, video_dir=None, source_root=None):
+def fresh(browser, width, theme, video_dir=None, source_root=None, start_team=True):
     app_root = Path(source_root or APP_ROOT).resolve() if (source_root or APP_ROOT) else None
     if app_root is None:
         raise RuntimeError('No pinned prototype snapshot; run via main or pass source_root')
@@ -105,8 +105,9 @@ def fresh(browser, width, theme, video_dir=None, source_root=None):
     p.on("requestfailed", lambda req: errors.append("Request failed: " + req.url + " / " + str(req.failure)) if req.url.startswith(ORIGIN+"/") else None)
     try:
         p.goto(URL, wait_until="load")
-        p.locator(TEAM).click()
-        expect(button(p, "tab", "staff")).to_be_visible()
+        if start_team:
+            p.locator(TEAM).click()
+            expect(button(p, "tab", "staff")).to_be_visible()
         expect(p.locator("html")).to_have_attribute("data-theme", theme)
         return ctx, p, errors, blocked, steps
     except Exception:
