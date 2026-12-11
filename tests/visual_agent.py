@@ -131,12 +131,16 @@ def decide(args,persona,task,shot,history,step,repeat):
     a=validate(json.loads(raw["message"]["content"]))
     return a,{"prompt_tokens":raw.get("prompt_eval_count",0),"output_tokens":raw.get("eval_count",0)}
 
-def execute(p,a,args):
+def execute(p,a,args,pointer):
     kind=a["action"]
     if kind in ("click","double_click","move","scroll"):
         x,y=pixels(a["x"],a["y"],args.width,900)
         # Real browser pointer events; no selector, force click, or automatic field finding.
-        p.mouse.move(x,y,steps=12)
+        x0,y0=pointer
+        for i in range(1,19):
+            p.mouse.move(x0+(x-x0)*i/18,y0+(y-y0)*i/18)
+            p.wait_for_timeout(16)
+        pointer[:]=[x,y]
         p.wait_for_timeout(args.pause)
         if kind in ("click","double_click"):
             p.mouse.click(x,y,click_count=2 if kind=="double_click" else 1,delay=90)
@@ -200,6 +204,8 @@ def run(browser,args,persona,task,repeat,out,source):
             video_dir=directory if args.video else None,source_root=source,start_team=args.start_team)
         recording=p.video if args.video else None
         p.evaluate(CURSOR)
+        pointer=[args.width//2,450]
+        p.mouse.move(*pointer)
         initial=current=snapshot(p)
         ctx.tracing.start(screenshots=True,snapshots=True,sources=False)
         trace=True
@@ -243,7 +249,7 @@ def run(browser,args,persona,task,repeat,out,source):
                 break
             t=time.monotonic()
             try:
-                execute(p,a,args)
+                execute(p,a,args,pointer)
                 entry["actual"]=a["action"]
                 protocol_streak=0
             except Exception as e:
