@@ -104,9 +104,31 @@ function runAudit(team,fixture){
  });
 }
 const root=path.resolve(__dirname,'..');
-const rows=runAudit(fs.readFileSync(path.join(root,'js/team.js'),'utf8'),fs.readFileSync(path.join(root,'mocks/data.js'),'utf8'));
+const {execFileSync}=require('node:child_process');
+const args=process.argv.slice(2);
+if(args.some(a=>a!=='--offline')){
+ console.error('Usage: node tests/logic_audit.cjs [--offline]');
+ process.exit(2);
+}
+const offline=args.includes('--offline');
+const git=(...a)=>execFileSync('git',['-C',root,...a],{encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe']});
+let source,rows;
+try{
+ const remote=git('remote','get-url','origin').trim();
+ if(!/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)rrpdsgn111126\/admin-ui-demo(?:\.git)?\/?$/i.test(remote))throw Error('Unexpected origin');
+ const ref='refs/remotes/origin/main';
+ if(!offline)git('fetch','--no-tags','origin','refs/heads/main:'+ref);
+ const revision=git('rev-parse','--verify',ref+'^{commit}').trim();
+ if(!/^[0-9a-f]{40,64}$/.test(revision))throw Error('Cannot identify target commit');
+ source={branch:'origin/main',commit:revision,source_mode:offline?'cached-main':'fresh-main',commit_date:git('show','-s','--format=%cI',revision).trim()};
+ console.log('Prototype:',source.branch,'@',revision,source.source_mode);
+ rows=runAudit(git('show',revision+':js/team.js'),git('show',revision+':mocks/data.js'));
+}catch(e){
+ console.error('Prototype update blocked:',String(e.message));
+ process.exit(2);
+}
 const out=path.join(os.homedir(),'admin-ui-ux-reports','logic-'+new Date().toISOString().replace(/[:.]/g,'-'));
-fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'logic.json'),JSON.stringify(rows,null,2));
+fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'logic.json'),JSON.stringify({source,cases:rows},null,2));
 for(const r of rows)console.log(r.status,r.priority,r.name,r.error||'');
 console.log('Report:',out);
 process.exitCode=rows.some(r=>r.status!=='PASS')?1:0;
