@@ -157,14 +157,14 @@ function tStaffCard(s,editing=''){
  const invite=tKeyInvite(saved);
  const loginActions=!saved.self&&!saved.disabled&&saved.way==='Почта'?tbtn('guide',saved.sent?'Письмо ещё раз':'Письмо со входом',s.id):canKeys&&!saved.keys.length?tbtn('invite','Ссылка на ключ',s.id):'';
  const brands=s.brands?.length?tBrandChips(s,'card',true):'<p class="tm-cardempty">Нет закреплённых брендов</p>';
- return '<div class="tm-staffcard">'+
+ return '<div class="tm-staffcard"><div class="tm-staff-summary">'+
  (s.self?'<p class="tm-cardhint">Собственная роль и параметры доступа защищены от изменения.</p>':'')+tSupportRoleRow(s)+tStaffAccess(s)+
  tCardField(s,'telegramId','Не задан','Учебный бот сотрудников допускает только этот номер. Свой номер сотрудник может узнать командой /start. Пустое поле — бот не допускает сотрудника.','inputmode="numeric"')+
  tCardField(s,'telegram','@username','Бренды увидят Telegram сотрудника в своей «Команде» рядом с именем и почтой: @name или ссылка t.me/name.')+
  (tHasRole(s,'warehouse')?tCardSelect(s,'city',[['Москва','Москва'],['Дубай','Дубай']]):'')+
  tCardAddresses(s)+
  tStaffLogin(s,saved,loginActions,invite)+
- tCardChipRow('Бренды',brands,'tm-brandsrow')+tStaffHistoryLinks(saved)+'<p id="tm-carderror" class="tm-error" role="alert"></p></div>';
+ tCardChipRow('Бренды',brands,'tm-brandsrow')+'</div>'+tStaffHistoryLinks(saved)+'<p id="tm-carderror" class="tm-error" role="alert"></p></div>';
 }
 function tStaffHeader(s,editing='',readOnly=false){
  const saved=tPerson(s.id),status=s.disabled?badge('Отключён'):tNeedsAction(saved)?'<span class="status warn">Нужно действие</span>':'';
@@ -172,9 +172,9 @@ function tStaffHeader(s,editing='',readOnly=false){
  const email=/^[^\s@]+@example\.invalid$/i.test(s.email)?'<a class="tm-cardemail" href="mailto:'+esc(s.email)+'" title="Написать письмо"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>'+esc(s.email)+'</span></a>':'<span class="tm-cardemail">'+esc(s.email||'—')+'</span>';
  return '<div class="tm-cardhead">'+tStaffAvatar(s,readOnly)+'<div class="tm-cardtitle"><h2 id="demo-modal-title">'+esc(s.name||saved.name||s.email)+'</h2>'+pencil('name')+status+'</div>'+
  (editing==='name'?tCardInput(s,'name','Имя','maxlength="60"'):'')+
- (tJob(s)?'<div class="tm-cardjob">'+esc(tJob(s))+'</div>':'')+
- tStaffRoleTags(s,readOnly)+'<div class="tm-cardemailrow">'+email+pencil('email')+'</div>'+
- (editing==='email'?tCardInput(s,'email','name@example.invalid','type="email"'):'')+'</div>';
+ '<div class="tm-cardemailrow">'+email+pencil('email')+'</div>'+
+ (editing==='email'?tCardInput(s,'email','name@example.invalid','type="email"'):'')+
+ tStaffRoleTags(s,readOnly)+'</div>';
 }
 function tStaffModal(s,editing=''){
  const d=tCardState(s),canEdit=tCanManageRoles(s);

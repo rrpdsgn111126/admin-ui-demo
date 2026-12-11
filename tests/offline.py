@@ -243,7 +243,9 @@ try:
                 assert card.locator('.tm-cardtitle .status.ok').count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Руководитель', exact=True).count() == 0
                 assert card.locator('.tm-staffcard').get_by_text('Статус', exact=True).count() == 0
-                assert card.locator('.tm-cardjob').is_visible()
+                assert card.locator('.tm-cardjob').count() == 0
+                assert card.locator('.tm-cardemailrow').evaluate("(e)=>e.previousElementSibling.classList.contains('tm-cardtitle')")
+                assert card.locator('.tm-cardemailrow').evaluate("(e)=>e.nextElementSibling.classList.contains('tm-staffroles')")
                 assert card.locator('.tm-accessrow .tm-tag').count() == 9
                 assert card.locator('.tm-accessrow').get_by_text('Сводка · Просмотр', exact=True).is_visible()
                 assert card.locator('.tm-accessrow').get_by_text('Партнёрка · Правка', exact=True).is_visible()
@@ -274,10 +276,23 @@ try:
                 assert abs(field['width'] - max(173, col['width'] * .36)) < 2
                 assert abs(card.locator('.tm-accessrow .tm-cardfieldbody').bounding_box()['width'] - col['width']) < 2
                 assert abs(card.locator('.tm-brandsrow .tm-cardfieldbody').bounding_box()['width'] - col['width']) < 2
-                assert abs((field['x'] + field['width']) - (inner['x'] + inner['width'] - 24)) < 2
-                assert abs((close['x'] + close['width']) - (field['x'] + field['width'])) < 2
+                summary = card.locator('.tm-staff-summary')
+                plate = summary.bounding_box()
+                assert abs((field['x'] + field['width']) - (plate['x'] + plate['width'] - 16)) < 2
+                assert abs((close['x'] + close['width']) - (plate['x'] + plate['width'])) < 2
+                assert summary.evaluate("(e)=>getComputedStyle(e).backgroundColor") == page.locator('.tm-staff').evaluate("(e)=>getComputedStyle(e).backgroundColor")
+                assert summary.evaluate("(e)=>getComputedStyle(e).backgroundColor") != card.evaluate("(e)=>getComputedStyle(e).backgroundColor")
+                assert summary.locator('.tm-accessrow, .tm-brandsrow').count() == 2
+                assert summary.locator('.tm-card-history').count() == 0
                 page.set_viewport_size({'width': width, 'height': 480})
                 assert scrollbody.evaluate("(e)=>e.scrollHeight>e.clientHeight")
+                page.wait_for_function("()=>document.querySelector('.tm-staffcard').classList.contains('tm-more-below')")
+                assert scrollbody.evaluate("(e)=>getComputedStyle(e).maskImage") != 'none'
+                scrollbody.evaluate("(e)=>{e.scrollTop=e.scrollHeight;}")
+                page.wait_for_function("()=>!document.querySelector('.tm-staffcard').classList.contains('tm-more-below')")
+                assert scrollbody.evaluate("(e)=>getComputedStyle(e).maskImage") == 'none'
+                scrollbody.evaluate("(e)=>{e.scrollTop=0;}")
+                page.wait_for_function("()=>document.querySelector('.tm-staffcard').classList.contains('tm-more-below')")
                 head_before = card.locator('.modal-head').bounding_box()
                 footer_before = card.locator('.modal-actions').bounding_box()
                 scrollbody.evaluate("(e)=>{e.scrollTop=40;}")
@@ -551,7 +566,9 @@ try:
                 assert pencil.bounding_box()['width'] == 36
                 assert pencil.locator('svg').bounding_box()['width'] == 16
                 assert card.locator('.tm-cardtitle [data-tid="s10:name"]').is_visible()
-                assert card.locator('.tm-cardjob').is_visible()
+                assert card.locator('.tm-cardjob').count() == 0
+                assert card.locator('.tm-cardemailrow').evaluate("(e)=>e.previousElementSibling.classList.contains('tm-cardtitle')")
+                assert card.locator('.tm-cardemailrow').evaluate("(e)=>e.nextElementSibling.classList.contains('tm-staffroles')")
                 assert card.locator('.tm-cardtitle .status.warn').inner_text() == 'Нужно действие'
                 assert pencil.evaluate("(e)=>e.previousElementSibling.tagName === 'H2'")
                 assert card.locator('.tm-accessrow > span').evaluate("(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,getComputedStyle(e).fontWeight]") == ['16px','24px','400']

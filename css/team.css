@@ -182,3 +182,11 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-quick-x{display:inline-flex;flex:none;align-items:center;justify-content:center;width:20px;height:20px}.tm-quick-x svg{width:16px;height:16px;flex:none}
 .tm-logemployee{display:grid;gap:12px;width:100%;min-width:0}.tm-logemployee-chips:empty{display:none}.tm-logemployee-chips{display:flex;flex-wrap:wrap;gap:6px}.tm-logemployee-search{display:grid;gap:4px;min-width:0}.tm-logemployee-search>input{width:100%;min-width:0}.tm-logemployee-results{display:grid;max-height:184px;overflow:auto;overscroll-behavior:contain;padding:4px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--n0);box-shadow:var(--shadow-1)}.tm-logemployee-results[hidden]{display:none}.tm-logemployee-option{display:grid;gap:2px;width:100%;text-align:left;padding:8px 12px;border-radius:var(--r-s);color:var(--n900)}.tm-logemployee-option:hover,.tm-logemployee-option[aria-selected=true]{background:var(--n100)}.tm-logemployee-option small,.tm-logemployee-empty{font-size:var(--font-size-caption);line-height:var(--font-line-caption);color:var(--n500)}.tm-logemployee-empty{padding:10px 12px}
 .tm-logdate{display:grid;gap:6px;flex:0 0 100%;min-width:0}.tm-logdate label{color:var(--n500);font-size:var(--font-size-caption)}.tm-logdate-control{display:flex;align-items:center;gap:6px}.tm-logdate-control .field{min-width:0;width:min(240px,100%);color-scheme:light}.tm-logdate-clear[hidden]{display:none}[data-theme=dark] .tm-logdate-control .field{color-scheme:dark}
+
+/* Employee drawer: page surface, table-like details plate, scroll affordance. */
+#modal:has(.tm-staffcard){background:var(--n50)}
+.tm-staff-summary{background:var(--n0);border-radius:var(--r-plate);box-shadow:var(--plate);padding:16px;min-width:0}
+.tm-staff-summary>.tm-cardfield:first-child{padding-top:0}
+.tm-staff-summary>.tm-cardfield:last-child{border-bottom:0;padding-bottom:0}
+.tm-staff-summary>.tm-cardhint:first-child{margin:0 0 8px}
+#modal:has(.tm-staffcard) .tm-staffcard.tm-more-below{mask-image:linear-gradient(to bottom,#000 calc(100% - 32px),transparent)}
