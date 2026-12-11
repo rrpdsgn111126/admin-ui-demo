@@ -114,11 +114,16 @@ try:
                 assert address['x'] + address['width'] <= track['x'] + 1
                 assert abs(track['x'] + track['width'] - (field['x'] + field['width'])) < 2
                 assert card.get_by_text('Способ входа', exact=True).is_visible()
-                card.get_by_role('button', name='Ключи · 2').click()
-                assert card.locator('#demo-modal-title').inner_text() == 'Ключи · owner@example.invalid'
+                assert card.locator('#tm-card-way').count() == 0
+                assert card.locator('.tm-loginrow .toggle-chip').count() == 2
+                card.get_by_role('button', name='Ключ 1', exact=True).click()
+                assert card.locator('#demo-modal-title').inner_text() == 'Ключ 1'
                 assert card.get_by_text('MacBook · Chrome', exact=True).is_visible()
-                assert card.get_by_text('iPhone · Safari', exact=True).is_visible()
+                assert card.get_by_text('iPhone · Safari', exact=True).count() == 0
                 assert card.get_by_role('button', name='Отозвать').count() == 0
+                card.get_by_role('button', name='К сотруднику').click()
+                card.get_by_role('button', name='Ключ 2', exact=True).click()
+                assert card.get_by_text('iPhone · Safari', exact=True).is_visible()
                 card.get_by_role('button', name='К сотруднику').click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Александр Дёмин'
                 card.get_by_role('link', name='Demo One', exact=True).click()
@@ -152,8 +157,36 @@ try:
                 assert add_role.evaluate("(e)=>getComputedStyle(e).height") == '32px'
                 card.locator('.icon-close').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
-                assert card.get_by_text('Ключи не используются', exact=True).is_visible()
+                assert card.locator('.tm-loginrow').get_by_text('Почта', exact=True).is_visible()
                 assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
+                card.locator('.icon-close').click()
+                # Employee avatars: generated test image, draft, save, remove, discard.
+                row_avatar = page.locator('[data-staff="s7"] .ui-staffavatar')
+                assert row_avatar.inner_text() == 'ОП'
+                assert row_avatar.bounding_box()['width'] == 36
+                page.locator('[data-tact="staff-view"][data-tid="s7"]').click()
+                large_avatar = card.locator('.tm-avatarblock .ui-staffavatar')
+                assert large_avatar.inner_text() == 'ОП'
+                assert large_avatar.bounding_box()['width'] == 72
+                assert large_avatar.bounding_box()['height'] == 72
+                assert large_avatar.bounding_box()['x'] < card.locator('.tm-cardtitle').bounding_box()['x']
+                import base64
+                png = base64.b64decode(page.evaluate("() => {const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d'); x.fillStyle='#4477aa'; x.fillRect(0,0,32,32); return c.toDataURL('image/png').split(',')[1];}"))
+                photo_input = card.locator('#tm-avatar-file')
+                photo_input.set_input_files({'name':'demo.png','mimeType':'image/png','buffer':png})
+                large_avatar.locator('img').wait_for(state='visible')
+                assert row_avatar.locator('img').count() == 0
+                card.locator('[data-tact="card-save-all"]').click()
+                assert row_avatar.locator('img').count() == 1
+                assert row_avatar.locator('img').get_attribute('src').startswith('data:image/jpeg;base64,')
+                card.locator('[data-tact="avatar-remove"]').click()
+                assert large_avatar.inner_text() == 'ОП'
+                card.locator('.icon-close').click()
+                page.locator('[data-tact="staff-view"][data-tid="s7"]').click()
+                assert large_avatar.locator('img').count() == 1
+                card.locator('[data-tact="avatar-remove"]').click()
+                card.locator('[data-tact="card-save-all"]').click()
+                assert row_avatar.inner_text() == 'ОП'
                 card.locator('.icon-close').click()
                 # T-01.1: clear remains visible after blur; clearing preserves other filters.
                 search = page.locator('#tm-staffq')
@@ -411,13 +444,13 @@ try:
                 card.locator('#tm-card-ips').fill('192.0.2.10')
                 card.locator('[data-tact="card-edit"][data-tid="s5:email"]').click()
                 card.locator('#tm-card-email').fill('support2@example.invalid')
-                card.locator('#tm-card-way').select_option('Ключ')
                 save_card.click()
                 assert card.locator('#tm-card-telegram').input_value() == '@demo_support'
                 assert card.locator('#tm-card-telegramId').input_value() == '10000001'
                 assert card.locator('#tm-card-ips').input_value() == '192.0.2.10'
                 assert card.locator('.tm-cardemail').inner_text() == 'support2@example.invalid'
-                assert card.get_by_role('button', name='Ссылка на ключ').is_visible()
+                assert card.locator('.tm-loginrow').get_by_text('Почта', exact=True).is_visible()
+                assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
                 assert not save_card.is_visible()
                 card.locator('#tm-card-restrict').uncheck()
                 save_card.click()
@@ -425,7 +458,7 @@ try:
                 card.locator('.icon-close').click()
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
-                card.get_by_role('button', name='Ключи · 1').click()
+                card.get_by_role('button', name='Ключ', exact=True).click()
                 assert card.get_by_text('Windows · Chrome', exact=True).is_visible()
                 assert card.get_by_text('Привязан:', exact=False).is_visible()
                 assert card.get_by_role('button', name='Ещё ключ').is_visible()
