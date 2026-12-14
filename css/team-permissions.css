@@ -29,3 +29,6 @@
 .tm-key-content .tm-keynote{margin:0;font-size:var(--font-size-caption);line-height:var(--font-line-caption)}
 .tm-key-accordion .tm-key-add{margin-top:12px}
 .tm-key-accordion .tm-cardinvite{background:transparent;padding:0}
+
+/* Keep the login row boundary, but remove separators between key accordions. */
+.tm-key-accordion>.tm-key-section:has(+.tm-key-section){border-bottom:0}
