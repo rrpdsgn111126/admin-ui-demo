@@ -99,7 +99,7 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-needs[data-tact="needs"].on{box-shadow:inset 0 0 0 1px var(--warn-ink)}
 .tm-brandchips{align-items:center}
 .tm-brandchips .tm-tag{text-decoration:none;font-weight:var(--font-weight-regular)}
-.tm-brandchips a:hover,.tm-brandchips button:hover{background:var(--n200);text-decoration:underline}
+
 .tm-brandmore{border:0;cursor:pointer;white-space:nowrap}
 .tm-keysummary{display:flex;align-items:center;gap:8px}
 .tm-keydevice{padding:14px 0;align-items:center;gap:12px}
