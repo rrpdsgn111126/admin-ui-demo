@@ -7,3 +7,11 @@
 
 /* Expanded key details belong to the field row, beneath its existing controls. */
 .tm-loginkeys>.tm-inline-keypanel,.tm-loginrow>.tm-inline-keypanel{grid-column:1/-1;margin:0;box-shadow:none;background:var(--n50);min-width:0}
+
+/* Role cards share the same rhythm and inline section actions. */
+.tm-rolecard>.tm-staff-summary+.tm-staff-summary{margin-top:18px}
+.tm-rolecard>.tm-staff-summary:last-of-type{margin-bottom:24px}
+.tp-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin-bottom:8px}
+.tp-card-heading>h3{margin:0}
+.tp-description-text{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tp-card-heading+.tp-description{margin-top:0}
