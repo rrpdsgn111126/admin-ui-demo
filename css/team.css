@@ -131,14 +131,14 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 
 /* T-01.9: compact editable controls; full-width access and brand chip columns. */
 .tm-staffcard .tm-cardfieldbody>.tm-cardinput,.tm-staffcard #tm-card-addresses>.tm-cardinput{width:36%;min-width:min(173px,100%);max-width:100%;justify-self:end}
-.tm-cardhead>.tm-cardinput{width:36%;min-width:min(216px,100%);max-width:100%}
+.tm-cardtitle>.tm-cardinput,.tm-cardemailrow>.tm-cardinput{flex:0 1 320px;width:100%;min-width:0;max-width:100%}
 .tm-cardchiprow .tm-cardfieldbody{width:100%;justify-self:stretch}
 .tm-cardchiprow .tm-tags{justify-content:flex-end;align-items:center}
 .tm-cardchiprow .tm-cardfieldbody{text-align:right}
 .tm-card-disable{margin-right:auto;padding-left:0}
 .tm-card-disable svg{flex:none}
 .tm-cardchiprow .tm-cardempty{margin:0}
-@media(max-width:640px){.tm-staffcard .tm-cardfieldbody>.tm-cardinput,.tm-staffcard #tm-card-addresses>.tm-cardinput,.tm-cardhead>.tm-cardinput{width:100%}}
+@media(max-width:640px){.tm-staffcard .tm-cardfieldbody>.tm-cardinput,.tm-staffcard #tm-card-addresses>.tm-cardinput{width:100%}}
 
 /* Staff avatar and key chips */
 .tm-staffidentity{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;column-gap:10px;row-gap:2px;min-width:0}.tm-staffidentity>.stack{grid-column:2;min-width:0}.tm-staffidentity>.ui-staffavatar{grid-column:1;grid-row:1;align-self:center}.tm-staffnotice{grid-column:2;color:var(--n500);overflow-wrap:anywhere;font-size:var(--font-size-caption);line-height:var(--font-line-caption)}.tm-cardhead{grid-template-columns:72px minmax(0,1fr);column-gap:16px;align-items:start}.tm-cardhead>:not(.tm-avatarblock){grid-column:2;min-width:0}.tm-cardhead .tm-avatarblock{grid-column:1;grid-row:1/span 2;position:relative;display:grid;justify-items:center;align-self:start;gap:4px}.tm-avatarbutton{position:relative;display:block;width:72px;height:72px;padding:0;border:0;border-radius:50%;background:transparent}.tm-avatarbutton:focus-visible{outline:2px solid var(--n500);outline-offset:3px}.tm-avatarcamera{position:absolute;right:0;bottom:0;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--n0);color:var(--n900);box-shadow:0 0 0 1px var(--line)}.tm-avatarremove{font-size:var(--font-size-caption);line-height:var(--font-line-caption);white-space:normal;text-align:center;padding:2px 0;max-width:72px}.tm-avatarblock input[hidden]{display:none}.tm-loginrow .tm-cardactions{justify-content:flex-end;margin:0}.tm-loginrow .tm-cardfieldbody>.tm-tags{justify-content:flex-end}.tm-loginrow .tm-cardinvite{text-align:left}.tm-loginrow .toggle-chip{white-space:nowrap}.tm-staffcard .tm-cardchiprow .tm-tags{justify-content:flex-end}
@@ -219,3 +219,14 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-rolepicker-block>small{color:var(--n500);font-size:var(--font-size-caption);line-height:var(--font-line-caption)}
 .tm-rolepicker-block .tm-cardactions{justify-content:flex-end;margin:0}
 .tm-rolepicker-block .tm-error{margin:0}.tm-rolepicker-block .tm-error:empty{display:none}
+
+/* Inline header editing: maintain an accessible dialog title without duplicating the visible name. */
+.tm-card-heading-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.tm-cardtitle.is-editing{flex-wrap:nowrap}
+.tm-cardtitle.is-editing>.tm-cardinput{font-size:22px;font-weight:var(--font-weight-semibold);line-height:28px}
+.tm-cardemailrow.is-editing>.tm-cardinput{flex-basis:360px}
+.tm-card-issue{cursor:pointer;flex:none}
+.tm-card-issue:hover{text-decoration:underline}
+.tm-card-issue:focus-visible{outline:2px solid var(--warn-ink);outline-offset:2px}
+.tm-loginrow.tm-action-target{border-radius:8px;box-shadow:inset 0 0 0 1px var(--warn-ink);background:var(--warn-bg)}
+.tm-loginrow[tabindex="-1"]:focus{outline:none}

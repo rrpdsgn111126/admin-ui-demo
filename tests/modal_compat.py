@@ -53,6 +53,53 @@ try:
                 assert focused.evaluate("(e)=>e.matches(':focus-visible')")
                 page.keyboard.press('Escape')
                 assert not dialog.is_visible()
+                # Inline editing and actionable missing-key status, in both engines.
+                page.locator('[data-tact="staff-view"][data-tid="s6"]').click()
+                assert_neutral_focus()
+                name_row = dialog.locator('.tm-cardtitle')
+                email_row = dialog.locator('.tm-cardemailrow')
+                issue = name_row.get_by_role('button', name='Нужно действие', exact=True)
+                assert issue.is_visible()
+                name_row.locator('[data-tact="card-edit"]').click()
+                name_input = name_row.locator('#tm-card-name')
+                assert name_input.is_visible() and name_input.evaluate("(e)=>document.activeElement===e")
+                assert name_row.locator('h2').evaluate("(e)=>getComputedStyle(e).clipPath !== 'none'")
+                assert name_row.locator('[data-tact="card-edit"]').count() == 0
+                assert name_row.evaluate("(e)=>e.nextElementSibling.classList.contains('tm-cardemailrow')")
+                name_input.fill('Елена Проверка')
+                email_row.locator('[data-tact="card-edit"]').click()
+                email_input = email_row.locator('#tm-card-email')
+                assert email_input.is_visible() and email_input.evaluate("(e)=>document.activeElement===e")
+                assert email_row.locator('.tm-cardemail').count() == 0
+                assert email_row.locator('[data-tact="card-edit"]').count() == 0
+                assert name_row.locator('h2').inner_text() == 'Елена Проверка'
+                email_input.fill('qa2@example.invalid')
+                assert page.locator('[data-staff="s6"]').get_by_text('Елена Демо', exact=True).count() == 1
+                assert dialog.locator('[data-tact="card-save-all"]').is_visible()
+                page.emulate_media(reduced_motion='reduce')
+                issue.click()
+                target = dialog.locator('#tm-staff-login')
+                assert target.evaluate("(e)=>e.classList.contains('tm-action-target')")
+                assert target.locator('[data-tact="invite"]').evaluate("(e)=>document.activeElement===e")
+                assert target.locator('#tm-link').count() == 0
+                assert target.evaluate("(e)=>{const a=e.getBoundingClientRect(),b=e.closest('.tm-staffcard').getBoundingClientRect();return a.bottom>b.top&&a.top<b.bottom}")
+                assert dialog.locator('[data-tact="card-save-all"]').is_visible()
+                dialog.locator('.modal-head .icon-close').click()
+                page.locator('[data-tact="staff-view"][data-tid="s6"]').click()
+                assert name_row.locator('h2').inner_text() == 'Елена Демо'
+                assert email_row.locator('.tm-cardemail').inner_text() == 'qa@example.invalid'
+                assert not dialog.locator('[data-tact="card-save-all"]').is_visible()
+                name_row.locator('[data-tact="card-edit"]').click()
+                name_row.locator('#tm-card-name').fill('Елена Проверка')
+                email_row.locator('[data-tact="card-edit"]').click()
+                email_row.locator('#tm-card-email').fill('qa2@example.invalid')
+                dialog.locator('[data-tact="card-save-all"]').click()
+                assert name_row.locator('h2').inner_text() == 'Елена Проверка'
+                assert email_row.locator('.tm-cardemail').inner_text() == 'qa2@example.invalid'
+                assert page.locator('[data-staff="s6"]').get_by_text('Елена Проверка', exact=True).count() == 1
+                issue.click()
+                assert target.locator('[data-tact="invite"]').evaluate("(e)=>document.activeElement===e")
+                dialog.locator('.modal-head .icon-close').click()
                 page.locator('[data-tact="staff-view"][data-tid="s7"]').click()
                 assert_neutral_focus()
                 dialog.locator('[data-tact="staff-role-picker"]').click()
@@ -61,7 +108,8 @@ try:
                 menu = page.locator('.ui-select-panel:popover-open')
                 menu.get_by_role('option', name='Аккаунт-менеджер', exact=False).click()
                 dialog.locator('[data-tact="staff-role-add"]').click()
-                assert_neutral_focus()
+                assert dialog.locator('[data-tact="staff-role-picker"]').evaluate("(e)=>document.activeElement===e")
+                assert dialog.locator('.tm-avatarbutton:focus,.modal-head .icon-close:focus').count() == 0
                 chips = dialog.locator('.tm-staffroles .tm-rolechip')
                 assert chips.count() == 2
                 assert 'Дизайнер' in chips.nth(0).inner_text()

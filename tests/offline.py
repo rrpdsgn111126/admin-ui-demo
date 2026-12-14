@@ -620,6 +620,8 @@ try:
                 save_card = card.locator('[data-tact="card-save-all"]')
                 assert not save_card.is_visible()
                 card.locator('[data-tact="card-edit"][data-tid="s10:name"]').click()
+                assert card.locator('.tm-cardtitle > #tm-card-name').is_visible()
+                assert card.locator('.tm-cardtitle h2.tm-card-heading-hidden').count() == 1
                 card.locator('#tm-card-name').fill('')
                 assert save_card.is_visible()
                 save_card.click()
@@ -775,6 +777,8 @@ try:
                 assert card.locator('#tm-carderror').is_visible()
                 card.locator('#tm-card-ips').fill('192.0.2.10')
                 card.locator('[data-tact="card-edit"][data-tid="s5:email"]').click()
+                assert card.locator('.tm-cardemailrow > #tm-card-email').is_visible()
+                assert card.locator('.tm-cardemailrow .tm-cardemail').count() == 0
                 card.locator('#tm-card-email').fill('support2@example.invalid')
                 save_card.click()
                 assert card.locator('#tm-card-telegram').input_value() == '@demo_support'
