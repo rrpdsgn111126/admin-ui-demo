@@ -236,3 +236,15 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-journal-person{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;cursor:pointer}
 .tm-journal-object,.tm-journal-filter-person{font-size:inherit;line-height:inherit;color:var(--n900);font-weight:var(--font-weight-semibold)}
 .tm-journal-related{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
+
+/* T-01: consistent role-card rows, built-in role help and right-aligned dates. */
+.tm-rolecard [role="table"]>.tm-cardfield:last-child{border-bottom:0;padding-bottom:0}
+.tm-rolecard [role="rowheader"]>.tm-person{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.tm-role-system-tag{gap:4px;padding:4px 6px 4px 10px}
+.tm-role-system-tag .ui-helpbutton{width:20px;height:20px;border-radius:50%}
+.tm-role-system-tag .ui-helpbutton svg{width:16px;height:16px}
+.tm-role-system-tag .ui-fieldtip{left:auto;right:0}
+#modal:has(.tm-role-system-tag) .modal-head{overflow:visible;position:relative;z-index:2}
+.tm-rolelist tbody tr:last-child td{border-bottom:0}
+.tm-rolelist th:last-child,.tm-rolelist td:last-child,.tm-journal-table th:last-child,.tm-journal-table td:last-child{text-align:right;padding-right:24px}
+.tm-rolelist th:last-child .tm-sort,.tm-journal-table th:last-child .tm-sort{flex-direction:row-reverse;text-align:right}
