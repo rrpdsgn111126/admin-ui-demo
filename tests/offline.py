@@ -380,7 +380,12 @@ try:
                 assert abs(track['x'] + track['width'] - (field['x'] + field['width'])) < 2
                 assert card.get_by_text('Способ входа', exact=True).is_visible()
                 assert card.locator('#tm-card-way').count() == 0
-                assert card.locator('.tm-loginrow .toggle-chip').count() == 2
+                login = card.locator('.tm-loginrow .seg')
+                assert login.get_by_role('button', name='Ключ', exact=True).get_attribute('aria-pressed') == 'true'
+                assert login.get_by_role('button', name='Почта', exact=True).is_disabled()
+                assert login.get_by_role('button', name='Ключ', exact=True).is_disabled()
+                assert card.locator('.tm-loginrow .toggle-chip').count() == 0
+                assert card.locator('.tm-loginkeys .toggle-chip').count() == 2
                 card.get_by_role('button', name='Ключ 1', exact=True).click()
                 assert card.locator('#demo-modal-title').inner_text() == 'Ключ 1'
                 key_box = card.bounding_box()
@@ -425,7 +430,7 @@ try:
                 assert add_role.evaluate("(e)=>getComputedStyle(e).height") == '32px'
                 card.locator('.icon-close').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
-                assert card.locator('.tm-loginrow').get_by_text('Почта', exact=True).is_visible()
+                assert card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта', exact=True).get_attribute('aria-pressed') == 'true'
                 assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
                 card.locator('.icon-close').click()
                 # Employee avatars: generated test image, draft, save, remove, discard.
@@ -801,7 +806,7 @@ try:
                 assert card.locator('#tm-card-telegramId').input_value() == '10000001'
                 assert card.locator('#tm-card-ips').input_value() == '192.0.2.10'
                 assert card.locator('.tm-cardemail').inner_text() == 'support2@example.invalid'
-                assert card.locator('.tm-loginrow').get_by_text('Почта', exact=True).is_visible()
+                assert card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта', exact=True).get_attribute('aria-pressed') == 'true'
                 assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
                 assert not save_card.is_visible()
                 card.locator('#tm-card-restrict').uncheck()
@@ -822,6 +827,9 @@ try:
                 assert card.locator('.tm-supportrole').count() == 0
                 assert card.locator('#tm-card-telegramId').input_value() == '10000004'
                 assert card.locator('.tm-loginkeys .toggle-chip').count() == 1
+                login = card.locator('.tm-loginrow .seg')
+                assert login.get_by_role('button', name='Ключ', exact=True).get_attribute('aria-pressed') == 'true'
+                assert login.get_by_role('button', name='Почта', exact=True).is_enabled()
                 select_support_role('Владелец')
                 assert card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта').is_disabled()
                 assert page.locator('[data-staff="s4"] .tm-rowroles').inner_text() == 'Саппорт'
@@ -848,7 +856,10 @@ try:
                 card.locator('.icon-close').click()
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
-                card.get_by_role('button', name='Ключ', exact=True).click()
+                login = card.locator('.tm-loginrow .seg')
+                assert login.get_by_role('button', name='Ключ', exact=True).get_attribute('aria-pressed') == 'true'
+                assert login.get_by_role('button', name='Почта', exact=True).is_disabled()
+                card.locator('.tm-loginkeys').get_by_role('button', name='Ключ', exact=True).click()
                 assert card.get_by_text('Windows · Chrome', exact=True).is_visible()
                 assert card.get_by_text('Привязан:', exact=False).is_visible()
                 more_key = card.get_by_role('button', name='Ещё ключ')

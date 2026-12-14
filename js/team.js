@@ -167,7 +167,6 @@ async function tHandleAvatar(input){const d=TM.cardDraft,s=d&&tPerson(d.id),file
 function tKeyChips(s){if(s.way==='Почта')return '<span class="tm-tag">Почта</span>';if(!s.keys.length)return '<span class="muted">Нет привязанных ключей</span>';return '<div class="tm-tags">'+s.keys.map((k,i)=>uiToggleChip(s.keys.length===1?'Ключ':'Ключ '+(i+1),false,'data-tact="key-detail" data-tid="'+esc(s.id+':'+i)+'" aria-haspopup="dialog"').replace(' aria-pressed="false"','')).join('')+'</div>';}
 function tKeyDetail(s,i){if(!s||!Number.isInteger(i)||s.keys[i]===undefined)return;const canKeys=!s.self&&!s.disabled&&s.way==='Ключ';show(s.keys.length===1?'Ключ':'Ключ '+(i+1),'<div class="tm-keypanel"><div class="tm-cardkeys">'+tKeyRow(s,i,canKeys)+'</div>'+tKeyNotes()+tKeyInvite(s)+'</div>',null,tKeyBack(s)+(canKeys?tbtn('key-invite','Ещё ключ',s.id,'action'):''),'',false);}
 function tStaffLogin(s,saved,loginActions,invite){
- if(!tSupportFamily(s))return tCardChipRow('Способ входа',tKeyChips(saved)+(saved.way==='Почта'?'<small>Входит по коду из письма</small>':'')+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite,'tm-loginrow');
  const editable=tCardCanEdit(s,'way'),same=s.way===saved.way;
  const method=tCardSegment(s,'Способ входа','support-way',[['Ключ','Ключ',!editable],['Почта','Почта',!editable]],s.way);
  const extra=!same?'<small>Сохраните изменения способа входа.</small>':(s.way==='Почта'?'<small>Входит по коду из письма</small>':'')+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite;
@@ -388,7 +387,7 @@ function tClick(a,id){let s=tPerson(id),d=TM.draft;
  if(a==='log-remove-employee'){TJ.filters.employee=TJ.filters.employee.filter(v=>v!==id);if(!TJ.filters.employee.length)TJ.scope='either';tRefresh();$('#tm-logq')?.focus();return;}
  if(a==='support-way'){
  const pos=id.indexOf(':'),p=tPerson(id.slice(0,pos)),value=id.slice(pos+1);if(!p)return;const draft=tCardState(p);
- if(!tSupportFamily(draft)||!tCanManageRoles(p))return;
+ if(!tCanManageRoles(p))return;
  if(!tCardCanEdit(draft,'way')||!['Ключ','Почта'].includes(value))return;draft.way=value;
  tStaffModal(p);modal.querySelector('[data-tact="'+a+'"][aria-pressed="true"]')?.focus();return;}
  if(a==='staff-role-picker'){if(s)tStaffRolePicker(s);return;}
