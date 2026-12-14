@@ -74,7 +74,20 @@ try:
                 assert email_row.locator('[data-tact="card-edit"]').count() == 0
                 assert name_row.locator('h2').inner_text() == 'Елена Проверка'
                 email_input.fill('qa2@example.invalid')
+                # Click outside on a noninteractive label: only the editing row collapses.
+                dialog.locator('.tm-staff-summary').get_by_text('Доступ', exact=True).click()
+                email_input.wait_for(state='detached')
+                assert email_row.locator('.tm-cardemail').inner_text() == 'qa2@example.invalid'
+                assert email_row.locator('[data-tact="card-edit"]').is_visible()
                 assert page.locator('[data-staff="s6"]').get_by_text('Елена Демо', exact=True).count() == 1
+                assert page.locator('[data-staff="s6"]').get_by_text('qa@example.invalid', exact=True).count() == 1
+                name_row.locator('[data-tact="card-edit"]').click()
+                name_input.press('Tab')
+                name_input.wait_for(state='detached')
+                assert name_row.locator('h2').inner_text() == 'Елена Проверка'
+                assert name_row.locator('[data-tact="card-edit"]').is_visible()
+                email_row.locator('[data-tact="card-edit"]').click()
+                assert email_input.input_value() == 'qa2@example.invalid'
                 assert dialog.locator('[data-tact="card-save-all"]').is_visible()
                 page.emulate_media(reduced_motion='reduce')
                 issue.click()
@@ -82,6 +95,8 @@ try:
                 assert target.evaluate("(e)=>e.classList.contains('tm-action-target')")
                 assert target.locator('[data-tact="invite"]').evaluate("(e)=>document.activeElement===e")
                 assert target.locator('#tm-link').count() == 0
+                email_input.wait_for(state='detached')
+                assert email_row.locator('.tm-cardemail').inner_text() == 'qa2@example.invalid'
                 assert target.evaluate("(e)=>{const a=e.getBoundingClientRect(),b=e.closest('.tm-staffcard').getBoundingClientRect();return a.bottom>b.top&&a.top<b.bottom}")
                 assert dialog.locator('[data-tact="card-save-all"]').is_visible()
                 dialog.locator('.modal-head .icon-close').click()

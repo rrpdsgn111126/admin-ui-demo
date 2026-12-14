@@ -178,12 +178,45 @@ function tStaffCard(s,editing=''){
  tStaffLogin(s,saved,loginActions,invite)+
  tCardChipRow('Бренды',brands,'tm-brandsrow')+'</div>'+tStaffHistoryLinks(saved)+'<p id="tm-carderror" class="tm-error" role="alert"></p></div>';
 }
+function tStaffEmailDisplay(s){return /^[^\s@]+@example\.invalid$/i.test(s.email)?'<a class="tm-cardemail" href="mailto:'+esc(s.email)+'" title="Написать письмо"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>'+esc(s.email)+'</span></a>':'<span class="tm-cardemail">'+esc(s.email||'—')+'</span>';}
+// Restore the read-only appearance without rebuilding the drawer or committing the draft.
+function tHeaderEditor(input){return !!input&&input.matches('.tm-cardtitle.is-editing > #tm-card-name,.tm-cardemailrow.is-editing > #tm-card-email');}
+function tFinishHeaderEdit(input){
+ if(!input?.isConnected||!tHeaderEditor(input)||!modal.open||!TM.cardDraft)return;
+ const d=TM.cardDraft,k=input.dataset.cardField,row=input.parentElement;
+ if(d[k]!==input.value){d[k]=input.value;tCardUpdate();}
+ row.classList.remove('is-editing');
+ if(k==='name'){
+  const title=row.querySelector('h2');title.textContent=d.name||'Не задано';title.classList.remove('tm-card-heading-hidden');
+  input.insertAdjacentHTML('beforebegin',tCardPencil(d,'name'));input.remove();
+ }else{
+  input.insertAdjacentHTML('beforebegin',tStaffEmailDisplay(d)+tCardPencil(d,'email'));input.remove();
+ }
+}
+// Defer pointer-driven collapse until after the click: a shorter header must not move
+// a button out from under the pointer between pointerdown and click.
+let tHeaderPointer=null;
+document.addEventListener('pointerdown',e=>{
+ const input=modal.querySelector('.tm-cardtitle.is-editing > #tm-card-name,.tm-cardemailrow.is-editing > #tm-card-email');
+ tHeaderPointer=input&&!input.contains(e.target)?{input,id:e.pointerId}:null;
+},true);
+document.addEventListener('focusout',e=>{
+ if(!tHeaderEditor(e.target)||tHeaderPointer?.input===e.target)return;
+ tFinishHeaderEdit(e.target);
+});
+function tEndHeaderPointer(e){
+ const pending=tHeaderPointer;if(!pending||pending.id!==e.pointerId)return;
+ setTimeout(()=>{if(tHeaderPointer!==pending)return;tHeaderPointer=null;if(e.type!=='pointercancel'||document.activeElement!==pending.input)tFinishHeaderEdit(pending.input);},0);
+}
+document.addEventListener('pointerup',tEndHeaderPointer,true);
+document.addEventListener('pointercancel',tEndHeaderPointer,true);
+
 function tStaffHeader(s,editing='',readOnly=false){
  const saved=tPerson(s.id),status=s.disabled?badge('Отключён'):tNeedsAction(saved)?'<button type="button" class="status warn tm-card-issue" data-tact="staff-needed-action" data-tid="'+esc(s.id)+'" aria-controls="tm-staff-login" title="Не привязан ключ. Перейти к способу входа">Нужно действие</button>':'';
  const pencil=k=>!readOnly&&tCardCanEdit(s,k)?tCardPencil(s,k):'';
- const email=/^[^\s@]+@example\.invalid$/i.test(s.email)?'<a class="tm-cardemail" href="mailto:'+esc(s.email)+'" title="Написать письмо"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>'+esc(s.email)+'</span></a>':'<span class="tm-cardemail">'+esc(s.email||'—')+'</span>';
+ const email=tStaffEmailDisplay(s);
  const nameEditing=editing==='name'&&!readOnly,emailEditing=editing==='email'&&!readOnly;
- return '<div class="tm-cardhead">'+tStaffAvatar(s,readOnly)+'<div class="tm-cardtitle'+(nameEditing?' is-editing':'')+'"><h2 id="demo-modal-title"'+(nameEditing?' class="tm-card-heading-hidden"':'')+'>'+esc(s.name||saved.name||s.email)+'</h2>'+
+ return '<div class="tm-cardhead">'+tStaffAvatar(s,readOnly)+'<div class="tm-cardtitle'+(nameEditing?' is-editing':'')+'"><h2 id="demo-modal-title"'+(nameEditing?' class="tm-card-heading-hidden"':'')+'>'+esc(s.name||'Не задано')+'</h2>'+
  (nameEditing?tCardInput(s,'name','Имя','maxlength="60"'):pencil('name'))+status+'</div>'+
  '<div class="tm-cardemailrow'+(emailEditing?' is-editing':'')+'">'+(emailEditing?tCardInput(s,'email','name@example.invalid','type="email"'):email+pencil('email'))+'</div>'+
  tStaffRoleTags(s,readOnly)+'</div>';

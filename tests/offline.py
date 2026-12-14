@@ -640,6 +640,8 @@ try:
                 assert save_card.is_visible()
                 save_card.click()
                 assert card.locator('#tm-carderror').inner_text() == 'Укажите имя.'
+                card.locator('#tm-card-name').wait_for(state='detached')
+                card.locator('[data-tact="card-edit"][data-tid="s10:name"]').click()
                 card.locator('#tm-card-name').fill('Обновлённый Демо')
                 assert page.locator('[data-staff="s10"]').get_by_text('Новый Демо', exact=True).count() == 1
                 save_card.click()
