@@ -1018,7 +1018,36 @@ try:
                 assert role_row.locator('[aria-label="Открыть роль"]').count() == 0
                 assert_team_hover(role_row, role_row.locator('.tm-role-name'))
                 role_row.locator('td').last.click()
-                assert page.locator('.tm-role-detail').is_visible()
+                assert page.locator('.tm-rolecard').is_visible()
+                page.locator('#modal [data-act="close"]').click()
+                assert page.locator('.tm-roles .tm-foot').count() == 0
+                assert page.locator('.tm-rolelist tbody tr').last.locator('td').last.evaluate("(e)=>getComputedStyle(e).borderBottomWidth") == '0px'
+                for cell in (page.locator('.tm-rolelist th').last, page.locator('.tm-rolelist tbody tr').first.locator('td').last):
+                    assert cell.evaluate("(e)=>getComputedStyle(e).textAlign") == 'right'
+                    assert cell.evaluate("(e)=>getComputedStyle(e).paddingRight") == '24px'
+                page.locator('[data-tact="role-view"][data-tid="tester"]').click()
+                role_card = page.locator('.tm-rolecard')
+                assert role_card.is_visible()
+                tag = page.locator('.tm-role-system-tag')
+                assert tag.get_by_text('Встроенная', exact=True).is_visible()
+                help_button = tag.get_by_role('button', name='Подсказка: Встроенная роль', exact=True)
+                help_button.hover()
+                assert tag.get_by_role('tooltip').is_visible()
+                assert tag.get_by_role('tooltip').inner_text() == 'Изменить роль нельзя.'
+                help_button.click()
+                assert tag.get_by_role('tooltip').is_visible()
+                for last in role_card.locator('[role="table"] > .tm-cardfield:last-child').all():
+                    assert last.evaluate("(e)=>getComputedStyle(e).borderBottomWidth") == '0px'
+                employee = role_card.locator('[data-tact="role-staff-view"]').first
+                employee_name = employee.inner_text()
+                employee.click()
+                assert page.locator('.tm-staffcard:not(.tm-rolecard)').is_visible()
+                assert page.locator('#demo-modal-title').inner_text() == employee_name
+                page.locator('#modal [data-act="close"]').click()
+                page.locator('[data-tact="tab"][data-tid="log"]').click()
+                for cell in (page.locator('.tm-journal-table th').last, page.locator('.tm-journal-table tbody tr').first.locator('td').last):
+                    assert cell.evaluate("(e)=>getComputedStyle(e).textAlign") == 'right'
+                    assert cell.evaluate("(e)=>getComputedStyle(e).paddingRight") == '24px'
                 page.goto(origin + '/index.html?view=ds#design-system', wait_until='networkidle')
                 page.emulate_media(reduced_motion='reduce')
                 assert page.locator('#theme').evaluate("(e) => getComputedStyle(e).transitionDuration") == '0s'
