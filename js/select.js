@@ -9,12 +9,13 @@ function uiSelectSync(s){
  b.trigger.querySelector('.ui-select-value').textContent=value;
  b.trigger.setAttribute('aria-label',uiSelectLabel(s)+': '+value);
  b.trigger.disabled=s.disabled;
+ const invalid=s.getAttribute('aria-invalid');if(invalid===null)b.trigger.removeAttribute('aria-invalid');else b.trigger.setAttribute('aria-invalid',invalid);
 }
 function uiEnhanceSelects(root=document){
  for(const s of root.querySelectorAll('select:not([multiple])')){
   if(s.size>1||uiSelectBindings.has(s))continue;
   const trigger=document.createElement('button'),id='ui-select-'+(++uiSelectSerial);
-  trigger.type='button';trigger.className=s.className+' ui-select-trigger';trigger.dataset.selectFor=s.id||id;
+  trigger.type='button';trigger.className=s.className+' ui-select-trigger';if(!trigger.matches('.field,.select'))trigger.classList.add('field');trigger.dataset.selectFor=s.id||id;
   trigger.setAttribute('role','combobox');trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
   trigger.innerHTML='<span class="ui-select-value"></span><svg class="ui-select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   uiSelectBindings.set(s,{trigger,id});trigger._uiSelect=s;s.classList.add('ui-select-native');s.tabIndex=-1;s.setAttribute('aria-hidden','true');s.after(trigger);uiSelectSync(s);
@@ -47,6 +48,7 @@ function uiSelectActive(index,scroll=true){
 }
 function uiSelectShow(s){
  if(!s||s.disabled)return;uiSelectClose();const {trigger,id}=uiSelectBindings.get(s);
+ trigger.focus({preventScroll:true});
  const panel=document.createElement('div');panel.id=id+'-list';panel.className='ui-select-panel';panel.setAttribute('popover','manual');panel.setAttribute('role','listbox');panel.setAttribute('aria-label',uiSelectLabel(s));
  let rich=false;const items=[...s.options].map((opt,i)=>{
   const row=document.createElement('div');row.className='ui-select-option';row.id=id+'-option-'+i;row.dataset.optionIndex=i;row.setAttribute('role','option');

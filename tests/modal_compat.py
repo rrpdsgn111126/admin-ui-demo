@@ -157,6 +157,57 @@ try:
                 assert close.evaluate("(e)=>getComputedStyle(e).outlineStyle") != 'none'
                 page.keyboard.press('Escape')
                 assert not dialog.is_visible()
+                # Shared field state: pointer and keyboard use the same single border as icon search.
+                page.goto(origin+'/index.html?check=fields#design-system', wait_until='networkidle')
+                page.locator('[data-ds-tab="components"]').click()
+                page.locator('[data-ds-category="forms"]').click()
+                search_input = page.locator('#ds-input-search')
+                search_surface = search_input.locator('..')
+                state = "(e)=>{const c=getComputedStyle(e);return [c.borderTopColor,c.borderTopWidth,c.outlineStyle,c.boxShadow,c.borderRadius,c.minHeight]}"
+                resting = search_surface.evaluate(state)
+                search_input.click()
+                canonical = search_surface.evaluate(state)
+                assert canonical[0] != resting[0] and canonical[1] == '1px'
+                assert canonical[2:4] == ['none','none']
+                for selector in ('#ds-name','#ds-telegram','#ds-email','#ds-text'):
+                    control = page.locator(selector)
+                    control.click()
+                    assert control.evaluate(state) == canonical
+                    assert search_surface.evaluate(state) == resting
+                    page.keyboard.press('Tab')
+                    assert control.evaluate(state) == resting
+                for id in ('ds-select','ds-role-select'):
+                    control = page.locator('[data-select-for="'+id+'"]')
+                    control.click()
+                    assert control.get_attribute('aria-expanded') == 'true'
+                    assert control.evaluate(state) == canonical
+                    page.keyboard.press('Escape')
+                    assert control.get_attribute('aria-expanded') == 'false'
+                    assert control.evaluate(state) == canonical
+                    page.locator('#ds-name').click()
+                    assert control.evaluate(state) == resting
+                for selector in ('#ds-disabled','[data-select-for="ds-disabled-select"]'):
+                    control = page.locator(selector)
+                    assert control.is_disabled()
+                    assert control.evaluate(state) == resting
+                # Existing application fields, not merely the component catalogue.
+                page.goto(origin+'/index.html?check=app-fields', wait_until='networkidle')
+                page.locator('[data-view="team"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s6"]').click()
+                control = dialog.locator('#tm-card-telegram')
+                control.click()
+                assert control.evaluate(state) == canonical
+                dialog.locator('.modal-head .icon-close').click()
+                page.locator('[data-tact="filter-toggle"]').click()
+                dialog.locator('.modal-head .icon-close').click()
+                page.locator('[data-tact="tab"][data-tid="log"]').click()
+                page.locator('[data-tact="filter-toggle"]').click()
+                dialog.locator('[data-tact="filter-expand"][data-tid="period"]').click()
+                date = dialog.locator('#tm-logdate')
+                date.focus()
+                assert date.evaluate(state) == canonical
+                dialog.locator('.modal-head .icon-close').click()
+                print(f'PASS field states: {engine} / {width}px / {theme}', flush=True)
                 errors.extend(page.evaluate("window.__cspViolations"))
                 assert not errors, errors
                 print(f'PASS modal compatibility: {engine} / {width}px / {theme}', flush=True)

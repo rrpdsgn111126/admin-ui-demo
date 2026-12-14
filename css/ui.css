@@ -465,13 +465,16 @@ button,input,select,textarea{font-size:var(--font-size-body);line-height:var(--f
 .ava.ui-staffavatar{flex:none;overflow:hidden;box-sizing:border-box;border:0;box-shadow:none;line-height:1;letter-spacing:0}.ui-staffavatar.ui-avatar-sm{width:36px;height:36px;font-size:14px}.ui-staffavatar.ui-avatar-lg{width:72px;height:72px;font-size:24px}.ui-staffavatar img{display:block;width:100%;height:100%;object-fit:cover}.ui-staffavatar.ui-avatar-tone-0{background:#dbeafe;color:#1e40af}.ui-staffavatar.ui-avatar-tone-1{background:#dcfce7;color:#166534}.ui-staffavatar.ui-avatar-tone-2{background:#fce7f3;color:#9d174d}.ui-staffavatar.ui-avatar-tone-3{background:#fef3c7;color:#92400e}.ui-staffavatar.ui-avatar-tone-4{background:#ede9fe;color:#5b21b6}.ui-staffavatar.ui-avatar-tone-5{background:#cffafe;color:#155e75}
 
 /* Shared input surface: text, search, date, select and multiline variants. */
-.field,.select{min-height:48px;border:1px solid var(--input-border);background:var(--n0);color:var(--n900);border-radius:12px;padding:11px 14px;outline-offset:2px}
-.field:focus-visible,.select:focus-visible{border-color:var(--n500);outline:2px solid var(--n500)}
-.field[aria-invalid="true"]{border-color:var(--err-ink)}
+.field,.select{min-height:48px;border:1px solid var(--input-border);background:var(--n0);color:var(--n900);border-radius:12px;padding:11px 14px;outline:none;box-shadow:none}
+/* The icon search field is the reference: a single border indicates focus.
+   Match pointer, keyboard and expanded select states without changing geometry. */
+:is(.field,.select):not(:disabled,[aria-disabled="true"]):is(:focus,:focus-within,[aria-expanded="true"]){border-color:var(--n500);outline:none;box-shadow:none}
+:is(.field,.select)[aria-invalid="true"],:is(.field,.select)[aria-invalid="true"]:is(:focus,:focus-within,[aria-expanded="true"]){border-color:var(--err-ink)}
+:is(input,textarea,select,button):is(.field,.select):disabled{opacity:.55;cursor:default}
+input.field[type="search"],input.field-control[type="search"]{-webkit-appearance:none;appearance:none}
 .field-group{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 14px}
-.field-group:focus-within{border-color:var(--n500)}
 .field-group>.field-control{flex:1;min-width:0;min-height:0;border:0;background:transparent;box-shadow:none;padding:7px 0;margin:0;outline:none}
-.field-group>.field-control:focus-visible{outline:none}
+.field-group>.field-control:focus{outline:none;box-shadow:none}
 .field-group>svg{flex:none;color:var(--n500)}
 .field-control[type=search]::-webkit-search-cancel-button{appearance:none}
 
