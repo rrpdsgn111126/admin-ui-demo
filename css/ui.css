@@ -485,3 +485,8 @@ input.field[type="search"],input.field-control[type="search"]{-webkit-appearance
 .ui-primary-nav button.on{background:transparent;box-shadow:none;color:var(--n900)}
 .ui-primary-nav button.on::after{content:"";position:absolute;bottom:3px;left:12px;right:12px;height:2px;border-radius:2px;background:var(--ok-ink)}
 .ui-primary-nav button:focus-visible{outline:2px solid var(--n500);outline-offset:-3px}
+
+/* Shared date/time table cell. */
+.ui-table-datetime{display:inline-grid;gap:0;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left;color:var(--n900);font-size:var(--font-size-body);line-height:var(--font-line-body)}
+.ui-table-datetime>b{font-weight:var(--font-weight-semibold)}
+.ui-table-datetime>small{color:var(--n500);font-size:var(--font-size-caption);line-height:var(--font-line-caption);font-weight:var(--font-weight-regular)}
