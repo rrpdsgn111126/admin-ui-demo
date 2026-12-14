@@ -187,6 +187,21 @@ try:
                 assert focused.evaluate("(e)=>e.matches(':focus-visible')")
                 page.keyboard.press('Escape')
                 assert not dialog.is_visible()
+                # Single-line permission chips: hidden count matches the actual available width.
+                permission_rows = page.locator('.tm-rowpermissions')
+                assert permission_rows.count() > 0
+                assert permission_rows.evaluate_all("""rows=>rows.every(row=>{
+                    const chips=[...row.querySelectorAll('[data-tp-chip]')],more=row.querySelector('[data-tp-more]'),visible=chips.filter(c=>!c.hidden);
+                    return row.scrollWidth<=row.clientWidth+1 && more.hidden===(visible.length===chips.length) &&
+                    (more.hidden||more.textContent==='+'+(chips.length-visible.length)) &&
+                    [...visible,...(more.hidden?[]:[more])].every(c=>Math.abs(c.getBoundingClientRect().top-row.getBoundingClientRect().top)<2);
+                })""")
+                overflow = page.locator('[data-tp-more]:visible').first
+                assert overflow.is_visible()
+                overflow.click()
+                assert dialog.locator('.tp-staffdetails').evaluate("e=>e.open")
+                page.keyboard.press('Escape')
+                assert not dialog.is_visible()
                 # Inline editing and actionable missing-key status, in both engines.
                 page.locator('[data-tact="staff-view"][data-tid="s6"]').click()
                 assert_neutral_focus()
@@ -209,7 +224,7 @@ try:
                 assert name_row.locator('h2').inner_text() == 'Елена Проверка'
                 email_input.fill('qa2@example.invalid')
                 # Click outside on a noninteractive label: only the editing row collapses.
-                dialog.locator('.tm-staff-summary').get_by_text('Доступ', exact=True).click()
+                dialog.locator('.tm-staff-summary label[for="tm-card-telegramId"]').click()
                 email_input.wait_for(state='detached')
                 assert email_row.locator('.tm-cardemail').inner_text() == 'qa2@example.invalid'
                 assert email_row.locator('[data-tact="card-edit"]').is_visible()
