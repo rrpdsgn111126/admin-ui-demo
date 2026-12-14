@@ -264,5 +264,7 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-permission-value{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;white-space:nowrap}
 .tm-permission-icon{display:block;flex:none}
 /* Creation shares the existing role drawer; keep the name field in its fixed header. */
-.tm-newrole-head{display:grid;gap:8px;flex:1;min-width:0}.tm-newrole-head label{color:var(--n500);font-size:var(--font-size-caption);line-height:var(--font-line-caption)}.tm-newrole-head .field{width:100%;min-width:0;max-width:360px}
+.tm-newrole-head{display:grid;gap:8px;flex:1;min-width:0}.tm-newrole-head .field{width:100%;min-width:0;max-width:360px}
 
+
+.tm-rolecard .tm-employee-picker{margin:12px 0}.tm-employee-picker .tm-rolechip{flex:0 0 auto;max-width:100%;min-width:0;white-space:nowrap}.tm-employee-picker .tm-rolechip-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm-employee-picker .tm-role-remove{flex:none}.tm-employee-picker small[hidden]{display:none}

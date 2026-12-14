@@ -60,6 +60,21 @@ try:
                 assert active_roles.count() == count
                 name = dialog.locator('#tm-new-role-name')
                 assert name.input_value() == ''
+                assert dialog.locator('label[for="tm-new-role-name"]').count() == 0
+                employee = dialog.locator('#tm-roleemployee-q')
+                chips = dialog.locator('#tm-roleemployee-chips .tm-rolechip')
+                employee.fill('Олег')
+                employee.press('ArrowDown')
+                employee.press('Enter')
+                assert chips.count() == 1
+                employee.fill('Елена')
+                dialog.locator('[data-tact="role-draft-add"][data-tid="s6"]').click()
+                assert chips.count() == 2
+                dialog.locator('[data-tact="role-draft-remove"][data-tid="s6"]').click()
+                assert chips.count() == 1
+                employee.fill('Олег')
+                assert dialog.locator('[data-tact="role-draft-add"][data-tid="s7"]').count() == 0
+                employee.fill('')
                 save = dialog.locator('[data-tact="save-role"]')
                 assert save.is_visible()
                 save.click()
@@ -71,18 +86,24 @@ try:
                 assert dialog.locator('[data-textra="Данные клиента"]').is_enabled()
                 dialog.locator('[data-textra="Данные клиента"]').check()
                 assert name.input_value() == 'Временная роль'
+                assert chips.count() == 1
                 dialog.locator('[data-tact="cancel-role"]').click()
                 assert not dialog.is_visible() and active_roles.count() == count
                 new_role.click()
                 assert name.input_value() == ''
                 assert dialog.locator('[data-textra="Данные клиента"]').is_disabled()
+                assert chips.count() == 0
                 name.fill('Проверочная роль')
                 dialog.locator('[data-tact="level"][data-tid="1:2"]').click()
                 dialog.locator('[data-textra="Данные клиента"]').check()
+                employee.fill('Олег')
+                employee.press('Enter')
+                assert chips.count() == 1
                 save.click()
                 assert not dialog.is_visible() and active_roles.count() == count+1
                 page.locator('.tm-rolelist').get_by_role('button', name='Проверочная роль', exact=True).click()
                 assert title.inner_text() == 'Проверочная роль'
+                assert dialog.locator('[data-tact="role-staff-view"][data-tid="s7"]').is_visible()
                 assert dialog.locator('[data-textra="Данные клиента"]').is_checked()
                 assert dialog.locator('[data-tact="level"][data-tid="1:2"]').get_attribute('aria-checked') == 'true'
                 dialog.locator('.modal-head .icon-close').click()
