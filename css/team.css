@@ -159,6 +159,7 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 #modal:has(.tm-staffcard) .tm-staffcard{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;scrollbar-gutter:auto;margin-inline:-24px;padding-inline:24px}
 #modal:has(.tm-staffcard) .tm-staffcard::-webkit-scrollbar{display:none}
 #modal:has(.tm-staffcard) .modal-actions{flex:0 0 auto;border-top:1px solid var(--line-soft);padding-top:16px;margin-top:0;flex-wrap:wrap}
+#modal:has(.tm-card-history) .modal-actions{border-top:0}
 @media(max-width:640px){#modal:has(.tm-staffcard){width:100vw;max-width:none}}
 @media(prefers-reduced-motion:reduce){#modal[open]:has(.tm-staffcard){animation:none}}
 
