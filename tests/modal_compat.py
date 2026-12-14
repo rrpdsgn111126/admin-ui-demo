@@ -84,7 +84,7 @@ try:
                 page.locator('.tm-rolelist').get_by_role('button', name='Проверочная роль', exact=True).click()
                 assert title.inner_text() == 'Проверочная роль'
                 assert dialog.locator('[data-textra="Данные клиента"]').is_checked()
-                assert dialog.locator('[data-tact="level"][data-tid="1:2"]').get_attribute('aria-pressed') == 'true'
+                assert dialog.locator('[data-tact="level"][data-tid="1:2"]').get_attribute('aria-checked') == 'true'
                 dialog.locator('.modal-head .icon-close').click()
                 new_role.click()
                 name.fill('Не сохранять')
