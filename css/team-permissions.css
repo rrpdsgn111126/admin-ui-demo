@@ -4,3 +4,6 @@
 
 /* Key information follows the existing inline role picker. */
 .tm-inline-keypanel .tm-keynotes{margin-top:0}.tm-inline-keypanel .tm-keynote{margin:0}.tm-inline-keypanel .tm-cardactions:empty{display:none}.tm-inline-keypanel .tm-keyrow{flex-wrap:wrap}.tm-inline-keypanel .tm-keyrevoke{margin-left:auto}
+
+/* Expanded key details belong to the field row, beneath its existing controls. */
+.tm-loginkeys>.tm-inline-keypanel,.tm-loginrow>.tm-inline-keypanel{grid-column:1/-1;margin:0;box-shadow:none;background:var(--n50);min-width:0}
