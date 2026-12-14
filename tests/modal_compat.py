@@ -65,6 +65,8 @@ try:
                 employee = dialog.locator('#tm-roleemployee-q')
                 chips = dialog.locator('#tm-roleemployee-chips .tm-rolechip')
                 employee.fill('Олег')
+                assert dialog.locator('#tm-roleemployee-results [role="option"] .ui-staffavatar').count() > 0
+                assert dialog.locator('.modal-actions').evaluate("e => getComputedStyle(e).borderTopWidth") == '0px'
                 employee.press('ArrowDown')
                 employee.press('Enter')
                 assert chips.count() == 1
