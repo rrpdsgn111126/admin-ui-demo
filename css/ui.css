@@ -490,3 +490,14 @@ input.field[type="search"],input.field-control[type="search"]{-webkit-appearance
 .ui-table-datetime{display:inline-grid;gap:0;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left;color:var(--n900);font-size:var(--font-size-body);line-height:var(--font-line-body)}
 .ui-table-datetime>b{font-weight:var(--font-weight-semibold)}
 .ui-table-datetime>small{color:var(--n500);font-size:var(--font-size-caption);line-height:var(--font-line-caption);font-weight:var(--font-weight-regular)}
+
+/* Compact radio group: local single-choice parameters, not navigation. */
+.ui-compact-radio{display:inline-flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;max-width:100%;min-width:0;background:transparent}
+.ui-compact-radio>button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 2px;color:var(--n500);background:transparent;font-size:var(--font-size-body);line-height:var(--font-line-body);font-weight:var(--font-weight-regular);white-space:nowrap;border-radius:var(--r-s)}
+.ui-radio-indicator{display:grid;place-items:center;box-sizing:border-box;flex:none;width:18px;height:18px;border:1.5px solid var(--n400);border-radius:50%}
+.ui-compact-radio>button[aria-checked=true]{color:var(--n900);font-weight:var(--font-weight-semibold)}
+.ui-compact-radio>button[aria-checked=true] .ui-radio-indicator{border-color:var(--ok-ink)}
+.ui-compact-radio>button[aria-checked=true] .ui-radio-indicator::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok-ink)}
+.ui-compact-radio>button:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
+.ui-compact-radio>button:disabled{opacity:.45;cursor:default}
+.ui-compact-radio>button[aria-checked=true]:disabled{opacity:1}
