@@ -140,7 +140,7 @@ function tStaffRolePicker(s){if(!tCanManageRoles(s))return;const d=tCardState(s)
 function tApplyStaffRolePicker(d,id){if(!d.rolePickerOpen||!tStaffRoleChoices(d).some(([v,,disabled])=>v===id&&!disabled))return 'Выберите доступную роль.';const error=tSupportFamily(d)?tSupportRoleChange(d,id):tChangeStaffRole(d,id,true);if(!error){d.rolePickerOpen=false;d.rolePickerValue='';}return error;}
 function tChangeStaffRole(s,id,add){if(!tCanManageRoles(s))return 'Изменение ролей недоступно.';const ids=tRoleIds(s),r=tRole(id);if(add){if(!r||r.archived||!tpCanAssign(r)||ids.includes(id)||id==='warehouse')return 'Выберите доступную роль.';if(id==='owner'&&!s.keys.length)return 'Сначала привяжите ключ.';}else if(!ids.includes(id)||ids.length<=1)return 'У сотрудника должна остаться хотя бы одна роль.';tSetRoles(s,add?[...ids,id]:ids.filter(x=>x!==id));if(!tCanEmail(s))s.way='Ключ';return '';}
 
-function tCardChipRow(label,content,kind=''){return '<div class="tm-cardfield tm-cardchiprow '+kind+'"'+(kind==='tm-loginrow'?' id="tm-staff-login" tabindex="-1"':'')+'><span>'+esc(label)+'</span><div class="tm-cardfieldbody">'+content+'</div></div>';}
+function tCardChipRow(label,content,kind='',below=''){return '<div class="tm-cardfield tm-cardchiprow '+kind+'"'+(kind==='tm-loginrow'?' id="tm-staff-login" tabindex="-1"':'')+'><span>'+esc(label)+'</span><div class="tm-cardfieldbody">'+content+'</div>'+below+'</div>';}
 function tStaffAccess(s){return tpStaffAccess(s);}
 
 function tBrandChips(s,origin,all=false){
@@ -183,14 +183,14 @@ function tStaffLogin(s,saved,loginActions,invite){
  const editable=tCardCanEdit(s,'way'),same=s.way===saved.way;
  const method=tCardSegment(s,'Способ входа','support-way',[['Ключ','Ключ',!editable],['Почта','Почта',!editable]],s.way);
  const extra=!same?'<small>Сохраните изменения способа входа.</small>':(s.way==='Почта'?'<small>Входит по коду из письма</small>':'')+(loginActions?'<div class="tm-cardactions">'+loginActions+'</div>':'')+invite;
- return tCardChipRow('Способ входа',method+extra,'tm-loginrow')+(s.way==='Ключ'&&same?tCardChipRow('Ключи',tKeyChips(saved),'tm-loginkeys'):'');
+ const keyBlock=tStaffKeyBlock(s,saved);return tCardChipRow('Способ входа',method+extra,'tm-loginrow',s.way==='Почта'&&same?keyBlock:'')+(s.way==='Ключ'&&same?tCardChipRow('Ключи',tKeyChips(saved),'tm-loginkeys',keyBlock):'');
 }
 function tStaffCard(s,editing=''){
  const saved=tPerson(s.id)||s,canKeys=!saved.self&&!saved.disabled&&saved.way==='Ключ';
  const invite=s.keyPanel==null?tKeyInvite(saved):'';
  const loginActions=!saved.self&&!saved.disabled&&saved.way==='Почта'?tbtn('guide',saved.sent?'Письмо ещё раз':'Письмо со входом',s.id):canKeys&&!saved.keys.length?tbtn('invite','Ссылка на ключ',s.id):'';
  const brands=s.brands?.length?tBrandChips(s,'card',true):'<p class="tm-cardempty">Нет закреплённых брендов</p>';
- return '<div class="tm-staffcard">'+tStaffRoleBlock(s)+tStaffKeyBlock(s,saved)+'<div class="tm-staff-summary">'+
+ return '<div class="tm-staffcard">'+tStaffRoleBlock(s)+'<div class="tm-staff-summary">'+
  tStaffAccess(s)+(s.self?'<p class="tm-cardhint">Собственная роль и параметры доступа защищены от изменения.</p>':'')+
  tCardField(s,'telegramId','Не задан','Учебный бот сотрудников допускает только этот номер. Свой номер сотрудник может узнать командой /start. Пустое поле — бот не допускает сотрудника.','inputmode="numeric"')+
  tCardField(s,'telegram','@username','Бренды увидят Telegram сотрудника в своей «Команде» рядом с именем и почтой: @name или ссылка t.me/name.')+
