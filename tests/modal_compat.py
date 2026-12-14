@@ -32,6 +32,7 @@ try:
                         route.continue_()
                 ctx.route('**/*', guard)
                 page = ctx.new_page()
+                page.on('dialog', lambda d: d.accept())
                 page.on('pageerror', lambda err: errors.append(str(err)))
                 page.add_init_script("window.__cspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__cspViolations.push(e.violatedDirective));")
                 page.goto(origin+'/index.html', wait_until='networkidle')
@@ -81,31 +82,33 @@ try:
                 assert dialog.locator('#tm-error').inner_text() == 'Укажите уникальное название роли.'
                 name.fill('Временная роль')
                 save.click()
-                assert dialog.locator('#tm-error').inner_text() == 'Выберите хотя бы один раздел.'
-                dialog.locator('[data-tact="level"][data-tid="1:2"]').click()
-                assert dialog.locator('[data-textra="Данные клиента"]').is_enabled()
-                dialog.locator('[data-textra="Данные клиента"]').check()
+                assert dialog.locator('#tm-error').inner_text() == 'Выберите хотя бы одно разрешение.'
+                dialog.locator('[data-tp-id="clients"]').check()
+                if dialog.locator('[data-tp-expand="clients"]').get_attribute('aria-expanded') == 'false':
+                    dialog.locator('[data-tp-expand="clients"]').click()
+                assert dialog.locator('[data-tp-id="clients.edit"]').is_checked()
                 assert name.input_value() == 'Временная роль'
                 assert chips.count() == 1
                 dialog.locator('[data-tact="cancel-role"]').click()
                 assert not dialog.is_visible() and active_roles.count() == count
                 new_role.click()
                 assert name.input_value() == ''
-                assert dialog.locator('[data-textra="Данные клиента"]').is_disabled()
+                assert not dialog.locator('[data-tp-id="clients"]').is_checked()
                 assert chips.count() == 0
                 name.fill('Проверочная роль')
-                dialog.locator('[data-tact="level"][data-tid="1:2"]').click()
-                dialog.locator('[data-textra="Данные клиента"]').check()
+                dialog.locator('[data-tp-id="clients"]').check()
                 employee.fill('Олег')
                 employee.press('Enter')
                 assert chips.count() == 1
                 save.click()
+                dialog.locator('#tp-reason').fill('Проверка')
+                dialog.locator('[data-tact="tp-confirm-save"]').click()
                 assert not dialog.is_visible() and active_roles.count() == count+1
                 page.locator('.tm-rolelist').get_by_role('button', name='Проверочная роль', exact=True).click()
                 assert title.inner_text() == 'Проверочная роль'
                 assert dialog.locator('[data-tact="role-staff-view"][data-tid="s7"]').is_visible()
-                assert dialog.locator('[data-textra="Данные клиента"]').is_checked()
-                assert dialog.locator('[data-tact="level"][data-tid="1:2"]').get_attribute('aria-checked') == 'true'
+                assert dialog.locator('[data-tp-id="clients.edit"]').is_checked()
+                assert dialog.locator('[data-tp-id="clients"]').is_checked()
                 dialog.locator('.modal-head .icon-close').click()
                 new_role.click()
                 name.fill('Не сохранять')

@@ -300,11 +300,10 @@ try:
                 assert card.locator('.tm-cardjob').count() == 0
                 assert card.locator('.tm-cardemailrow').evaluate("(e)=>e.previousElementSibling.classList.contains('tm-cardtitle')")
                 assert card.locator('.tm-cardemailrow').evaluate("(e)=>e.nextElementSibling.classList.contains('tm-staffroles')")
-                assert card.locator('.tm-accessrow .tm-tag').count() == 9
-                assert card.locator('.tm-accessrow').get_by_text('Сводка · Просмотр', exact=True).is_visible()
-                assert card.locator('.tm-accessrow').get_by_text('Партнёрка · Правка', exact=True).is_visible()
-                assert card.locator('.tm-accessrow').get_by_text('White Label', exact=True).is_visible()
-                assert card.locator('.tm-extrasrow').get_by_text('Корректировка баланса', exact=True).is_visible()
+                assert card.locator('.tm-accessrow').get_by_text('Сводка', exact=True).is_visible()
+                assert card.locator('.tm-accessrow').get_by_text('Партнёрка', exact=True).is_visible()
+                assert card.locator('.tm-accessrow').get_by_text('Бренды', exact=True).is_visible()
+                assert card.locator('.tp-staffdetails').count() == 1
                 assert card.locator('.tm-brandsrow .tm-brandlink').count() == 1
                 assert card.locator('.tm-cardemail svg').count() == 1
                 assert card.locator('.tm-cardemail').evaluate("(e)=>getComputedStyle(e).textDecorationLine") == 'none'
@@ -682,7 +681,7 @@ try:
                 card.locator('[data-tact="staff-role-add"]').click()
                 assert card.locator('.tm-rolepicker-block').count() == 0
                 assert card.locator('[data-staff-role]').count() == 2
-                assert card.get_by_text('Воронка · Правка', exact=False).is_visible()
+                assert card.locator('.tm-accessrow').get_by_text('Воронка', exact=True).is_visible()
                 assert page.locator('[data-staff="s10"] .tm-rowroles .tm-tag').count() == 1
                 save_card.click()
                 assert page.locator('[data-staff="s10"] .tm-rowroles .tm-tag').count() == 2
@@ -733,8 +732,9 @@ try:
                 assert card.locator('.tm-rolecard').is_visible()
                 assert card.locator('#demo-modal-title').inner_text() == 'Новая роль'
                 card.locator('#tm-new-role-name').fill('Новая тестовая роль')
-                page.locator('[data-tact="level"][data-tid="0:1"]').click()
+                page.locator('[data-tp-id="summary"]').click()
                 page.locator('[data-tact="save-role"]').click()
+                page.locator('[data-tact="tp-confirm-save"]').click()
                 assert not card.is_visible()
                 assert page.get_by_text('Новая тестовая роль', exact=True).is_visible()
                 page.locator('[data-tact="tab"][data-tid="log"]').click()
