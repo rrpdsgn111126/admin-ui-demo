@@ -380,10 +380,10 @@ try:
                 assert abs(track['x'] + track['width'] - (field['x'] + field['width'])) < 2
                 assert card.get_by_text('Способ входа', exact=True).is_visible()
                 assert card.locator('#tm-card-way').count() == 0
-                login = card.locator('.tm-loginrow .seg')
-                assert login.get_by_role('button', name='Ключ', exact=True).get_attribute('aria-pressed') == 'true'
-                assert login.get_by_role('button', name='Почта', exact=True).is_disabled()
-                assert login.get_by_role('button', name='Ключ', exact=True).is_disabled()
+                login = card.locator('.tm-loginrow .ui-compact-radio')
+                assert login.get_by_role('radio', name='Ключ', exact=True).get_attribute('aria-checked') == 'true'
+                assert login.get_by_role('radio', name='Почта', exact=True).is_disabled()
+                assert login.get_by_role('radio', name='Ключ', exact=True).is_disabled()
                 assert card.locator('.tm-loginrow .toggle-chip').count() == 0
                 assert card.locator('.tm-loginkeys .toggle-chip').count() == 2
                 card.get_by_role('button', name='Ключ 1', exact=True).click()
@@ -430,7 +430,7 @@ try:
                 assert add_role.evaluate("(e)=>getComputedStyle(e).height") == '32px'
                 card.locator('.icon-close').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
-                assert card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта', exact=True).get_attribute('aria-pressed') == 'true'
+                assert card.locator('.tm-loginrow .ui-compact-radio').get_by_role('radio', name='Почта', exact=True).get_attribute('aria-checked') == 'true'
                 assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
                 card.locator('.icon-close').click()
                 # Employee avatars: generated test image, draft, save, remove, discard.
@@ -809,7 +809,7 @@ try:
                 assert card.locator('#tm-card-telegramId').input_value() == '10000001'
                 assert card.locator('#tm-card-ips').input_value() == '192.0.2.10'
                 assert card.locator('.tm-cardemail').inner_text() == 'support2@example.invalid'
-                assert card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта', exact=True).get_attribute('aria-pressed') == 'true'
+                assert card.locator('.tm-loginrow .ui-compact-radio').get_by_role('radio', name='Почта', exact=True).get_attribute('aria-checked') == 'true'
                 assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
                 assert not save_card.is_visible()
                 card.locator('#tm-card-restrict').uncheck()
@@ -830,11 +830,11 @@ try:
                 assert card.locator('.tm-supportrole').count() == 0
                 assert card.locator('#tm-card-telegramId').input_value() == '10000004'
                 assert card.locator('.tm-loginkeys .toggle-chip').count() == 1
-                login = card.locator('.tm-loginrow .seg')
-                assert login.get_by_role('button', name='Ключ', exact=True).get_attribute('aria-pressed') == 'true'
-                assert login.get_by_role('button', name='Почта', exact=True).is_enabled()
+                login = card.locator('.tm-loginrow .ui-compact-radio')
+                assert login.get_by_role('radio', name='Ключ', exact=True).get_attribute('aria-checked') == 'true'
+                assert login.get_by_role('radio', name='Почта', exact=True).is_enabled()
                 select_support_role('Владелец')
-                assert card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта').is_disabled()
+                assert card.locator('.tm-loginrow .ui-compact-radio').get_by_role('radio', name='Почта').is_disabled()
                 assert page.locator('[data-staff="s4"] .tm-rowroles').inner_text() == 'Саппорт'
                 card.locator('[data-tact="card-save-all"]').click()
                 assert page.locator('[data-staff="s4"] .tm-rowroles').inner_text() == 'Владелец'
@@ -848,20 +848,20 @@ try:
                 assert card.locator('#tm-add-role option[value="owner"]').is_disabled()
                 card.locator('[data-tact="staff-role-cancel"]').click()
                 select_support_role('Саппорт')
-                card.locator('.tm-loginrow .seg').get_by_role('button', name='Ключ').click()
+                card.locator('.tm-loginrow .ui-compact-radio').get_by_role('radio', name='Ключ').click()
                 card.locator('[data-tact="card-save-all"]').click()
                 assert page.locator('[data-staff="s5"] .tm-rowroles').inner_text() == 'Саппорт'
                 assert card.get_by_role('button', name='Ссылка на ключ').is_visible()
                 select_support_role('Сотрудник службы поддержки')
-                card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта').click()
+                card.locator('.tm-loginrow .ui-compact-radio').get_by_role('radio', name='Почта').click()
                 card.locator('[data-tact="card-save-all"]').click()
                 assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
                 card.locator('.icon-close').click()
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
-                login = card.locator('.tm-loginrow .seg')
-                assert login.get_by_role('button', name='Ключ', exact=True).get_attribute('aria-pressed') == 'true'
-                assert login.get_by_role('button', name='Почта', exact=True).is_disabled()
+                login = card.locator('.tm-loginrow .ui-compact-radio')
+                assert login.get_by_role('radio', name='Ключ', exact=True).get_attribute('aria-checked') == 'true'
+                assert login.get_by_role('radio', name='Почта', exact=True).is_disabled()
                 card.locator('.tm-loginkeys').get_by_role('button', name='Ключ', exact=True).click()
                 assert card.get_by_text('Windows · Chrome', exact=True).is_visible()
                 assert card.get_by_text('Привязан:', exact=False).is_visible()
@@ -942,21 +942,25 @@ try:
                 page.locator('[data-ds-category="switches"]').click()
                 levels = page.locator('#ds-switches .tm-level')
                 assert levels.count() == 6
-                assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 6
+                assert page.locator('#ds-switches .tm-level [role="radio"][aria-checked="true"]').count() == 6
                 client = levels.nth(1)
                 extras = page.locator('#ds-switches .tm-extra')
                 assert extras.is_visible()
                 assert extras.locator('input').first.is_checked()
-                assert_hover(client.get_by_role('button', name='Просмотр', exact=True))
-                client.get_by_role('button', name='Просмотр', exact=True).click()
+                assert_hover(client.get_by_role('radio', name='Просмотр', exact=True))
+                client.get_by_role('radio', name='Просмотр', exact=True).click()
                 assert not extras.is_visible()
-                assert client.get_by_role('button', name='Просмотр', exact=True).get_attribute('aria-pressed') == 'true'
-                client.get_by_role('button', name='Правка', exact=True).click()
+                assert client.get_by_role('radio', name='Просмотр', exact=True).get_attribute('aria-checked') == 'true'
+                client.get_by_role('radio', name='Просмотр', exact=True).press('ArrowRight')
+                assert client.get_by_role('radio', name='Правка', exact=True).get_attribute('aria-checked') == 'true'
+                assert extras.is_visible()
+                assert levels.first.get_by_role('radio', name='Правка', exact=True).count() == 0
+                client.get_by_role('radio', name='Правка', exact=True).click()
                 assert extras.is_visible()
                 assert not extras.locator('input').first.is_checked()
                 extras.locator('input').first.check()
                 assert extras.locator('input').first.is_checked()
-                assert page.locator('#ds-switches .tm-level button[aria-pressed="true"]').count() == 6
+                assert page.locator('#ds-switches .tm-level [role="radio"][aria-checked="true"]').count() == 6
                 page.locator('#ds-switches .ds-section-spec > summary').click()
                 assert page.locator('#ds-switches .ds-section-spec').get_attribute('open') is not None
                 page.locator('[data-ds-category="chips"]').click()
