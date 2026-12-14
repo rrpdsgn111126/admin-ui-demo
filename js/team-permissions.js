@@ -57,6 +57,17 @@ function tpCanAssign(r,actor=tpActor()){
 function tpLegacy(r){if(r?.system&&r.id==='owner')return [];return [...new Set([...(r?.legacy||[]),...(r?.specialSections||[]).filter(n=>!tpSection(n)||n==='Команда поддержки'||tpSection(n).actions.every(a=>a.type==='exclusive')),...(r?.extras||[]).filter(n=>!TP_LEGACY_EXTRA[n]||TP_BY_ID.get(TP_LEGACY_EXTRA[n])?.type==='exclusive')])];}
 function tpLabels(r){const ids=tpIds(r);return [...new Set([...TP_SECTIONS.filter(s=>s.actions.some(a=>ids.includes(a.id))).map(s=>s.name),...tpLegacy(r)])];}
 function tpEffective(s){const roles=tRoleIds(s).map(tRole);return {permissions:tpUnion(roles),legacy:[...new Set(roles.flatMap(tpLegacy))]};}
+function tpStaffPermissionChips(s){
+ const r=tpEffective(s),ids=tpIds(r),chips=TP_SECTIONS.map(sec=>{
+  const state=tpState(sec,ids),granted=sec.actions.filter(a=>ids.includes(a.id)).length;
+  if(!granted)return '';
+  const count=state.total?state.count:granted,total=state.total||sec.actions.length;
+  const label=sec.name+' · '+count+' из '+total;
+  return '<button type="button" class="tm-tag" data-tact="staff-permission-view" data-tid="'+esc(s.id+':'+sec.id)+'" aria-haspopup="dialog">'+esc(label)+'</button>';
+ }).filter(Boolean);
+ for(const name of tpLegacy(r))chips.push('<button type="button" class="tm-tag" data-tact="staff-permission-view" data-tid="'+esc(s.id+':legacy')+'" aria-haspopup="dialog" title="Прежняя возможность без точного соответствия в каталоге">'+esc(name)+'</button>');
+ return chips.length?'<div class="tm-tags tm-rowpermissions">'+chips.join('')+'</div>':'<span class="muted">—</span>';
+}
 function tpMemberIds(r){return r?D.team.filter(s=>!s.disabled&&tHasRole(s,r.id)).map(s=>s.id).sort():[];}
 function tpCanManageMembers(r){return tpActorKey()&&(!r||r.id==='new'||(r.id!=='warehouse'&&tpCanAssign(r)));}
 function tpCanAddMember(s,r){return tpCanManageMembers(r)&&tCanManageRoles(s)&&(r?.id!=='owner'||!!s.keys?.length);}
@@ -81,7 +92,7 @@ function tpEditor(d,readOnly=false,ownerRole=false,sourceRoles=[]){
   const summary=owned?'Весь раздел':exclusive?'Только у владельца':state.state==='all'?'Весь раздел':state.state==='some'?'Выбрано '+state.count+' из '+state.total:'Нет доступа';
   return '<section class="tp-section" data-tp-section="'+sec.id+'"><div class="tp-section-head">'+(exclusive?'<span class="tp-lock">'+tpLock()+'</span>':tpCheck(sec.id,owned||state.state==='all',state.state==='some',readOnly||!allowed,sec.name+' — все действия','section'))+'<button class="tp-expand" type="button" data-tp-expand="'+sec.id+'" aria-expanded="'+open+'"><span class="tp-section-title'+(exclusive&&!owned?' tp-muted':'')+'">'+esc(sec.name)+'</span><span class="tp-status">'+esc(summary)+'</span>'+tpArrow()+'</button></div><div class="tp-actions"'+(open?'':' hidden')+'>'+sec.actions.map(a=>{
    const on=ids.includes(a.id),isExclusive=a.type==='exclusive',locked=a.type==='protected',can=!readOnly&&tpCanChange(a,actor),hint=isExclusive?'Только у владельца — не раздаётся':locked?'Включает только владелец':!can&&!readOnly?'Нет права назначать':sourceRoles.length&&on?'Из роли: '+source(a.id):'';
-   return '<div class="tp-action'+(isExclusive&&!on?' tp-muted':'')+'">'+(isExclusive?'<span class="tp-lock">'+tpLock()+'</span>':tpCheck(a.id,on,false,!can,a.label,'action'))+'<div class="tp-action-copy"><span>'+esc(a.label)+'</span>'+(hint?'<small>'+esc(hint)+'</small>':'')+(sourceRoles.length&&on&&(locked||isExclusive)?'<small>Из роли: '+esc(source(a.id))+'</small>':'')+'</div>'+(locked?'<span class="tp-lock" title="Включает только владелец">'+tpLock()+'</span>':'')+'</div>';}).join('')+'</div></section>';}).join('')+(tpLegacy(d).length?'<div class="tp-legacy"><small>Прежние возможности без точного соответствия в каталоге</small><div class="tm-tags">'+tpLegacy(d).map(x=>'<span class="tm-tag">'+esc(x)+'</span>').join('')+'</div></div>':'')+'</div>';
+   return '<div class="tp-action'+(isExclusive&&!on?' tp-muted':'')+'">'+(isExclusive?'<span class="tp-lock">'+tpLock()+'</span>':tpCheck(a.id,on,false,!can,a.label,'action'))+'<div class="tp-action-copy"><span>'+esc(a.label)+'</span>'+(hint?'<small>'+esc(hint)+'</small>':'')+(sourceRoles.length&&on&&(locked||isExclusive)?'<small>Из роли: '+esc(source(a.id))+'</small>':'')+'</div>'+(locked?'<span class="tp-lock" title="Включает только владелец">'+tpLock()+'</span>':'')+'</div>';}).join('')+'</div></section>';}).join('')+(tpLegacy(d).length?'<div class="tp-legacy" tabindex="-1"><small>Прежние возможности без точного соответствия в каталоге</small><div class="tm-tags">'+tpLegacy(d).map(x=>'<span class="tm-tag">'+esc(x)+'</span>').join('')+'</div></div>':'')+'</div>';
 }
 function tpDelta(before,after){const a=tpIds(before),b=tpIds(after);return {added:b.filter(id=>!a.includes(id)),removed:a.filter(id=>!b.includes(id))};}
 function tpAffected(r,d,selected=[]){const before=tpMemberIds(r),after=r?(d.employeeIds??before):selected,staff=[...new Set([...before,...after])].map(tPerson).filter(s=>s&&!s.disabled);let changed=0;for(const s of staff){const other=tRoleIds(s).filter(id=>id!==r?.id).map(tRole),a=tpUnion(before.includes(s.id)?[...other,r]:other),b=tpUnion(after.includes(s.id)?[...other,d]:other);if(JSON.stringify(a)!==JSON.stringify(b))changed++;}return {total:staff.length,changed};}
