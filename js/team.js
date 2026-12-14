@@ -136,7 +136,7 @@ function tStaffRoleBlock(s){
  const selected=choices.some(([id,,disabled])=>id===s.rolePickerValue&&!disabled)?s.rolePickerValue:'';
  return '<section class="tm-rolepicker-block" aria-labelledby="tm-rolepicker-title"><div class="tm-rolepicker-head"><h3 id="tm-rolepicker-title">'+title+'</h3>'+tClose('staff-role-cancel','Закрыть редактор роли',s.id)+'</div><select class="select" aria-label="'+title+'" id="tm-add-role">'+tOptions([['','Выберите роль',true],...choices],selected)+'</select><small>'+ (replace?'Выбранная роль заменит текущую. Для владельца нужен привязанный ключ.':'Права объединяются. Для владельца нужен ключ; складская роль назначается отдельно.')+'</small><p id="tm-roleerror" class="tm-error" role="alert"></p><div class="tm-cardactions">'+tbtn('staff-role-add',replace?'Изменить':'Добавить',s.id,'action btn go compact',!selected)+'</div></section>';
 }
-function tStaffRolePicker(s){if(!tCanManageRoles(s))return;const d=tCardState(s);d.rolePickerOpen=true;d.rolePickerValue='';tStaffModal(s);modal.querySelector('.tm-staffcard').scrollTop=0;uiSelectFocus($('#tm-add-role'));}
+function tStaffRolePicker(s){if(!tCanManageRoles(s))return;const d=tCardState(s);d.rolePickerOpen=true;d.rolePickerValue='';d.keyPanel=null;d.keyConfirm=null;tStaffModal(s);modal.querySelector('.tm-staffcard').scrollTop=0;uiSelectFocus($('#tm-add-role'));}
 function tApplyStaffRolePicker(d,id){if(!d.rolePickerOpen||!tStaffRoleChoices(d).some(([v,,disabled])=>v===id&&!disabled))return 'Выберите доступную роль.';const error=tSupportFamily(d)?tSupportRoleChange(d,id):tChangeStaffRole(d,id,true);if(!error){d.rolePickerOpen=false;d.rolePickerValue='';}return error;}
 function tChangeStaffRole(s,id,add){if(!tCanManageRoles(s))return 'Изменение ролей недоступно.';const ids=tRoleIds(s),r=tRole(id);if(add){if(!r||r.archived||!tpCanAssign(r)||ids.includes(id)||id==='warehouse')return 'Выберите доступную роль.';if(id==='owner'&&!s.keys.length)return 'Сначала привяжите ключ.';}else if(!ids.includes(id)||ids.length<=1)return 'У сотрудника должна остаться хотя бы одна роль.';tSetRoles(s,add?[...ids,id]:ids.filter(x=>x!==id));if(!tCanEmail(s))s.way='Ключ';return '';}
 
@@ -162,16 +162,23 @@ function tKeyRevokeButton(s,i){return '<button type="button" class="btn quiet ne
 function tKeyNotes(){return '<div class="tm-keynotes"><p class="tm-keynote">Потерян телефон или ноутбук — отзовите его ключ: войти им станет нельзя сразу.</p><p class="tm-keynote">Ключ из Связки iCloud или менеджера паролей Google живёт сразу на всех устройствах сотрудника: отозвали — вход закрыт на всех.</p></div>';}
 function tKeyRow(s,i,canKeys){return '<div class="tm-keyrow tm-keydevice">'+tKeyDevice(s,s.keys[i])+(canKeys?tKeyRevokeButton(s,i):'')+'</div>';}
 function tKeysModal(s){
- if(!s)return;
+ if(!s)return;const d=tCardState(s);d.rolePickerOpen=false;d.keyPanel='all';d.keyConfirm=null;tStaffModal(s);tFocusKeyPanel();
+}
+function tFocusKeyPanel(){const panel=modal.querySelector('#tm-key-inline');panel?.scrollIntoView({block:'nearest'});panel?.querySelector('h3')?.focus({preventScroll:true});}
+function tStaffKeyBlock(d,s){
+ const i=d.keyPanel;if(i==null||d.way!==s.way||i!=='all'&&s.keys[i]===undefined)return '';
  const canKeys=!s.self&&!s.disabled&&s.way==='Ключ',canMail=!s.self&&!s.disabled&&s.way==='Почта';
- const rows=s.keys.length?'<div class="tm-cardkeys">'+s.keys.map((k,i)=>tKeyRow(s,i,canKeys)).join('')+'</div>':'<p class="tm-cardempty">'+(s.way==='Почта'?'Ключи не используются':'Нет привязанных ключей')+'</p>';
- show('Ключи · '+s.email,'<div class="tm-keypanel">'+rows+(s.keys.length?tKeyNotes():'')+tKeyInvite(s)+'</div>',null,tKeyBack(s)+(canKeys?tbtn('key-invite',s.keys.length?'Ещё ключ':'Ссылка на ключ',s.id,'action'):canMail?tbtn('key-guide','Письмо ещё раз',s.id,'action'):''),'',false);
+ const title=i==='all'?'Ключи':s.keys.length===1?'Ключ':'Ключ '+(i+1);
+ const confirm=d.keyConfirm!=null&&canKeys&&s.keys[d.keyConfirm]!==undefined;
+ const rows=i==='all'?(s.keys.length?'<div class="tm-cardkeys">'+s.keys.map((k,n)=>tKeyRow(s,n,canKeys)).join('')+'</div>':'<p class="tm-cardempty">'+(s.way==='Почта'?'Ключи не используются':'Нет привязанных ключей')+'</p>'):'<div class="tm-cardkeys">'+tKeyRow(s,i,canKeys)+'</div>';
+ const content=confirm?'<p>Отозвать тестовое устройство «'+esc(s.keys[d.keyConfirm])+'»?</p><div class="tm-cardactions">'+tbtn('key-cancel-revoke','Отмена',s.id)+tbtn('key-revoke','Отозвать',s.id+':'+d.keyConfirm,'action')+'</div>':rows+(s.keys.length?tKeyNotes():'')+tKeyInvite(s)+'<div class="tm-cardactions">'+(canKeys?tbtn('key-invite',s.keys.length?'Ещё ключ':'Ссылка на ключ',s.id,'action'):canMail?tbtn('key-guide','Письмо ещё раз',s.id,'action'):'')+'</div>';
+ return '<section class="tm-rolepicker-block tm-inline-keypanel" id="tm-key-inline" aria-labelledby="tm-key-inline-title"><div class="tm-rolepicker-head"><h3 id="tm-key-inline-title" tabindex="-1">'+(confirm?'Отозвать ключ':esc(title))+'</h3>'+tClose('key-panel-close','Закрыть сведения о ключе',s.id)+'</div>'+content+'</section>';
 }
 function tStaffAvatar(s,readOnly=false){const editable=!readOnly&&tCardCanEdit(s,'avatar');return '<div class="tm-avatarblock">'+(editable?'<button type="button" class="tm-avatarbutton" data-tact="avatar-pick" data-tid="'+esc(s.id)+'" aria-label="'+(s.avatar?'Заменить фото':'Загрузить фото')+'" title="'+(s.avatar?'Заменить фото':'Загрузить фото')+'">'+uiAvatar(s.name||s.email,s.avatar,'lg')+'<span class="tm-avatarcamera"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="3"/></svg></span></button><input type="file" id="tm-avatar-file" accept="image/jpeg,image/png,image/webp" aria-label="Фотография сотрудника" hidden>'+(s.avatar?tbtn('avatar-remove','Удалить фото',s.id,'btn quiet compact tm-avatarremove'):''):uiAvatar(s.name||s.email,s.avatar,'lg'))+'</div>';}
 async function tReadAvatar(file){if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Выберите JPEG, PNG или WebP до 8 МБ.');const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Не удалось прочитать фото.'));reader.readAsDataURL(file);});const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('Не удалось открыть изображение.'));image.src=data;});if(!img.naturalWidth||!img.naturalHeight)throw Error('Не удалось открыть изображение.');const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d'),side=Math.min(img.naturalWidth,img.naturalHeight);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,256,256);ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);const result=canvas.toDataURL('image/jpeg',.82);if(!uiAvatarPhoto(result))throw Error('Не удалось подготовить фото.');return result;}
 async function tHandleAvatar(input){const d=TM.cardDraft,s=d&&tPerson(d.id),file=input.files?.[0];if(!s||!file||!tCardCanEdit(s,'avatar'))return;const ticket={};TM.avatarTicket=ticket;try{const data=await tReadAvatar(file);if(TM.avatarTicket!==ticket||TM.cardDraft!==d||!modal.open||!modal.querySelector('.tm-staffcard'))return;d.avatar=data;tStaffModal(s);}catch(e){if(TM.avatarTicket===ticket&&TM.cardDraft===d){const error=$('#tm-carderror');if(error){error.textContent=e.message;error.scrollIntoView({block:'nearest'});}else notify(e.message);}}finally{input.value='';}}
-function tKeyChips(s){if(s.way==='Почта')return '<span class="tm-tag">Почта</span>';if(!s.keys.length)return '<span class="muted">Нет привязанных ключей</span>';return '<div class="tm-tags">'+s.keys.map((k,i)=>uiToggleChip(s.keys.length===1?'Ключ':'Ключ '+(i+1),false,'data-tact="key-detail" data-tid="'+esc(s.id+':'+i)+'" aria-haspopup="dialog"').replace(' aria-pressed="false"','')).join('')+'</div>';}
-function tKeyDetail(s,i){if(!s||!Number.isInteger(i)||s.keys[i]===undefined)return;const canKeys=!s.self&&!s.disabled&&s.way==='Ключ';show(s.keys.length===1?'Ключ':'Ключ '+(i+1),'<div class="tm-keypanel"><div class="tm-cardkeys">'+tKeyRow(s,i,canKeys)+'</div>'+tKeyNotes()+tKeyInvite(s)+'</div>',null,tKeyBack(s)+(canKeys?tbtn('key-invite','Ещё ключ',s.id,'action'):''),'',false);}
+function tKeyChips(s){if(s.way==='Почта')return '<span class="tm-tag">Почта</span>';if(!s.keys.length)return '<span class="muted">Нет привязанных ключей</span>';return '<div class="tm-tags">'+s.keys.map((k,i)=>{const open=TM.cardDraft?.id===s.id&&TM.cardDraft.keyPanel===i;return uiToggleChip(s.keys.length===1?'Ключ':'Ключ '+(i+1),open,'data-tact="key-detail" data-tid="'+esc(s.id+':'+i)+'" aria-expanded="'+open+'"'+(open?' aria-controls="tm-key-inline"':'')).replace(/ aria-pressed="(?:true|false)"/,'');}).join('')+'</div>';}
+function tKeyDetail(s,i){if(!s||!Number.isInteger(i)||s.keys[i]===undefined)return;const d=tCardState(s),wasOpen=d.keyPanel===i;d.rolePickerOpen=false;d.keyPanel=wasOpen?null:i;d.keyConfirm=null;tStaffModal(s);if(wasOpen)modal.querySelector('[data-tact="key-detail"][data-tid="'+s.id+':'+i+'"]')?.focus({preventScroll:true});else tFocusKeyPanel();}
 function tStaffLogin(s,saved,loginActions,invite){
  const editable=tCardCanEdit(s,'way'),same=s.way===saved.way;
  const method=tCardSegment(s,'Способ входа','support-way',[['Ключ','Ключ',!editable],['Почта','Почта',!editable]],s.way);
@@ -180,11 +187,11 @@ function tStaffLogin(s,saved,loginActions,invite){
 }
 function tStaffCard(s,editing=''){
  const saved=tPerson(s.id)||s,canKeys=!saved.self&&!saved.disabled&&saved.way==='Ключ';
- const invite=tKeyInvite(saved);
+ const invite=s.keyPanel==null?tKeyInvite(saved):'';
  const loginActions=!saved.self&&!saved.disabled&&saved.way==='Почта'?tbtn('guide',saved.sent?'Письмо ещё раз':'Письмо со входом',s.id):canKeys&&!saved.keys.length?tbtn('invite','Ссылка на ключ',s.id):'';
  const brands=s.brands?.length?tBrandChips(s,'card',true):'<p class="tm-cardempty">Нет закреплённых брендов</p>';
- return '<div class="tm-staffcard">'+tStaffRoleBlock(s)+'<div class="tm-staff-summary">'+
- (s.self?'<p class="tm-cardhint">Собственная роль и параметры доступа защищены от изменения.</p>':'')+tStaffAccess(s)+
+ return '<div class="tm-staffcard">'+tStaffRoleBlock(s)+tStaffKeyBlock(s,saved)+'<div class="tm-staff-summary">'+
+ tStaffAccess(s)+(s.self?'<p class="tm-cardhint">Собственная роль и параметры доступа защищены от изменения.</p>':'')+
  tCardField(s,'telegramId','Не задан','Учебный бот сотрудников допускает только этот номер. Свой номер сотрудник может узнать командой /start. Пустое поле — бот не допускает сотрудника.','inputmode="numeric"')+
  tCardField(s,'telegram','@username','Бренды увидят Telegram сотрудника в своей «Команде» рядом с именем и почтой: @name или ссылка t.me/name.')+
  (tHasRole(s,'warehouse')?tCardSelect(s,'city',[['Москва','Москва'],['Дубай','Дубай']]):'')+
@@ -372,7 +379,7 @@ function tSave(){const d=TM.draft,add=TM.edit==='new',name=d.name.trim(),email=d
  Object.assign(s,{name,email,job:(d.job||'').trim(),role:d.role,way:['support','lead'].includes(d.role)?d.way:'Ключ',ips:d.restricted?d.ips:[],telegram:d.role==='manager'?d.telegram:'',city:d.role==='warehouse'?d.city:''});
  tSetRoles(s,ids);if(!tCanEmail(s))s.way='Ключ';if(add)D.team.push(s);tStaffLog(s,add?'Добавление':'Изменение сотрудника','Роли',old,tRoleNames(s));TM.edit=null;TM.draft=null;if(add&&s.way==='Ключ'){TM.link={id:s.id,value:'DEMO-INVITE-'+s.id};}else if(add){s.sent=true;}tRefresh();if(add&&s.way==='Ключ'){document.querySelector('[data-tact="staff-view"][data-tid="'+s.id+'"]')?.focus();tStaffModal(s);}notify('Сохранено в демо');}
 function tConfirm(title,body,fn){show(title,'<p>'+esc(body)+'</p>',()=>{fn();return true;});}
-function tInvite(s,fromKeys=false){if(!s||s.self||s.disabled||s.way!=='Ключ')return;TM.link={id:s.id,value:'DEMO-INVITE-'+String(TM.seq++).padStart(4,'0')};tStaffLog(s,'Приглашение','Учебное приглашение','—','Код создан');if(fromKeys)tKeysModal(s);else tStaffModal(s);notify('Учебный код готов');}
+function tInvite(s,fromKeys=false){if(!s||s.self||s.disabled||s.way!=='Ключ')return;TM.link={id:s.id,value:'DEMO-INVITE-'+String(TM.seq++).padStart(4,'0')};tStaffLog(s,'Приглашение','Учебное приглашение','—','Код создан');if(fromKeys&&tCardState(s).keyPanel==null)tKeysModal(s);else tStaffModal(s);notify('Учебный код готов');}
 function tFocusStaffAction(s){
  if(!s||!tNeedsAction(s)||TM.cardDraft?.id!==s.id)return;
  const row=modal.querySelector('#tm-staff-login');if(!row)return;
@@ -394,13 +401,14 @@ function tClick(a,id){if(tpHandle(a,id))return;let s=tPerson(id),d=TM.draft;
  if(a==='avatar-pick'){if(s&&tCardCanEdit(s,'avatar'))$('#tm-avatar-file')?.click();return;}
  if(a==='avatar-remove'){if(s&&tCardCanEdit(s,'avatar')){TM.avatarTicket=null;tCardState(s).avatar='';tStaffModal(s);}return;}
  if(a==='key-detail'){const [sid,index]=id.split(':');tKeyDetail(tPerson(sid),Number(index));return;}
+ if(a==='key-panel-close'||a==='key-cancel-revoke'){if(!s||TM.cardDraft?.id!==s.id)return;const index=TM.cardDraft.keyPanel;TM.cardDraft.keyConfirm=null;if(a==='key-panel-close')TM.cardDraft.keyPanel=null;tStaffModal(s);if(a==='key-panel-close')modal.querySelector('[data-tact="key-detail"][data-tid="'+s.id+':'+index+'"]')?.focus({preventScroll:true});else tFocusKeyPanel();return;}
  if(a==='journal-staff-view'){if(s)tOpenJournalStaff(s);return;}
  if(a==='role-staff-view'){if(!s||!modal.querySelector('.tm-rolecard'))return;if(tRoleDirty()&&!window.confirm('Закрыть роль без сохранения?'))return;TM.roleEdit=null;TM.roleDraft=null;TM.cardDraft=null;TM.avatarTicket=null;tStaffModal(s);return;}
  if(a==='log-remove-employee'){TJ.filters.employee=TJ.filters.employee.filter(v=>v!==id);tSyncJournalEmployee();tRefresh();$('#tm-logq')?.focus();return;}
  if(a==='support-way'){
  const pos=id.indexOf(':'),p=tPerson(id.slice(0,pos)),value=id.slice(pos+1);if(!p)return;const draft=tCardState(p);
  if(!tCanManageRoles(p))return;
- if(!tCardCanEdit(draft,'way')||!['Ключ','Почта'].includes(value))return;draft.way=value;
+ if(!tCardCanEdit(draft,'way')||!['Ключ','Почта'].includes(value))return;draft.way=value;draft.keyPanel=null;draft.keyConfirm=null;
  tStaffModal(p);modal.querySelector('[data-tact="'+a+'"][aria-checked="true"]')?.focus();return;}
  if(a==='staff-role-picker'){if(s)tStaffRolePicker(s);return;}
  if(a==='staff-role-cancel'){if(!s)return;const d=tCardState(s);d.rolePickerOpen=false;d.rolePickerValue='';tStaffModal(s);return;}
@@ -431,9 +439,9 @@ if(a==='tab'){if(TM.tab===id)return;if((TM.draft||TM.roleDraft)&&!window.confirm
  else if(a==='staff-card'){if(s)tStaffModal(s);return;}
  else if(a==='invite'||a==='key-invite'){tInvite(s,a==='key-invite');return;}
  else if(a==='copy'){const el=$('#tm-link');el.select();if(navigator.clipboard)navigator.clipboard.writeText(el.value).then(()=>notify('Скопировано')).catch(()=>notify('Код выделен — Ctrl+C'));else notify('Код выделен — Ctrl+C');return;}
- else if(a==='guide'||a==='key-guide'){if(!s||s.self||s.disabled||s.way!=='Почта')return;s.sent=true;tStaffLog(s,'Приглашение','Письмо','—','Имитация отправки');if(a==='key-guide')tKeysModal(s);else tStaffModal(s);notify('Демо: письмо не отправлено');return;}
- else if(a==='key-remove'){const [sid,i]=id.split(':');const p=tPerson(sid);if(!p||p.self||p.disabled||p.keys[Number(i)]===undefined)return;show('Отозвать ключ','<p>Отозвать тестовое устройство «'+esc(p.keys[Number(i)])+'»?</p>',null,tbtn('keys','К ключам',sid)+tbtn('key-revoke','Отозвать',id,'action'));return;}
- else if(a==='key-revoke'){const [sid,i]=id.split(':');const p=tPerson(sid);if(!p||p.self||p.disabled||p.keys[Number(i)]===undefined)return;const key=p.keys.splice(Number(i),1)[0];tStaffLog(p,'Изменение сотрудника','Ключ',key,'Отозван');TM.cardDraft=null;tRefresh();tKeysModal(p);return;}
+ else if(a==='guide'||a==='key-guide'){if(!s||s.self||s.disabled||s.way!=='Почта')return;s.sent=true;tStaffLog(s,'Приглашение','Письмо','—','Имитация отправки');tStaffModal(s);notify('Демо: письмо не отправлено');return;}
+ else if(a==='key-remove'){const [sid,i]=id.split(':');const p=tPerson(sid);if(!p||p.self||p.disabled||p.way!=='Ключ'||p.keys[Number(i)]===undefined)return;const draft=tCardState(p);draft.keyConfirm=Number(i);if(draft.keyPanel==null)draft.keyPanel=Number(i);tStaffModal(p);tFocusKeyPanel();return;}
+ else if(a==='key-revoke'){const [sid,i]=id.split(':');const p=tPerson(sid);if(!p||p.self||p.disabled||p.way!=='Ключ'||p.keys[Number(i)]===undefined||TM.cardDraft?.id!==p.id||TM.cardDraft.keyConfirm!==Number(i))return;const key=p.keys.splice(Number(i),1)[0];tStaffLog(p,'Изменение сотрудника','Ключ',key,'Отозван');TM.cardDraft=null;tRefresh();tKeysModal(p);return;}
  else if(a==='disable'){if(!tCanManageRoles(s))return;show('Отключить сотрудника?','<p class="muted tm-disable-copy">Сотрудник <b>'+esc(s.name||s.email)+'</b> потеряет доступ к демонстрационному кабинету. Его данные, роли и история сохранятся. Сотрудника можно будет восстановить из списка отключённых.</p>',()=>{s.disabled=true;s.disabledDate=new Date().toLocaleDateString('ru-RU');TM.edit=null;TM.draft=null;TM.cardDraft=null;TM.off=true;TM.needs=false;tStaffLog(s,'Отключение','Статус','Активен','Отключён');return true;});modal.querySelector('[data-act="save"]').textContent='Отключить';return;}
  else if(a==='restore'){tConfirm('Вернуть сотрудника','Восстановить демонстрационного сотрудника?',()=>{s.disabled=false;tStaffLog(s,'Восстановление','Статус','Отключён','Активен');});return;}
  else if(a==='new-role'){if(TM.tab==='roles')tNewRoleModal();return;}
