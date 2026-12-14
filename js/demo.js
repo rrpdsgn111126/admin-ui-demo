@@ -2,13 +2,13 @@
 const $=s=>document.querySelector(s), main=$('#main'), modal=$('#modal'), D=window.demoData;
 const S={view:'dash',days:30,query:'',filter:'Все',brand:'Все',limit:12,selected:null,marketing:'Воронка',message:'Пример текста',tariff:'1.0%'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function uiTableDateTime(date,time=''){const raw=String(date??'').trim(),m=raw.match(/^(\d{2}\.\d{2}\.\d{4})(?:,?\s+(\d{2}:\d{2})(?::\d{2})?)?$/);if(!m)return esc(raw||'—');const clock=String(time||m[2]||'').match(/^\d{2}:\d{2}/)?.[0];return '<span class="ui-table-datetime"><b>'+esc(m[1])+'</b>'+(clock?'<small>'+esc(clock)+'</small>':'')+'</span>';}
+function uiTableDateTime(date,time=''){const raw=String(date??'').trim(),m=raw.match(/^(\d{2}\.\d{2}\.\d{4})(?:,?\s+(\d{2}:\d{2})(?::\d{2})?)?$/);if(!m)return '<span class="ui-table-datetime">'+esc(raw||'—')+'</span>';const clock=String(time||m[2]||'').match(/^\d{2}:\d{2}/)?.[0];return '<span class="ui-table-datetime"><b>'+esc(m[1])+'</b>'+(clock?'<small>'+esc(clock)+'</small>':'')+'</span>';}
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
 const badge=s=>'<span class="status '+(['Активен','Успешно','Закрыт'].includes(s)?'ok':['На проверке','В обработке','Открыт','В работе'].includes(s)?'warn':['Отклонено','Ограничен'].includes(s)?'err':'')+'">'+esc(s)+'</span>';
 const seg=(items,active,attr)=>'<div class="seg">'+items.map(v=>'<button type="button" data-'+attr+'="'+esc(v)+'" class="'+(String(v)===String(active)?'on':'')+'">'+esc(typeof v==='number'?v+' дней':v)+'</button>').join('')+'</div>';
 const heading=(title,extra='')=>'<div class="cbar"><h1>'+esc(title)+'</h1><span class="sp"></span>'+extra+'</div>';
 const block=(title,body,extra='')=>'<section class="block"><div class="bh"><h2>'+esc(title)+'</h2><span class="sp"></span>'+extra+'</div>'+body+'</section>';
-const table=(headers,rows)=>'<div class="table-scroll"><table class="demo-table"><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+const table=(headers,rows)=>'<div class="table-scroll"><table class="demo-table"><thead><tr>'+headers.map(x=>'<th'+(['Дата','Время','Регистрация','Дата архивации','Дата и время'].includes(x)?' class="ui-date-column"':'')+'>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
 const tr=(cells,detail='')=>'<tr'+(detail?' data-detail="'+esc(detail)+'" tabindex="0" role="button"':'')+'>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
 const pair=(k,v)=>'<div class="detail-pair"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';
 const person=c=>'<div class="person"><span class="demo-avatar">'+esc(c.name.split(' ').slice(0,2).map(x=>x[0]).join(''))+'</span><span class="stack"><b>'+esc(c.name)+'</b><small>'+esc(c.email)+'</small></span></div>';
