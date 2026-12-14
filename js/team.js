@@ -1,5 +1,5 @@
 'use strict';
-const TM={edit:null,draft:null,roleEdit:null,roleDraft:null,off:false,led:null,log:false,query:'',action:'Все',seq:10,rseq:3,link:null,tab:'staff',roleView:null,staffView:null,staffQuery:'',filters:{job:[],role:[],section:[],way:[],brands:[]},filterDraft:{job:[],role:[],section:[],way:[],brands:[]},filterOpen:false,needs:false,staffSort:{key:'name',dir:1},roleSort:{key:'name',dir:1},returnView:'team'};
+const TM={edit:null,draft:null,roleEdit:null,roleDraft:null,off:false,led:null,log:false,query:'',action:'Все',seq:10,rseq:3,link:null,tab:'staff',roleView:null,roleEntrySection:'',staffView:null,staffQuery:'',filters:{job:[],role:[],section:[],way:[],brands:[]},filterDraft:{job:[],role:[],section:[],way:[],brands:[]},filterOpen:false,needs:false,staffSort:{key:'name',dir:1},roleSort:{key:'name',dir:1},returnView:'team'};
 // Role matrix and separate built-in capabilities, transcribed from the observed UI.
 const TSECS=['Сводка','Клиенты','Транзакции','Воронка','Партнёрка','Журнал'];
 const TLEVEL=['—','Просмотр','Правка'];
@@ -70,7 +70,7 @@ const tGroup=name=>'<h3 class="tm-group">'+name+'</h3>';
 const tErr=()=>'<p class="tm-error" role="alert" id="tm-error"></p>';
 const tOptions=(list,cur)=>list.map(([v,n,dis,description])=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+(dis?' disabled':'')+(description?' data-description="'+esc(description)+'"':'')+'>'+esc(n)+'</option>').join('');
 function tRoleOptionDescription(r,disabled=false){if(!r)return '';if(disabled&&r.id==='owner')return 'Для назначения владельца нужен привязанный ключ.';if(disabled&&r.id==='warehouse')return 'Складская роль назначается отдельно.';return r.system?'Встроенная: '+tRoleSummary(r):tRoleSections(r).join(' · ')||'Нет настроенных разделов';}
-function teamLeave(){tResetJournal();TJ.origin=null;Object.assign(TM,{cardDraft:null,edit:null,draft:null,roleEdit:null,roleDraft:null,off:false,led:null,log:false,link:null,query:'',action:'Все',tab:'staff',roleView:null,staffView:null,staffQuery:'',filters:{job:[],role:[],section:[],way:[],brands:[]},filterDraft:{job:[],role:[],section:[],way:[],brands:[]},filterOpen:false,needs:false,staffSort:{key:'name',dir:1},roleSort:{key:'name',dir:1}});}
+function teamLeave(){tResetJournal();TJ.origin=null;Object.assign(TM,{cardDraft:null,edit:null,draft:null,roleEdit:null,roleDraft:null,off:false,led:null,log:false,link:null,query:'',action:'Все',tab:'staff',roleView:null,roleEntrySection:'',staffView:null,staffQuery:'',filters:{job:[],role:[],section:[],way:[],brands:[]},filterDraft:{job:[],role:[],section:[],way:[],brands:[]},filterOpen:false,needs:false,staffSort:{key:'name',dir:1},roleSort:{key:'name',dir:1}});}
 function tStaffRow(s){
  const open=TM.edit===s.id,access=tRoleSections(tEffectiveRole(s)),issue=tNeedsAction(s);
  const tags=access.length?'<div class="tm-tags">'+(access.slice(0,2).map(v=>'<span class="tm-tag">'+esc(v)+'</span>').join('')+(access.length>2?'<span class="tm-tag" tabindex="0" title="'+esc(access.join(', '))+'">+'+(access.length-2)+'</span>':''))+'</div>':'<span class="muted">—</span>';
@@ -290,15 +290,22 @@ function tRoleBody(r){return tpRoleBody(r);}
 function tRoleHeader(r,editing=false){const name=r.system?r.name:TM.roleDraft.rname;return '<div class="tm-cardtitle'+(editing?' is-editing':'')+'"><h2 id="demo-modal-title"'+(editing?' class="tm-card-heading-hidden"':'')+'>'+esc(name||'Не задано')+'</h2>'+(r.system?'<span class="status tm-role-system-tag">Встроенная'+uiFieldHelp('tm-help-system-role','Встроенная роль','Изменить роль нельзя.')+'</span>':editing?'<input class="field tm-cardinput" id="tm-role-name" data-tfield="rname" aria-label="Название роли" autocomplete="off" value="'+esc(name)+'">':(tpActorKey()?tEditPencil('Изменить: название роли','role-name-edit',r.id):''))+'</div>';}
 function tRoleModal(r,editing=false){if(!r||r.archived)return;TM.roleView=r.id;if(TM.roleEdit!==r.id||!TM.roleDraft){TM.roleEdit=r.id;TM.roleDraft=tRoleSnapshot(r);}show(r.system?r.name:TM.roleDraft.rname||'Не задано','<div class="tm-staffcard tm-rolecard">'+tRoleBody(r)+'</div>',null,(tpActorKey()?tbtn('tp-copy','Создать копию',r.id):'')+(!r.system&&tpActorKey()&&!tUsed(r.id)?tbtn('archive','В архив',r.id):'')+((!r.system&&tpActorKey()||tpCanManageMembers(r))?'<button type="button" class="action tm-card-saveall" data-tact="save-role"'+(tRoleDirty()?'':' hidden')+'>Сохранить</button>':''),tRoleHeader(r,editing),false);if(editing)$('#tm-role-name')?.focus({preventScroll:true});}
 function tNewRoleModal(){if(tpActorKey())tpShowNew();else notify("Для создания роли нужен вход ключом.");}
+function tFocusRolePermission(id){
+ const body=modal.querySelector('.tm-rolecard'),section=body&&[...body.querySelectorAll('[data-tp-section]')].find(el=>el.dataset.tpSection===id);
+ if(!section)return;
+ const trigger=section.querySelector('[data-tp-expand]');
+ trigger?.focus({preventScroll:true});
+ body.scrollTop+=section.getBoundingClientRect().top-body.getBoundingClientRect().top-12;
+}
 function tRoleEditModal(){const r=TM.roleEdit==='new'?{id:'new'}:tRole(TM.roleEdit),body=modal.querySelector('.tm-rolecard');if(!r||!TM.roleDraft||!body)return;body.innerHTML=tRoleBody(r);tRoleUpdate();}
-document.addEventListener('close',e=>{if(e.target.id==='modal'&&!e.target.open&&TM.roleView){const id=TM.roleView;TM.roleView=null;TM.roleEdit=null;TM.roleDraft=null;document.querySelector(id==='new'?'[data-tact="new-role"]':'[data-tact="role-view"][data-tid="'+id+'"]')?.focus();}},true);
+document.addEventListener('close',e=>{if(e.target.id==='modal'&&!e.target.open&&TM.roleView){const id=TM.roleView,section=TM.roleEntrySection;TM.roleView=null;TM.roleEdit=null;TM.roleDraft=null;TM.roleEntrySection='';const direct=section&&document.querySelector('button[data-tact="role-permission-view"][data-tid="'+id+':'+section+'"]');(direct||document.querySelector(id==='new'?'[data-tact="new-role"]':'[data-tact="role-view"][data-tid="'+id+'"]'))?.focus({preventScroll:true});}},true);
 function tSortButton(key,label,kind){const sort=kind==='log'?TJ.sort:kind==='staff'?TM.staffSort:TM.roleSort,active=sort.key===key;return '<button type="button" class="tm-sort'+(active?' on':'')+'" data-tact="'+kind+'-sort" data-tid="'+key+'" aria-label="'+esc(label+(active?(sort.dir===1?', по возрастанию':', по убыванию'):', сортировать'))+'">'+esc(label)+'<span aria-hidden="true">'+(active?(sort.dir===1?'↑':'↓'):'↕')+'</span></button>';}
 function tSorted(rows,sort,value){return [...rows].sort((a,b)=>{const x=value(a,sort.key),y=value(b,sort.key);return sort.dir*(typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'ru',{numeric:true,sensitivity:'base'}));});}
 function tRoles(){
  const columns=[['name','Роль'],...TSECS.map((label,i)=>['level'+i,label]),['count','Людей'],['changed','Изменения']];
  const order=(r,k)=>{const sec=tpSection(TSECS[Number(k.slice(5))]);return sec?tpState(sec,tpIds(r)).count:0;};
  const rows=tSorted(tActiveRoles(),TM.roleSort,(r,k)=>k.startsWith('level')?order(r,k):({name:r.name,count:tCount(r.id),changed:tRoleDate(r)})[k]);
- return '<section class="block tm-roles"><div class="table-scroll"><table class="demo-table tm-rolelist"><thead><tr>'+columns.map(([key,label])=>'<th aria-sort="'+(TM.roleSort.key===key?(TM.roleSort.dir===1?'ascending':'descending'):'none')+'">'+tSortButton(key,label,'role')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr data-trole="'+esc(r.id)+'"><td><button type="button" class="tm-role-name" data-tact="role-view" data-tid="'+esc(r.id)+'" aria-haspopup="dialog"><b>'+esc(r.name)+'</b></button>'+(r.system?'<small class="tm-system">Встроенная</small>':'')+'</td>'+TSECS.map((_,i)=>{const summary=tpSummaryCell(r,TSECS[i]);return '<td class="tm-role-level"><span title="'+esc(TSECS[i]+': '+summary)+'">'+esc(summary)+'</span></td>';}).join('')+'<td>'+tCount(r.id)+'</td><td><div class="tm-role-date">'+uiTableDateTime(tRoleModified(r))+'</div></td></tr>').join('')+'</tbody></table></div></section>';
+ return '<section class="block tm-roles"><div class="table-scroll"><table class="demo-table tm-rolelist"><thead><tr>'+columns.map(([key,label])=>'<th aria-sort="'+(TM.roleSort.key===key?(TM.roleSort.dir===1?'ascending':'descending'):'none')+'">'+tSortButton(key,label,'role')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr data-trole="'+esc(r.id)+'"><td><button type="button" class="tm-role-name" data-tact="role-view" data-tid="'+esc(r.id)+'" aria-haspopup="dialog"><b>'+esc(r.name)+'</b></button>'+(r.system?'<small class="tm-system">Встроенная</small>':'')+'</td>'+TSECS.map(name=>{const summary=tpSummaryCell(r,name),section=tpSection(name);if(!section)return '<td class="tm-role-level">'+esc(summary)+'</td>';const id=esc(r.id+':'+section.id),label=esc(r.name+' — '+name+': '+summary);return '<td class="tm-role-level" data-tact="role-permission-view" data-tid="'+id+'"><button type="button" class="tm-role-permission-link" data-tact="role-permission-view" data-tid="'+id+'" aria-haspopup="dialog" aria-label="'+label+'" title="'+label+'">'+esc(summary)+'</button></td>';}).join('')+'<td>'+tCount(r.id)+'</td><td><div class="tm-role-date">'+uiTableDateTime(tRoleModified(r))+'</div></td></tr>').join('')+'</tbody></table></div></section>';
 }
 function tRoleArchive(){const rows=TROLES.filter(r=>r.archived).slice().sort((a,b)=>(b.archivedAt||0)-(a.archivedAt||0)||a.name.localeCompare(b.name,'ru'));const date=r=>r.archivedAt?new Date(r.archivedAt).toLocaleString('ru-RU',{timeZone:'Asia/Dubai'}):tRoleModified(r);show('Архив',rows.length?table(['Роль','Дата архивации'],rows.map(r=>tr([esc(r.name),uiTableDateTime(date(r))]))):'<div class="tm-cardempty">В архиве пока нет ролей</div>',null,'','',false);}
 function tCompareRows(a,b){return tpCompareRows(a,b);}
@@ -416,7 +423,7 @@ function tClick(a,id){if(tpHandle(a,id))return;let s=tPerson(id),d=TM.draft;
  if(a==='card-edit'){const [sid,k]=id.split(':'),p=tPerson(sid);if(p&&['name','email'].includes(k)&&tCardCanEdit(p,k))tStaffModal(p,k);return;}
  if(a==='card-save-all'){if(!s)return;const error=tCardCommit(s);if(error){$('#tm-carderror').textContent=error;$('#tm-carderror').scrollIntoView({block:'nearest'});return;}tRefresh();tStaffModal(s);notify('Сохранено в демо');return;}
  if(['disable','restore','invite','guide','key-invite','key-guide','key-remove','key-revoke'].includes(a)&&tCardDirty()){notify('Сначала сохраните изменения карточки или закройте её без сохранения.');return;}
-if(a==='tab'){if(TM.tab===id)return;if((TM.draft||TM.roleDraft)&&!window.confirm('Закрыть форму без сохранения?'))return;Object.assign(TM,{tab:id,edit:null,draft:null,roleEdit:null,roleDraft:null,roleView:null,staffView:null,link:null,led:null,filterOpen:false});tRefresh();document.querySelector('[data-tact="tab"][data-tid="'+id+'"]').focus();return;}
+if(a==='tab'){if(TM.tab===id)return;if((TM.draft||TM.roleDraft)&&!window.confirm('Закрыть форму без сохранения?'))return;Object.assign(TM,{tab:id,edit:null,draft:null,roleEdit:null,roleDraft:null,roleView:null,roleEntrySection:'',staffView:null,link:null,led:null,filterOpen:false});tRefresh();document.querySelector('[data-tact="tab"][data-tid="'+id+'"]').focus();return;}
  if(a==='staff-sort'||a==='role-sort'){const k=a==='staff-sort'?'staffSort':'roleSort',old=TM[k];TM[k]={key:id,dir:old.key===id?-old.dir:1};tRefresh();document.querySelector('[data-tact="'+a+'"][data-tid="'+id+'"]')?.focus();return;}
  if(a==='clear-staff-search'){const input=$('#tm-staffq');if(input){input.value='';tStaffSearchChanged(input);input.focus();}return;}
  if(a==='needs'||a==='needs-clear'){TM.needs=a==='needs'?!TM.needs:false;TM.off=false;tRefresh();document.querySelector('[data-tact="needs"]')?.focus();return;}
@@ -424,7 +431,18 @@ if(a==='tab'){if(TM.tab===id)return;if((TM.draft||TM.roleDraft)&&!window.confirm
  if(a==='reset-staff'){Object.assign(TM,{staffQuery:'',filters:tBlankFilters(),filterOpen:false,needs:false,off:false});tRefresh();return;}
  if(tFilterClick(a,id))return;
  if(a==='staff-view'){if(!s)return;TM.cardDraft=null;if(TM.draft&&!window.confirm('Закрыть форму без сохранения?'))return;const refresh=Boolean(TM.edit||TM.filterOpen);TM.edit=null;TM.draft=null;TM.staffView=null;TM.filterOpen=false;if(refresh)tRefresh();document.querySelector('[data-tact="staff-view"][data-tid="'+id+'"]')?.focus();tStaffModal(s);return;}
- if(a==='role-view'){const r=tRole(id);if(!r||r.archived)return;if(TM.roleDraft&&(TM.roleEdit==='new'||tRoleDirty())&&!window.confirm('Закрыть форму без сохранения?'))return;TM.roleEdit=null;TM.roleDraft=null;tRefresh();document.querySelector('[data-tact="role-view"][data-tid="'+id+'"]')?.focus();tRoleModal(r);return;}
+ if(a==='role-view'||a==='role-permission-view'){
+  const direct=a==='role-permission-view',[roleId,sectionId]=direct?id.split(':'):[id,''],r=tRole(roleId),section=direct?tpSection(sectionId):null;
+  if(!r||r.archived||(direct&&!section))return;
+  if(TM.roleDraft&&(TM.roleEdit==='new'||tRoleDirty())&&!window.confirm('Закрыть форму без сохранения?'))return;
+  TM.roleEdit=null;TM.roleDraft=null;TM.roleEntrySection=section?.id||'';
+  if(section){TP_OPEN.clear();TP_OPEN.add(section.id);}
+  tRefresh();
+  const trigger=direct?document.querySelector('button[data-tact="role-permission-view"][data-tid="'+roleId+':'+section.id+'"]'):document.querySelector('[data-tact="role-view"][data-tid="'+roleId+'"]');
+  trigger?.focus({preventScroll:true});tRoleModal(r);
+  if(section)tFocusRolePermission(section.id);
+  return;
+ }
  if(a==='role-archive'){if(TM.tab==='roles')tRoleArchive();return;}
  if(a==='compare'){tCompare();return;}
  if(a==='add'||a==='edit'){if(modal.open)modal.close();tStart(a==='add'?'new':id);document.querySelector('[data-tfield="name"]')?.focus();return;}

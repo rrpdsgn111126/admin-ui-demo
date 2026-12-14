@@ -18,12 +18,39 @@ with sync_playwright() as p:
    page.set_content(markup)
    for f in styles:page.add_style_tag(content=(root/f).read_text())
    for f in scripts:page.add_script_tag(content=(root/f).read_text())
-   page.locator('[data-view="team"]').click();page.locator('[data-tact="tab"][data-tid="roles"]').click();page.locator('[data-tact="role-view"][data-tid="r1"]').click()
+   page.locator('[data-view="team"]').click();page.locator('[data-tact="tab"][data-tid="roles"]').click()
+   # Every permission summary, including empty and full, deep-links without editing.
+   for rid in ('r1','owner','tester'):
+    for sid in ('summary','clients','transactions','funnel','affiliate','journal'):
+     trigger=page.locator('button[data-tact="role-permission-view"][data-tid="'+rid+':'+sid+'"]')
+     assert trigger.count()==1
+     before=page.evaluate("(id)=>JSON.stringify(tpIds(tRole(id)))",rid)
+     trigger.click()
+     role=page.locator('.tm-rolecard');sec=role.locator('[data-tp-section="'+sid+'"]');expand=sec.locator('[data-tp-expand]')
+     assert role.is_visible() and expand.get_attribute('aria-expanded')=='true'
+     assert sec.locator('.tp-actions').is_visible()
+     assert role.locator('.tp-expand[aria-expanded="true"]').count()==1
+     assert expand.evaluate("(e)=>{const r=e.getBoundingClientRect(),b=e.closest('.tm-rolecard').getBoundingClientRect();return r.top>=b.top-1&&r.bottom<=b.bottom+1}")
+     assert expand.evaluate("(e)=>e===document.activeElement")
+     assert page.evaluate("(id)=>JSON.stringify(tpIds(tRole(id)))",rid)==before
+     assert not page.evaluate("()=>tRoleDirty()")
+     if rid=='owner':assert role.locator('.tp-editor input:not(:disabled)').count()==0
+     page.locator('#modal .modal-head [data-act="close"]').click()
+     assert trigger.evaluate("(e)=>e===document.activeElement")
+   # Click the full cell as well as the text, then verify keyboard activation.
+   page.locator('td[data-tact="role-permission-view"][data-tid="r1:clients"]').click(position={'x':2,'y':2})
+   assert page.locator('.tm-rolecard [data-tp-expand="clients"]').get_attribute('aria-expanded')=='true'
+   page.locator('#modal .modal-head [data-act="close"]').click()
+   trigger=page.locator('button[data-tact="role-permission-view"][data-tid="r1:clients"]')
+   trigger.focus();trigger.press('Enter')
+   assert page.locator('.tm-rolecard [data-tp-expand="clients"]').get_attribute('aria-expanded')=='true'
+   page.locator('#modal .modal-head [data-act="close"]').click()
+   page.locator('button[data-tact="role-permission-view"][data-tid="r1:clients"]').click()
    assert page.locator('html').get_attribute('data-theme')==theme
    assert page.locator('.tp-editor').is_visible()
    assert page.locator('.tp-check input').evaluate_all("(nodes)=>nodes.every(e=>getComputedStyle(e).width==='13px'&&getComputedStyle(e).height==='13px')")
    assert page.locator('.tp-check').first.evaluate("(e)=>getComputedStyle(e).width")=='24px'
-   sec=page.locator('[data-tp-section="clients"]');sec.locator('[data-tp-expand]').click()
+   sec=page.locator('[data-tp-section="clients"]');assert sec.locator('[data-tp-expand]').get_attribute('aria-expanded')=='true'
    parent=sec.locator('[data-tp-id="clients"]');assert parent.evaluate('(e)=>e.indeterminate')
    assert sec.locator('[data-tp-id="clients.balance"]').is_enabled()
    assert sec.locator('[data-tp-id="clients.limit"]').count()==0

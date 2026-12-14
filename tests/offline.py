@@ -1042,6 +1042,12 @@ try:
                 role_row.locator('td').last.click()
                 assert page.locator('.tm-rolecard').is_visible()
                 page.locator('#modal [data-act="close"]').click()
+                role_row.locator('button.tm-role-permission-link').last.click()
+                permission_card = page.locator('.tm-rolecard')
+                assert permission_card.locator('[data-tp-expand="journal"]').get_attribute('aria-expanded') == 'true'
+                assert permission_card.locator('[data-tp-section="journal"] .tp-actions').is_visible()
+                assert not page.evaluate("()=>tRoleDirty()")
+                page.locator('#modal [data-act="close"]').click()
                 assert page.locator('.tm-roles .tm-foot').count() == 0
                 assert page.locator('.tm-rolelist tbody tr').last.locator('td').last.evaluate("(e)=>getComputedStyle(e).borderBottomWidth") == '0px'
                 for cell in (page.locator('.tm-rolelist th').last, page.locator('.tm-rolelist tbody tr').first.locator('td').last):
