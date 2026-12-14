@@ -157,6 +157,38 @@ try:
                 assert close.evaluate("(e)=>getComputedStyle(e).outlineStyle") != 'none'
                 page.keyboard.press('Escape')
                 assert not dialog.is_visible()
+                # Archived roles: entry point, empty state, archive and exclusion from comparison.
+                page.goto(origin+'/index.html?check=archive', wait_until='networkidle')
+                page.locator('[data-view="team"]').click()
+                page.locator('[data-tact="tab"][data-tid="roles"]').click()
+                archive = page.locator('[data-tact="role-archive"]')
+                compare = page.locator('[data-tact="compare"]')
+                assert archive.inner_text() == 'Архив'
+                assert archive.evaluate("(e)=>e.nextElementSibling.dataset.tact==='compare'")
+                archive.click()
+                assert title.inner_text() == 'Архив'
+                assert dialog.get_by_text('В архиве пока нет ролей', exact=True).is_visible()
+                dialog.locator('.modal-head .icon-close').click()
+                active = page.locator('.tm-rolelist tbody tr')
+                count = active.count()
+                page.locator('[data-tact="role-view"][data-tid="r2"]').click()
+                dialog.locator('[data-tact="archive"]').click()
+                dialog.locator('[data-act="save"]').click()
+                assert active.count() == count-1
+                assert page.locator('[data-trole="r2"]').count() == 0
+                archive.click()
+                assert title.inner_text() == 'Архив'
+                assert dialog.locator('tbody tr').count() == 1
+                assert dialog.locator('tbody tr').first.locator('td').first.inner_text() == 'Маркетолог'
+                assert dialog.locator('tbody tr').first.locator('td').last.inner_text() != '—'
+                dialog.locator('.modal-head .icon-close').click()
+                compare.click()
+                assert dialog.locator('#tm-compare-a option[value="r2"]').count() == 0
+                assert dialog.locator('#tm-compare-b option[value="r2"]').count() == 0
+                dialog.locator('.modal-head .icon-close').click()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
+                assert archive.count() == 0
+                print(f'PASS role archive: {engine} / {width}px / {theme}', flush=True)
                 # Shared field state: pointer and keyboard use the same single border as icon search.
                 page.goto(origin+'/index.html?check=fields#design-system', wait_until='networkidle')
                 page.locator('[data-ds-tab="components"]').click()
