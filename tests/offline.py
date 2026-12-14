@@ -100,6 +100,10 @@ try:
                 assert scope.bounding_box()['width'] < dialog.locator('.tm-logscope-wrap').bounding_box()['width']
                 employee_input.fill('Анна')
                 assert dialog.locator('#tm-logemployee-results').is_visible()
+                assert dialog.locator('#tm-logemployee-results [role="option"] .ui-staffavatar').count() == dialog.locator('#tm-logemployee-results [role="option"]').count()
+                assert dialog.locator('.modal-actions').evaluate("e => getComputedStyle(e).borderTopWidth") == '0px'
+                assert dialog.locator('.tm-filtergroup').last.evaluate("e => getComputedStyle(e).borderBottomWidth") == '0px'
+                assert dialog.locator('.tm-logscope[role="radiogroup"] [aria-checked="true"]').count() == 1
                 employee_input.press('ArrowDown')
                 employee_input.press('Enter')
                 assert dialog.locator('#tm-logemployee-chips').get_by_text('Анна Тестова').is_visible()
@@ -765,7 +769,7 @@ try:
                 page.locator('[data-tact="filter-toggle"]').click()
                 card.locator('[data-tact="filter-clear-draft"]').click()
                 card.locator('[data-tact="filter-expand"][data-tid="employee"]').click()
-                assert card.locator('[data-tact="log-scope"][data-tid="either"]').get_attribute('aria-pressed') == 'true'
+                assert card.locator('[data-tact="log-scope"][data-tid="either"]').get_attribute('aria-checked') == 'true'
                 page.keyboard.press('Escape')
                 assert page.locator('#tm-loglist tbody tr').count() == 1
                 page.locator('[data-tact="filter-clear-all"]').click()
