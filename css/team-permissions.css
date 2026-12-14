@@ -31,7 +31,7 @@
 .tm-key-accordion .tm-cardinvite{background:transparent;padding:0}
 
 /* Keep the login row boundary, but remove separators between key accordions. */
-.tm-key-accordion>.tm-key-section:has(+.tm-key-section){border-bottom:0}
+.tm-key-accordion>.tm-key-section{border-bottom:0}
 
 /* Role summary cells link directly to the matching permission section. */
 .tm-role-permission-link{display:block;width:100%;padding:0;text-align:inherit;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
