@@ -189,7 +189,7 @@ function tStaffCard(s,editing=''){
  const loginActions=!saved.self&&!saved.disabled&&saved.way==='Почта'?tbtn('guide',saved.sent?'Письмо ещё раз':'Письмо со входом',s.id):canKeys&&!saved.keys.length?tbtn('invite','Ссылка на ключ',s.id):'';
  const brands=s.brands?.length?tBrandChips(s,'card',true):'<p class="tm-cardempty">Нет закреплённых брендов</p>';
  return '<div class="tm-staffcard">'+tStaffRoleBlock(s)+'<div class="tm-staff-summary">'+
- tStaffAccess(s)+(s.self?'<p class="tm-cardhint">Собственная роль и параметры доступа защищены от изменения.</p>':'')+
+ tStaffAccess(s)+
  tCardField(s,'telegramId','Не задан','Учебный бот сотрудников допускает только этот номер. Свой номер сотрудник может узнать командой /start. Пустое поле — бот не допускает сотрудника.','inputmode="numeric"')+
  tCardField(s,'telegram','@username','Бренды увидят Telegram сотрудника в своей «Команде» рядом с именем и почтой: @name или ссылка t.me/name.')+
  (tHasRole(s,'warehouse')?tCardSelect(s,'city',[['Москва','Москва'],['Дубай','Дубай']]):'')+
