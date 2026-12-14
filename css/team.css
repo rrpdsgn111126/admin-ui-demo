@@ -293,3 +293,9 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-staffroles button.tm-rolechip-link:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
 #modal:has(.tm-rolecard) .modal-head>.tm-role-back{margin-left:auto;justify-content:center}
 #modal:has(.tm-rolecard) .modal-head>.tm-role-back svg{transform:none}
+
+/* Keep employee permission chips on a single measured line. */
+.tm-rowpermissions{flex-wrap:nowrap;overflow:hidden;min-width:0;max-width:100%}
+.tm-rowpermissions>.tm-tag{flex:0 0 auto;white-space:nowrap;max-width:none}
+.tm-rowpermissions>.tm-tag[hidden]{display:none}
+.tm-rowpermissions>.tm-tag:focus-visible{outline-offset:-2px}
