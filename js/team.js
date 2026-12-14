@@ -115,7 +115,7 @@ function tStaffRoleBlock(s){
  if(!s.rolePickerOpen||!tCanManageRoles(s))return '';
  const replace=tSupportFamily(s),title=replace?'Изменить роль':'Добавить роль',choices=tStaffRoleChoices(s);
  const selected=choices.some(([id,,disabled])=>id===s.rolePickerValue&&!disabled)?s.rolePickerValue:'';
- return '<section class="tm-rolepicker-block" aria-labelledby="tm-rolepicker-title"><div class="tm-rolepicker-head"><h3 id="tm-rolepicker-title">'+title+': '+esc(s.name||s.email)+'</h3>'+tClose('staff-role-cancel','Закрыть редактор роли',s.id)+'</div><select class="select" aria-label="'+title+'" id="tm-add-role">'+tOptions([['','Выберите роль',true],...choices],selected)+'</select><small>'+ (replace?'Выбранная роль заменит текущую. Для владельца нужен привязанный ключ.':'Права объединяются. Для владельца нужен ключ; складская роль назначается отдельно.')+'</small><p id="tm-roleerror" class="tm-error" role="alert"></p><div class="tm-cardactions">'+tbtn('staff-role-add',replace?'Изменить':'Добавить',s.id,'action')+'</div></section>';
+ return '<section class="tm-rolepicker-block" aria-labelledby="tm-rolepicker-title"><div class="tm-rolepicker-head"><h3 id="tm-rolepicker-title">'+title+'</h3>'+tClose('staff-role-cancel','Закрыть редактор роли',s.id)+'</div><select class="select" aria-label="'+title+'" id="tm-add-role">'+tOptions([['','Выберите роль',true],...choices],selected)+'</select><small>'+ (replace?'Выбранная роль заменит текущую. Для владельца нужен привязанный ключ.':'Права объединяются. Для владельца нужен ключ; складская роль назначается отдельно.')+'</small><p id="tm-roleerror" class="tm-error" role="alert"></p><div class="tm-cardactions">'+tbtn('staff-role-add',replace?'Изменить':'Добавить',s.id,'action')+'</div></section>';
 }
 function tStaffRolePicker(s){if(!tCanManageRoles(s))return;const d=tCardState(s);d.rolePickerOpen=true;d.rolePickerValue='';tStaffModal(s);modal.querySelector('.tm-staffcard').scrollTop=0;uiSelectFocus($('#tm-add-role'));}
 function tApplyStaffRolePicker(d,id){if(!d.rolePickerOpen||!tStaffRoleChoices(d).some(([v,,disabled])=>v===id&&!disabled))return 'Выберите доступную роль.';const error=tSupportFamily(d)?tSupportRoleChange(d,id):tChangeStaffRole(d,id,true);if(!error){d.rolePickerOpen=false;d.rolePickerValue='';}return error;}
@@ -314,7 +314,7 @@ function tClick(a,id){let s=tPerson(id),d=TM.draft;
  if(a==='avatar-pick'){if(s&&tCardCanEdit(s,'avatar'))$('#tm-avatar-file')?.click();return;}
  if(a==='avatar-remove'){if(s&&tCardCanEdit(s,'avatar')){TM.avatarTicket=null;tCardState(s).avatar='';tStaffModal(s);}return;}
  if(a==='key-detail'){const [sid,index]=id.split(':');tKeyDetail(tPerson(sid),Number(index));return;}
- if(a==='staff-log-return'){tReturnStaffJournal();return;}
+ if(a==='journal-staff-view'){if(s)tOpenJournalStaff(s);return;}
  if(a==='log-remove-employee'){TJ.filters.employee=TJ.filters.employee.filter(v=>v!==id);if(!TJ.filters.employee.length)TJ.scope='either';tRefresh();$('#tm-logq')?.focus();return;}
  if(a==='support-way'){
  const pos=id.indexOf(':'),p=tPerson(id.slice(0,pos)),value=id.slice(pos+1);if(!p)return;const draft=tCardState(p);
@@ -322,8 +322,8 @@ function tClick(a,id){let s=tPerson(id),d=TM.draft;
  if(!tCardCanEdit(draft,'way')||!['Ключ','Почта'].includes(value))return;draft.way=value;
  tStaffModal(p);modal.querySelector('[data-tact="'+a+'"][aria-pressed="true"]')?.focus();return;}
  if(a==='staff-role-picker'){if(s)tStaffRolePicker(s);return;}
- if(a==='staff-role-cancel'){if(!s)return;const d=tCardState(s);d.rolePickerOpen=false;d.rolePickerValue='';tStaffModal(s);modal.querySelector('[data-tact="staff-role-picker"]')?.focus();return;}
- if(a==='staff-role-add'){if(!s)return;const error=tApplyStaffRolePicker(tCardState(s),$('#tm-add-role')?.value);if(error){const el=$('#tm-roleerror');if(el)el.textContent=error;return;}tStaffModal(s);modal.querySelector('[data-tact="staff-role-picker"]')?.focus();return;}
+ if(a==='staff-role-cancel'){if(!s)return;const d=tCardState(s);d.rolePickerOpen=false;d.rolePickerValue='';tStaffModal(s);return;}
+ if(a==='staff-role-add'){if(!s)return;const error=tApplyStaffRolePicker(tCardState(s),$('#tm-add-role')?.value);if(error){const el=$('#tm-roleerror');if(el)el.textContent=error;return;}tStaffModal(s);return;}
  if(a==='staff-role-remove'){const [sid,rid]=id.split(':'),p=tPerson(sid);if(!p)return;const error=tChangeStaffRole(tCardState(p),rid,false);if(error){notify(error);return;}tStaffModal(p);return;}
  if(a==='card-edit'){const [sid,k]=id.split(':'),p=tPerson(sid);if(p&&['name','email'].includes(k)&&tCardCanEdit(p,k))tStaffModal(p,k);return;}
  if(a==='card-save-all'){if(!s)return;const error=tCardCommit(s);if(error){$('#tm-carderror').textContent=error;$('#tm-carderror').scrollIntoView({block:'nearest'});return;}tRefresh();tStaffModal(s);notify('Сохранено в демо');return;}
@@ -387,16 +387,27 @@ function tLogMatches(x,f=TJ.filters,scope=TJ.scope,quick=TJ.rights,query=TJ.quer
 }
 function tLogDefs(){const distinct=values=>[...new Set(values)].sort((a,b)=>a.localeCompare(b,'ru')).map(v=>[v,v]);return [['employee','Сотрудник',D.team.map(s=>[s.id,s.name||s.email])],['action','Тип действия',distinct(TLOG.map(x=>x.action))],['section','Раздел админки',distinct([...TSECS,'Команда','Поддержка','Бренды','Финансы','Поиск','Агенты','Кошельки','Проверка пополнений','White Label',...TLOG.map(tLogSection)])],['period','Период',[['today','Сегодня'],['7','Последние 7 дней'],['30','Последние 30 дней'],['90','Последние 90 дней']]],['client','Клиент',D.clients.map(c=>[c.id,c.name+' · '+c.id])]];}
 function tLogScopeControls(){return '<div class="seg tm-logscope" role="group" aria-label="Участие сотрудника">'+[['either','Все события'],['actor','Что он менял'],['target','Что меняли у него']].map(([v,label])=>'<button type="button" class="'+(TJ.draftScope===v?'on':'')+'" data-tact="log-scope" data-tid="'+v+'" aria-pressed="'+(TJ.draftScope===v)+'">'+label+'</button>').join('')+'</div>';}
+function tJournalStaffLink(id,label,extra=''){
+ const person=tPerson(id),name=label||person?.name||person?.email||'—';
+ return person?'<button type="button" class="tm-person tm-journal-person'+(extra?' '+extra:'')+'" data-tact="journal-staff-view" data-tid="'+esc(id)+'" aria-haspopup="dialog">'+esc(name)+'</button>':esc(name);
+}
+function tJournalObject(x,client){
+ if(client)return esc(client.name+' · '+client.id);
+ const direct=tPerson(x.staffId);
+ if(direct)return tJournalStaffLink(direct.id,direct.name||direct.email,'tm-journal-object');
+ const related=tLogTargets(x).map(tPerson).filter(Boolean);
+ return esc(x.target)+(related.length?'<span class="tm-journal-related">'+related.map(s=>tJournalStaffLink(s.id,s.name||s.email,'tm-journal-object')).join('')+'</span>':'');
+}
 function tLogRows(){const rows=tSorted(TLOG.filter(x=>tLogMatches(x)),TJ.sort,(x,k)=>({employee:x.who,action:x.action,section:tLogSection(x),change:tLogChange(x).join(' → '),time:tLogTime(x)})[k]);const columns=[['employee','Сотрудник'],['action','Действие'],['section','Раздел'],['change','Было → Стало'],['time','Дата и время']];
- return '<div class="table-scroll"><table class="demo-table tm-journal-table"><thead><tr>'+columns.map(([k,label])=>'<th aria-sort="'+(TJ.sort.key===k?(TJ.sort.dir===1?'ascending':'descending'):'none')+'">'+tSortButton(k,label,'log')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>{const [before,after]=tLogChange(x),client=D.clients.find(c=>c.id===x.clientId);return tr(['<div class="stack"><b>'+esc(x.who)+'</b><small>'+esc(tLogRole(x))+'</small></div>','<div class="stack"><b>'+esc(x.action)+'</b>'+(x.field?'<small>'+esc(x.field)+'</small>':'')+'</div>',esc(tLogSection(x)),'<div class="tm-journal-change"><span class="muted">'+esc(before)+'</span><span aria-hidden="true">→</span><span>'+esc(after)+'</span></div><small class="tm-journal-target">'+esc(client?client.name+' · '+client.id:x.target)+'</small>','<span class="tm-journal-time">'+esc(x.time)+'</span>']);}).join('')+'</tbody></table></div>'+(rows.length?'':'<div class="tm-empty"><p>Нет событий по заданным условиям</p>'+tbtn('reset-log','Сбросить')+'</div>')+'<div class="tm-foot">Показано '+rows.length+' из '+TLOG.length+' событий</div>';
+ return '<div class="table-scroll"><table class="demo-table tm-journal-table"><thead><tr>'+columns.map(([k,label])=>'<th aria-sort="'+(TJ.sort.key===k?(TJ.sort.dir===1?'ascending':'descending'):'none')+'">'+tSortButton(k,label,'log')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>{const [before,after]=tLogChange(x),client=D.clients.find(c=>c.id===x.clientId);return tr(['<div class="stack">'+tJournalStaffLink(tLogActor(x),x.who)+'<small>'+esc(tLogRole(x))+'</small></div>','<div class="stack"><b>'+esc(x.action)+'</b>'+(x.field?'<small>'+esc(x.field)+'</small>':'')+'</div>',esc(tLogSection(x)),'<div class="tm-journal-change"><span class="muted">'+esc(before)+'</span><span aria-hidden="true">→</span><span>'+esc(after)+'</span></div><small class="tm-journal-target">'+tJournalObject(x,client)+'</small>','<span class="tm-journal-time">'+esc(x.time)+'</span>']);}).join('')+'</tbody></table></div>'+(rows.length?'':'<div class="tm-empty"><p>Нет событий по заданным условиям</p>'+tbtn('reset-log','Сбросить')+'</div>')+'<div class="tm-foot">Показано '+rows.length+' из '+TLOG.length+' событий</div>';
 }
 function tJournal(){
  const count=tFilterCount(TJ.filters),quick=tQuickFilter('log-rights','Администраторы',TLOG.filter(tLogRights).length,TJ.rights);
  const label=TJ.scope==='actor'?'Автор':TJ.scope==='target'?'Объект':'Сотрудник';
  const scopeLabel=TJ.scope==='actor'?'Что он менял':TJ.scope==='target'?'Что меняли у него':'Все события';
- const chips=TJ.filters.employee.map(id=>{const name=tPerson(id)?.name||id;return '<span class="tm-tag tm-rolechip">'+esc(label+': '+name)+tClose('log-remove-employee','Сбросить фильтр: '+label+' · '+name,id,'tm-role-remove')+'</span>';}).join('');
+ const chips=TJ.filters.employee.map(id=>{const name=tPerson(id)?.name||id;return '<span class="tm-tag tm-rolechip"><span>'+esc(label+':')+'</span>'+tJournalStaffLink(id,name,'tm-journal-filter-person')+tClose('log-remove-employee','Сбросить фильтр: '+label+' · '+name,id,'tm-role-remove')+'</span>';}).join('');
  const origin=TJ.origin&&tPerson(TJ.origin.id);
- const context=chips||origin?'<div class="tm-journal-context">'+(chips?'<div class="tm-tags tm-journal-chips"><span class="muted">'+scopeLabel+'</span>'+chips+'</div>':'')+(origin?tbtn('staff-log-return','‹ К сотруднику · '+(origin.name||origin.email),'','btn quiet tm-journal-return'):'')+'</div>':'';
+ const context=chips||origin?'<div class="tm-journal-context">'+(chips?'<div class="tm-tags tm-journal-chips"><span class="muted">'+scopeLabel+'</span>'+chips+'</div>':'')+(origin&&!TJ.filters.employee.includes(origin.id)?'<span class="tm-journal-origin"><span class="muted">Сотрудник:</span> '+tJournalStaffLink(origin.id,origin.name||origin.email,'tm-journal-filter-person')+'</span>':'')+'</div>':'';
  return tSearchFilters('tm-logq','Поиск по журналу','Сотрудник, событие, значение',TJ.query,'clear-log-search',count,quick)+context+'<section class="block tm-journal"><div id="tm-loglist">'+tLogRows()+'</div></section>';
 }
 function tLogSearchChanged(input){TJ.query=input.value;const clear=document.querySelector('.tm-searchclear');if(clear)clear.hidden=!input.value;$('#tm-loglist').innerHTML=tLogRows();}
@@ -411,8 +422,11 @@ function tOpenStaffJournal(s,scope){
  TM.tab='log';TM.cardDraft=null;TM.avatarTicket=null;
  if(modal.open)modal.close();tRefresh();$('#tm-logq')?.focus({preventScroll:true});
 }
-function tReturnStaffJournal(){
- const origin=TJ.origin;if(!origin)return;const s=tPerson(origin.id);TJ.origin=null;
- Object.assign(TM,{tab:'staff',staffQuery:origin.staffQuery,filters:tCopyFilters(origin.filters),staffSort:{...origin.staffSort},off:origin.off,needs:origin.needs,cardDraft:origin.draft,filterOpen:false});
- tRefresh();if(s){tStaffModal(s);const body=modal.querySelector('.tm-staffcard');if(body)body.scrollTop=origin.scroll;}
+function tOpenJournalStaff(s){
+ if(TM.tab!=='log'||!s)return;
+ const origin=TJ.origin?.id===s.id?TJ.origin:null;
+ TM.cardDraft=origin?.draft||null;TM.avatarTicket=null;
+ if(origin)origin.draft=null;
+ tStaffModal(s);
+ const body=modal.querySelector('.tm-staffcard');if(body&&origin)body.scrollTop=origin.scroll||0;
 }

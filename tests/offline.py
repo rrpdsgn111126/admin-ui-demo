@@ -183,41 +183,55 @@ try:
                 assert page.locator('#tm-logq').input_value() == ''
                 assert page.locator('[data-tact="log-rights"]').get_attribute('aria-pressed') == 'false'
                 assert page.locator('.tm-filtertrigger .tm-count').inner_text() == '1'
-                assert page.locator('.tm-journal-chips').get_by_text('Объект: Анна Тестова', exact=False).is_visible()
+                assert page.locator('.tm-journal-chips .tm-rolechip').get_by_role('button', name='Анна Тестова', exact=True).is_visible()
+                assert page.locator('.tm-journal-chips .tm-rolechip').get_by_text('Объект:', exact=True).is_visible()
                 assert rows.count() == 1
                 assert 'Способ входа' in rows.first.inner_text()
+                rows.first.locator('[data-tact="journal-staff-view"][data-tid="s1"]').click()
+                assert dialog.locator('#demo-modal-title').inner_text() == 'Александр Дёмин'
+                assert dialog.locator('.tm-staffcard').is_visible()
+                dialog.locator('.modal-head .icon-close').click()
+                assert rows.count() == 1
+                rows.first.locator('[data-tact="journal-staff-view"][data-tid="s4"]').click()
+                assert dialog.locator('#demo-modal-title').inner_text() == 'Анна Тестова'
+                dialog.locator('.modal-head .icon-close').click()
+                assert page.locator('[data-tact="tab"][data-tid="log"]').get_attribute('aria-pressed') == 'true'
                 page.locator('[data-tact="filter-toggle"]').click()
                 dialog.locator('[data-tact="filter-expand"][data-tid="employee"]').click()
                 dialog.locator('[data-tact="log-scope"][data-tid="actor"]').click()
                 dialog.locator('[data-tact="filter-apply"]').click()
                 assert 'DEMO-C002' in rows.first.inner_text()
-                assert page.locator('.tm-journal-chips').get_by_text('Автор: Анна Тестова', exact=False).is_visible()
+                assert page.locator('.tm-journal-chips .tm-rolechip').get_by_text('Автор:', exact=True).is_visible()
                 page.locator('#tm-logq').fill('несуществующее событие')
                 assert rows.count() == 0
                 page.locator('[data-tact="reset-log"]').click()
                 assert rows.count() == 6
-                assert page.locator('[data-tact="staff-log-return"]').is_visible()
-                page.locator('[data-tact="staff-log-return"]').click()
+                assert page.locator('[data-tact="staff-log-return"]').count() == 0
+                rows.locator('[data-tact="journal-staff-view"][data-tid="s4"]').first.click()
                 assert dialog.is_visible()
                 assert dialog.locator('#demo-modal-title').inner_text() == 'Анна Тестова'
+                dialog.locator('.modal-head .icon-close').click()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
                 assert page.locator('#tm-staffq').input_value() == 'Анна'
                 assert page.locator('.tm-filtertrigger .tm-count').inner_text() == '1'
                 assert page.locator('[data-tact="staff-sort"][data-tid="role"]').get_attribute('aria-label') == saved_sort
+                page.locator('[data-tact="staff-view"][data-tid="s4"]').click()
                 dialog.locator('[data-tact="staff-log-actor"]').click()
                 assert rows.count() == 1
                 assert 'DEMO-C002' in rows.first.inner_text()
                 page.locator('[data-tact="log-remove-employee"][data-tid="s4"]').click()
                 assert rows.count() == 6
                 assert page.locator('.tm-journal-chips').count() == 0
-                page.locator('[data-tact="staff-log-return"]').click()
+                page.locator('.tm-journal-origin [data-tact="journal-staff-view"][data-tid="s4"]').click()
                 assert dialog.is_visible()
-                dialog.locator('.icon-close').click()
+                dialog.locator('.modal-head .icon-close').click()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
                 page.locator('[data-tact="filter-clear-all"]').click()
                 page.locator('[data-tact="clear-staff-search"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s6"]').click()
                 dialog.locator('[data-tact="staff-log-actor"]').click()
                 assert rows.count() == 0
-                page.locator('[data-tact="staff-log-return"]').click()
+                page.locator('.tm-journal-chips [data-tact="journal-staff-view"][data-tid="s6"]').click()
                 assert dialog.locator('#demo-modal-title').inner_text() == 'Елена Демо'
                 dialog.locator('.icon-close').click()
                 journal_errors.extend(page.evaluate("window.__cspViolations"))
@@ -640,7 +654,7 @@ try:
                 # Assign a second role, validate effective permissions and employee history.
                 card.locator('[data-tact="staff-role-picker"]').click()
                 assert card.locator('.tm-rolepicker-block').is_visible()
-                assert card.locator('#tm-rolepicker-title').inner_text() == 'Добавить роль: Обновлённый Демо'
+                assert card.locator('#tm-rolepicker-title').inner_text() == 'Добавить роль'
                 assert card.locator('.tm-rolepicker-block').evaluate("(e)=>e.nextElementSibling.classList.contains('tm-staff-summary')")
                 assert card.locator('#demo-modal-title').inner_text() == 'Обновлённый Демо'
                 assert card.locator('.tm-rolepicker-block label').count() == 0
