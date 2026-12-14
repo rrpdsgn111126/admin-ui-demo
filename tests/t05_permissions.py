@@ -21,6 +21,8 @@ with sync_playwright() as p:
    page.locator('[data-view="team"]').click();page.locator('[data-tact="tab"][data-tid="roles"]').click();page.locator('[data-tact="role-view"][data-tid="r1"]').click()
    assert page.locator('html').get_attribute('data-theme')==theme
    assert page.locator('.tp-editor').is_visible()
+   assert page.locator('.tp-check input').evaluate_all("(nodes)=>nodes.every(e=>getComputedStyle(e).width==='13px'&&getComputedStyle(e).height==='13px')")
+   assert page.locator('.tp-check').first.evaluate("(e)=>getComputedStyle(e).width")=='24px'
    sec=page.locator('[data-tp-section="clients"]');sec.locator('[data-tp-expand]').click()
    parent=sec.locator('[data-tp-id="clients"]');assert parent.evaluate('(e)=>e.indeterminate')
    assert sec.locator('[data-tp-id="clients.balance"]').is_enabled()

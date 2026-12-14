@@ -43,6 +43,36 @@ try:
                     assert title.evaluate("(e)=>document.activeElement===e")
                     assert title.evaluate("(e)=>getComputedStyle(e).outlineStyle") == 'none'
                     assert dialog.locator('.modal-head button:focus').count() == 0
+                # Canonical native checkbox geometry in Forms and permission trees.
+                page.goto(origin+'/index.html?check=checkbox#design-system', wait_until='networkidle')
+                page.locator('[data-ds-tab="components"]').click()
+                page.locator('[data-ds-category="forms"]').click()
+                checkbox_state = "(e)=>{const c=getComputedStyle(e);return [c.width,c.height,c.accentColor]}"
+                reference = page.locator('#ds-forms .tm-check input[type="checkbox"]').evaluate(checkbox_state)
+                assert reference[:2] == ['13px','13px']
+                page.goto(origin+'/index.html?check=permission-checkbox', wait_until='networkidle')
+                page.locator('[data-view="team"]').click()
+                page.locator('[data-tact="tab"][data-tid="roles"]').click()
+                page.locator('[data-tact="new-role"]').click()
+                section = dialog.locator('[data-tp-section="clients"]')
+                section.locator('[data-tp-expand]').click()
+                for checkbox in dialog.locator('.tp-check input').all():
+                    assert checkbox.evaluate(checkbox_state) == reference
+                parent = section.locator('[data-tp-id="clients"]')
+                assert parent.locator('..').evaluate("(e)=>getComputedStyle(e).width") == '24px'
+                parent.locator('..').click(position={'x':2,'y':2})
+                assert parent.is_checked()
+                action = section.locator('[data-tp-id="clients.find"]')
+                action.focus()
+                page.keyboard.press('Space')
+                assert parent.evaluate("(e)=>e.indeterminate")
+                page.locator('[data-tact="cancel-role"]').click()
+                page.locator('[data-tact="role-view"][data-tid="owner"]').click()
+                assert dialog.locator('.tp-check input:disabled').count() > 0
+                for checkbox in dialog.locator('.tp-check input').all():
+                    assert checkbox.evaluate(checkbox_state) == reference
+                dialog.locator('.modal-head .icon-close').click()
+                print(f'PASS checkbox size: {engine} / {width}px / {theme}', flush=True)
                 # New role uses the existing right drawer; cancellation leaves active roles unchanged.
                 page.goto(origin+'/index.html?check=new-role', wait_until='networkidle')
                 page.locator('[data-view="team"]').click()

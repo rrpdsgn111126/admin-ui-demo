@@ -62,6 +62,8 @@ button{cursor:pointer;border:0;background:none}
 h1,h2,h3{font-weight:var(--font-weight-semibold);letter-spacing:-.02em;margin:0}
 a{color:var(--ok);text-underline-offset:3px}
 input,textarea{caret-color:var(--ok)}
+/* Native checkbox size matches the Forms catalogue; switches have their own geometry. */
+input[type="checkbox"]:not([role="switch"]){width:13px;height:13px;flex:none;accent-color:var(--ok)}
 .num,.mono,.sum,.id{font-variant-numeric:tabular-nums;
   font-feature-settings:"tnum" 1,"ss01" 1}
 .hidden{display:none!important}
