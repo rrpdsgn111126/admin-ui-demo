@@ -255,3 +255,7 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 
 /* A single no-access icon for role matrices, controls and help text. */
 .tm-no-access{display:inline-block;vertical-align:middle;flex:none}
+
+/* Role chips in staff rows are independent controls. */
+.tm-rowroles button.tm-tag{font-weight:var(--font-weight-regular);text-align:left;border:0;cursor:pointer}
+.tm-rowroles button.tm-tag:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
