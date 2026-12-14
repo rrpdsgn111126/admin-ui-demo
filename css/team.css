@@ -267,3 +267,14 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 
 
 .tm-rolecard .tm-employee-picker{margin:12px 0}.tm-employee-picker .tm-rolechip{flex:0 0 auto;max-width:100%;min-width:0;white-space:nowrap}.tm-employee-picker .tm-rolechip-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm-employee-picker .tm-role-remove{flex:none}.tm-employee-picker small[hidden]{display:none}
+
+/* Staff identity in the role card reuses the main staff table layout. */
+.tm-role-members>div+div{border-top:1px solid var(--line-soft)}
+.tm-role-member{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;padding:12px 0;text-align:left}
+.tm-role-members>div:first-child .tm-role-member{padding-top:0}
+.tm-role-members>div:last-child .tm-role-member{padding-bottom:0}
+.tm-role-member>.tm-staffidentity{flex:1;min-width:0}
+.tm-role-member .tm-staffcontact{overflow-wrap:anywhere}
+.tm-role-member .tm-staffcontact small{color:var(--n500);font-weight:var(--font-weight-regular)}
+.tm-role-member>svg{flex:none;color:var(--n500)}
+.tm-role-member:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
