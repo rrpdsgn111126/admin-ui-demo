@@ -730,9 +730,12 @@ try:
                 assert page.locator('[data-staff="s10"]').is_visible()
                 page.locator('[data-tact="tab"][data-tid="roles"]').click()
                 page.locator('[data-tact="new-role"]').click()
-                page.locator('[data-tfield="rname"]').fill('Новая тестовая роль')
+                assert card.locator('.tm-rolecard').is_visible()
+                assert card.locator('#demo-modal-title').inner_text() == 'Новая роль'
+                card.locator('#tm-new-role-name').fill('Новая тестовая роль')
                 page.locator('[data-tact="level"][data-tid="0:1"]').click()
                 page.locator('[data-tact="save-role"]').click()
+                assert not card.is_visible()
                 assert page.get_by_text('Новая тестовая роль', exact=True).is_visible()
                 page.locator('[data-tact="tab"][data-tid="log"]').click()
                 assert page.locator('#main h1').inner_text() == 'Команда'

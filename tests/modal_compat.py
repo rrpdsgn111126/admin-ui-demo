@@ -42,6 +42,59 @@ try:
                     assert title.evaluate("(e)=>document.activeElement===e")
                     assert title.evaluate("(e)=>getComputedStyle(e).outlineStyle") == 'none'
                     assert dialog.locator('.modal-head button:focus').count() == 0
+                # New role uses the existing right drawer; cancellation leaves active roles unchanged.
+                page.goto(origin+'/index.html?check=new-role', wait_until='networkidle')
+                page.locator('[data-view="team"]').click()
+                page.locator('[data-tact="tab"][data-tid="roles"]').click()
+                active_roles = page.locator('.tm-rolelist tbody tr')
+                count = active_roles.count()
+                new_role = page.locator('[data-tact="new-role"]')
+                new_role.click()
+                assert title.inner_text() == 'Новая роль'
+                page.wait_for_function("()=>!document.querySelector('#modal').getAnimations().some(a=>a.playState==='running')")
+                box = dialog.bounding_box()
+                assert abs(box['width']-width/2)<2 and abs(box['x']+box['width']-width)<2
+                assert abs(box['height']-900)<2 and abs(box['y'])<2
+                assert dialog.locator('.tm-rolecard').is_visible()
+                assert page.locator('.tm-roles .tm-edit').count() == 0
+                assert active_roles.count() == count
+                name = dialog.locator('#tm-new-role-name')
+                assert name.input_value() == ''
+                save = dialog.locator('[data-tact="save-role"]')
+                assert save.is_visible()
+                save.click()
+                assert dialog.locator('#tm-error').inner_text() == 'Укажите уникальное название роли.'
+                name.fill('Временная роль')
+                save.click()
+                assert dialog.locator('#tm-error').inner_text() == 'Выберите хотя бы один раздел.'
+                dialog.locator('[data-tact="level"][data-tid="1:2"]').click()
+                assert dialog.locator('[data-textra="Данные клиента"]').is_enabled()
+                dialog.locator('[data-textra="Данные клиента"]').check()
+                assert name.input_value() == 'Временная роль'
+                dialog.locator('[data-tact="cancel-role"]').click()
+                assert not dialog.is_visible() and active_roles.count() == count
+                new_role.click()
+                assert name.input_value() == ''
+                assert dialog.locator('[data-textra="Данные клиента"]').is_disabled()
+                name.fill('Проверочная роль')
+                dialog.locator('[data-tact="level"][data-tid="1:2"]').click()
+                dialog.locator('[data-textra="Данные клиента"]').check()
+                save.click()
+                assert not dialog.is_visible() and active_roles.count() == count+1
+                page.locator('.tm-rolelist').get_by_role('button', name='Проверочная роль', exact=True).click()
+                assert title.inner_text() == 'Проверочная роль'
+                assert dialog.locator('[data-textra="Данные клиента"]').is_checked()
+                assert dialog.locator('[data-tact="level"][data-tid="1:2"]').get_attribute('aria-pressed') == 'true'
+                dialog.locator('.modal-head .icon-close').click()
+                new_role.click()
+                name.fill('Не сохранять')
+                page.keyboard.press('Escape')
+                assert not dialog.is_visible() and active_roles.count() == count+1
+                new_role.click()
+                assert name.input_value() == ''
+                dialog.locator('.modal-head .icon-close').click()
+                print(f'PASS new role drawer: {engine} / {width}px / {theme}', flush=True)
+                page.goto(origin+'/index.html?check=modal-focus', wait_until='networkidle')
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="staff-view"][data-tid="s1"]').click()
                 assert_neutral_focus()
