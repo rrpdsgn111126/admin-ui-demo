@@ -15,3 +15,17 @@
 .tp-card-heading>h3{margin:0}
 .tp-description-text{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .tp-card-heading+.tp-description{margin-top:0}
+
+/* Key accordions are part of the login row, without a nested plate. */
+.tm-loginrow>.tm-key-accordion{grid-column:1/-1;min-width:0}
+.tm-key-accordion .tm-key-expand{width:100%;min-height:40px;justify-content:space-between}
+.tm-key-accordion .tm-key-expand .tp-section-title{font-weight:var(--font-weight-regular)}
+.tm-key-accordion .tm-key-expand:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
+.tm-key-content{padding:0 0 12px;min-width:0}
+.tm-key-content[hidden]{display:none}
+.tm-key-content .tm-keyrow{border:0;flex-wrap:wrap;padding:8px 0}
+.tm-key-content .tm-keyrevoke{margin-left:auto}
+.tm-key-content .tm-keynotes{margin-top:8px}
+.tm-key-content .tm-keynote{margin:0;font-size:var(--font-size-caption);line-height:var(--font-line-caption)}
+.tm-key-accordion .tm-key-add{margin-top:12px}
+.tm-key-accordion .tm-cardinvite{background:transparent;padding:0}
