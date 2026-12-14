@@ -63,11 +63,23 @@ function tpStaffPermissionChips(s){
   if(!granted)return '';
   const count=state.total?state.count:granted,total=state.total||sec.actions.length;
   const label=sec.name+' · '+count+' из '+total;
-  return '<button type="button" class="tm-tag" data-tact="staff-permission-view" data-tid="'+esc(s.id+':'+sec.id)+'" aria-haspopup="dialog">'+esc(label)+'</button>';
+  return '<button type="button" class="tm-tag" data-tp-chip data-tact="staff-permission-view" data-tid="'+esc(s.id+':'+sec.id)+'" aria-haspopup="dialog">'+esc(label)+'</button>';
  }).filter(Boolean);
- for(const name of tpLegacy(r))chips.push('<button type="button" class="tm-tag" data-tact="staff-permission-view" data-tid="'+esc(s.id+':legacy')+'" aria-haspopup="dialog" title="Прежняя возможность без точного соответствия в каталоге">'+esc(name)+'</button>');
- return chips.length?'<div class="tm-tags tm-rowpermissions">'+chips.join('')+'</div>':'<span class="muted">—</span>';
+ for(const name of tpLegacy(r))chips.push('<button type="button" class="tm-tag" data-tp-chip data-tact="staff-permission-view" data-tid="'+esc(s.id+':legacy')+'" aria-haspopup="dialog" title="Прежняя возможность без точного соответствия в каталоге">'+esc(name)+'</button>');
+ return chips.length?'<div class="tm-tags tm-rowpermissions">'+chips.join('')+'<button type="button" class="tm-tag" data-tp-more data-tact="staff-permission-view" data-tid="'+esc(s.id+':all')+'" aria-haspopup="dialog" hidden></button></div>':'<span class="muted">—</span>';
 }
+function tpFitStaffPermissionChips(row){
+ const chips=[...row.querySelectorAll('[data-tp-chip]')],more=row.querySelector('[data-tp-more]');
+ if(!more||!row.clientWidth)return;
+ chips.forEach(chip=>chip.hidden=false);more.hidden=true;
+ let visible=chips.length;
+ if(row.scrollWidth>row.clientWidth){
+  more.hidden=false;
+  do{chips[--visible].hidden=true;const count=chips.length-visible;more.textContent='+'+count;more.setAttribute('aria-label','Показать все разрешения, скрыто разделов: '+count);}while(visible>0&&row.scrollWidth>row.clientWidth);
+ }
+}
+const TP_CHIP_OBSERVER=new ResizeObserver(entries=>entries.forEach(({target})=>tpFitStaffPermissionChips(target)));
+function tpObserveStaffPermissionChips(){TP_CHIP_OBSERVER.disconnect();document.querySelectorAll('.tm-rowpermissions').forEach(row=>{tpFitStaffPermissionChips(row);TP_CHIP_OBSERVER.observe(row);});}
 function tpMemberIds(r){return r?D.team.filter(s=>!s.disabled&&tHasRole(s,r.id)).map(s=>s.id).sort():[];}
 function tpCanManageMembers(r){return tpActorKey()&&(!r||r.id==='new'||(r.id!=='warehouse'&&tpCanAssign(r)));}
 function tpCanAddMember(s,r){return tpCanManageMembers(r)&&tCanManageRoles(s)&&(r?.id!=='owner'||!!s.keys?.length);}
