@@ -111,6 +111,31 @@ try:
                 assert dialog.locator('[data-tact="role-staff-view"][data-tid="s7"]').is_visible()
                 assert dialog.locator('[data-tp-id="clients.edit"]').is_checked()
                 assert dialog.locator('[data-tp-id="clients"]').is_checked()
+                assert dialog.get_by_text('Версия 1', exact=True).count() == 0
+                assert dialog.locator('.tm-rolecard > .tm-staff-summary').nth(1).evaluate("e => getComputedStyle(e).marginTop") == '18px'
+                dialog.locator('[data-tact="tp-description-edit"]').click()
+                description = dialog.locator('#tp-role-description')
+                description.fill('Обновлённое описание')
+                dialog.locator('[data-tact="tp-members-toggle"]').click()
+                assert dialog.locator('.tp-description-text').inner_text() == 'Обновлённое описание'
+                assert chips.count() == 1
+                employee.fill('Елена')
+                dialog.locator('[data-tact="role-draft-add"][data-tid="s6"]').click()
+                assert chips.count() == 2
+                dialog.locator('[data-tact="role-draft-remove"][data-tid="s7"]').click()
+                assert chips.count() == 1
+                dialog.locator('[data-tact="save-role"]').click()
+                assert dialog.get_by_text('Добавятся сотрудники', exact=True).is_visible()
+                assert dialog.get_by_text('Будет снята роль у сотрудников', exact=True).is_visible()
+                dialog.locator('[data-tact="tp-confirm-save"]').click()
+                assert dialog.locator('.tp-description-text').inner_text() == 'Обновлённое описание'
+                assert dialog.locator('[data-tact="role-staff-view"][data-tid="s6"]').is_visible()
+                assert dialog.locator('[data-tact="role-staff-view"][data-tid="s7"]').count() == 0
+                dialog.locator('.modal-head .icon-close').click()
+                page.locator('[data-tact="role-view"][data-tid="owner"]').click()
+                assert dialog.locator('[data-tact="tp-description-edit"]').count() == 0
+                assert dialog.locator('[data-tact="tp-members-toggle"]').is_visible()
+                assert dialog.get_by_text('Версия 1', exact=True).count() == 0
                 dialog.locator('.modal-head .icon-close').click()
                 new_role.click()
                 name.fill('Не сохранять')
