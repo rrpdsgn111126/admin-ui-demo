@@ -278,3 +278,18 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-role-member .tm-staffcontact small{color:var(--n500);font-weight:var(--font-weight-regular)}
 .tm-role-member>svg{flex:none;color:var(--n500)}
 .tm-role-member:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
+
+
+/* Shared compact detail rows; expanded and multiline contents remain in normal flow. */
+.tm-staffcard:not(.tm-rolecard)>.tm-staff-summary{padding-block:0}
+.tm-staffcard .tm-cardfield{min-height:var(--detail-row-height);padding-block:9px;align-items:center}
+.tm-staffcard .tm-staff-summary>.tm-cardfield:first-child,.tm-staffcard .tm-staff-summary>.tm-cardfield:last-child,.tm-rolecard [role="table"]>.tm-cardfield:last-child{padding-block:9px}
+.tm-staffcard .tm-loginrow{row-gap:0}
+.tm-staffcard .tm-loginrow>span,.tm-staffcard .tm-loginrow>.tm-cardfieldbody{min-height:var(--field-height-m);align-content:center}
+.tm-staffcard .tm-loginrow>span{display:flex;align-items:center}
+.tm-staffroles .tm-rolechip:has(.tm-rolechip-link){padding:0;gap:0}
+.tm-staffroles .tm-rolechip:has(.tm-rolechip-link)>.tm-role-remove{margin-right:2px}
+.tm-staffroles button.tm-rolechip-link{padding:4px 10px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:4px}
+.tm-staffroles button.tm-rolechip-link:focus-visible{outline:2px solid var(--n500);outline-offset:2px}
+#modal:has(.tm-rolecard) .modal-head>.tm-role-back{margin-left:auto;justify-content:center}
+#modal:has(.tm-rolecard) .modal-head>.tm-role-back svg{transform:none}

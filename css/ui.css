@@ -467,7 +467,11 @@ button,input,select,textarea{font-size:var(--font-size-body);line-height:var(--f
 .ava.ui-staffavatar{flex:none;overflow:hidden;box-sizing:border-box;border:0;box-shadow:none;line-height:1;letter-spacing:0}.ui-staffavatar.ui-avatar-sm{width:36px;height:36px;font-size:14px}.ui-staffavatar.ui-avatar-lg{width:72px;height:72px;font-size:24px}.ui-staffavatar img{display:block;width:100%;height:100%;object-fit:cover}.ui-staffavatar.ui-avatar-tone-0{background:#dbeafe;color:#1e40af}.ui-staffavatar.ui-avatar-tone-1{background:#dcfce7;color:#166534}.ui-staffavatar.ui-avatar-tone-2{background:#fce7f3;color:#9d174d}.ui-staffavatar.ui-avatar-tone-3{background:#fef3c7;color:#92400e}.ui-staffavatar.ui-avatar-tone-4{background:#ede9fe;color:#5b21b6}.ui-staffavatar.ui-avatar-tone-5{background:#cffafe;color:#155e75}
 
 /* Shared input surface: text, search, date, select and multiline variants. */
-.field,.select{min-height:48px;border:1px solid var(--input-border);background:var(--n0);color:var(--n900);border-radius:12px;padding:11px 14px;outline:none;box-shadow:none}
+:root{--field-height-l:48px;--field-height-m:36px;--detail-row-height:56px}
+.field,.select{min-height:var(--field-height-l);border:1px solid var(--input-border);background:var(--n0);color:var(--n900);border-radius:12px;padding:11px 14px;outline:none;box-shadow:none}
+/* Form size M: the same field styling, with a compact single-line control. */
+:is(.field,.select).field-m{min-height:var(--field-height-m);padding:5px 10px;border-radius:8px}
+
 /* The icon search field is the reference: a single border indicates focus.
    Match pointer, keyboard and expanded select states without changing geometry. */
 :is(.field,.select):not(:disabled,[aria-disabled="true"]):is(:focus,:focus-within,[aria-expanded="true"]){border-color:var(--n500);outline:none;box-shadow:none}

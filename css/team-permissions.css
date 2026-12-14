@@ -37,3 +37,8 @@
 .tm-role-permission-link{display:block;width:100%;padding:0;text-align:inherit;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
 .tm-role-permission-link:focus-visible{outline:2px solid var(--n500);outline-offset:3px;border-radius:4px}
 .tm-rolecard .tp-expand:focus-visible{outline:2px solid var(--n500);outline-offset:2px;border-radius:4px}
+
+/* The collapsed permission and key headers use the same row rhythm as detail fields. */
+.tm-staffcard .tp-staffdetails>summary.tm-cardfield{min-height:calc(var(--detail-row-height) - 1px);padding-block:9px}
+.tm-staffcard .tp-section-head,.tm-key-accordion .tm-key-expand{min-height:var(--detail-row-height)}
+.tm-key-accordion .tm-key-add{margin-top:0;min-height:var(--detail-row-height);align-items:center}
