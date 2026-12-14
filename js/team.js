@@ -367,7 +367,7 @@ function tStaffFilters(){
 function tStaffSearchChanged(input){
  TM.staffQuery=input.value;
  const clear=document.querySelector('.tm-searchclear');if(clear)clear.hidden=!input.value;
- $('#tm-staffbody').innerHTML=tStaffBody();
+ $('#tm-staffbody').innerHTML=tStaffBody();tpObserveStaffPermissionChips();
  const apply=$('#tm-filter-apply');if(apply)apply.textContent='Показать · '+tFilterResultCount();
 }
 function tStaffBody(){const rows=tSorted(D.team.filter(s=>tStaffMatches(s)),TM.staffSort,(s,k)=>({name:s.name||s.email,role:tRoleNames(s),access:tRoleSections(tEffectiveRole(s)).length,brands:s.brands?.length||0})[k]);return '<div class="table-scroll"><div class="tm-staffinner"><div class="tm-staffrow tm-header">'+[['name','Сотрудник'],['role','Роли'],['access','Разрешения'],['brands','Бренды']].map(([k,label])=>tSortButton(k,label,'staff')).join('')+'</div>'+rows.map(tStaffRow).join('')+'</div></div>'+(rows.length?'':'<div class="tm-empty"><p>Никого с таким фильтром</p>'+tbtn('reset-staff','Сбросить')+'</div>')+'<div class="tm-foot">Показано '+rows.length+' из '+D.team.filter(s=>Boolean(s.disabled)===TM.off).length+' сотрудников</div>';}
@@ -447,8 +447,8 @@ if(a==='tab'){if(TM.tab===id)return;if((TM.draft||TM.roleDraft)&&!window.confirm
  if(a==='staff-view'||a==='staff-permission-view'){
   const direct=a==='staff-permission-view',[staffId,sectionId]=direct?id.split(':'):[id,''],person=tPerson(staffId);
   if(!person)return;
-  const section=direct?tpSection(sectionId):null,legacy=direct&&sectionId==='legacy';
-  if(direct&&!section&&!legacy)return;
+  const section=direct?tpSection(sectionId):null,legacy=direct&&sectionId==='legacy',all=direct&&sectionId==='all';
+  if(direct&&!section&&!legacy&&!all)return;
   if(TM.draft&&!window.confirm('Закрыть форму без сохранения?'))return;
   const refresh=Boolean(TM.edit||TM.filterOpen);
   TM.cardDraft=null;TM.edit=null;TM.draft=null;TM.staffView=null;TM.filterOpen=false;
@@ -457,7 +457,7 @@ if(a==='tab'){if(TM.tab===id)return;if((TM.draft||TM.roleDraft)&&!window.confirm
   const trigger=direct?document.querySelector('[data-tact="staff-permission-view"][data-tid="'+id+'"]'):document.querySelector('[data-tact="staff-view"][data-tid="'+staffId+'"]');
   trigger?.focus({preventScroll:true});tStaffModal(person);
   if(section)tFocusPermissionSection(section.id,'.tm-staffcard');
-  else if(legacy){const target=modal.querySelector('.tp-staffdetails .tp-legacy');target?.scrollIntoView({block:'nearest'});target?.focus({preventScroll:true});}
+  else if(legacy||all){const target=modal.querySelector(legacy?'.tp-staffdetails .tp-legacy':'.tp-staffdetails>summary');target?.scrollIntoView({block:'nearest'});target?.focus({preventScroll:true});}
   return;
  }
  if(a==='role-view'||a==='role-permission-view'){
