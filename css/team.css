@@ -209,3 +209,13 @@ a.tm-cardemail{display:inline-flex;align-items:center;gap:6px;color:var(--ok-ink
 .tm-staffroles .tm-rolechip-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .tm-staffroles .tm-role-remove{flex:0 0 28px}
 .tm-staffroles [data-tact="staff-role-picker"]{flex:0 0 auto;max-width:100%;white-space:nowrap}
+
+/* Inline role editor above the staff summary, shared surfaces and controls. */
+.tm-rolepicker-block{display:grid;gap:12px;background:var(--n0);border-radius:var(--r-plate);box-shadow:var(--plate);padding:16px;margin-bottom:16px;min-width:0}
+.tm-rolepicker-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tm-rolepicker-head h3{margin:0;font-size:var(--font-size-body);line-height:var(--font-line-body);font-weight:var(--font-weight-semibold);overflow-wrap:anywhere}
+.tm-rolepicker-head .icon-close{flex:none}
+.tm-rolepicker-block>.ui-select-trigger{width:100%;min-width:0}
+.tm-rolepicker-block>small{color:var(--n500);font-size:var(--font-size-caption);line-height:var(--font-line-caption)}
+.tm-rolepicker-block .tm-cardactions{justify-content:flex-end;margin:0}
+.tm-rolepicker-block .tm-error{margin:0}.tm-rolepicker-block .tm-error:empty{display:none}

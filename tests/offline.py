@@ -637,6 +637,14 @@ try:
                 assert not save_card.is_visible()
                 # Assign a second role, validate effective permissions and employee history.
                 card.locator('[data-tact="staff-role-picker"]').click()
+                assert card.locator('.tm-rolepicker-block').is_visible()
+                assert card.locator('#tm-rolepicker-title').inner_text() == 'Добавить роль: Обновлённый Демо'
+                assert card.locator('.tm-rolepicker-block').evaluate("(e)=>e.nextElementSibling.classList.contains('tm-staff-summary')")
+                assert card.locator('#demo-modal-title').inner_text() == 'Обновлённый Демо'
+                assert card.locator('.tm-rolepicker-block label').count() == 0
+                card.locator('[data-tact="staff-role-cancel"]').click()
+                assert card.locator('.tm-rolepicker-block').count() == 0
+                card.locator('[data-tact="staff-role-picker"]').click()
                 assert card.locator('#tm-add-role option[value="owner"]').is_disabled()
                 assert card.locator('#tm-add-role option[value="r1"]').count() == 0
                 role_select = card.locator('[data-select-for="tm-add-role"]')
@@ -649,6 +657,7 @@ try:
                 assert card.locator('#tm-add-role').input_value() == 'r2'
                 assert role_select.get_attribute('aria-expanded') == 'false'
                 card.locator('[data-tact="staff-role-add"]').click()
+                assert card.locator('.tm-rolepicker-block').count() == 0
                 assert card.locator('[data-staff-role]').count() == 2
                 assert card.get_by_text('Воронка · Правка', exact=False).is_visible()
                 assert page.locator('[data-staff="s10"] .tm-rowroles .tm-tag').count() == 1
@@ -781,28 +790,38 @@ try:
                 card.locator('.icon-close').click()
                 # Support-specific role and login controls: draft, commit, restore.
                 page.locator('[data-tact="staff-view"][data-tid="s4"]').click()
-                support_role = card.locator('.tm-supportrole .seg')
-                assert support_role.get_by_role('button', name='Саппорт', exact=True).get_attribute('aria-pressed') == 'true'
+                def select_support_role(role):
+                    card.locator('[data-tact="staff-role-picker"]').click()
+                    assert card.locator('.tm-rolepicker-block').is_visible()
+                    assert card.locator('.tm-rolepicker-block #tm-add-role option').count() == 3
+                    card.locator('[data-select-for="tm-add-role"]').click()
+                    page.locator('.ui-select-panel:popover-open').get_by_role('option', name=role, exact=False).click()
+                    card.locator('[data-tact="staff-role-add"]').click()
+                    assert card.locator('.tm-rolepicker-block').count() == 0
+                assert card.locator('[data-staff-role="lead"]').is_visible()
+                assert card.locator('.tm-supportrole').count() == 0
                 assert card.locator('#tm-card-telegramId').input_value() == '10000004'
                 assert card.locator('.tm-loginkeys .toggle-chip').count() == 1
-                support_role.get_by_role('button', name='Владелец', exact=True).click()
+                select_support_role('Владелец')
                 assert card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта').is_disabled()
                 assert page.locator('[data-staff="s4"] .tm-rowroles').inner_text() == 'Саппорт'
                 card.locator('[data-tact="card-save-all"]').click()
                 assert page.locator('[data-staff="s4"] .tm-rowroles').inner_text() == 'Владелец'
-                assert support_role.get_by_role('button', name='Владелец').get_attribute('aria-pressed') == 'true'
-                support_role.get_by_role('button', name='Саппорт', exact=True).click()
+                assert card.locator('[data-staff-role="owner"]').is_visible()
+                select_support_role('Саппорт')
                 card.locator('[data-tact="card-save-all"]').click()
                 card.locator('.icon-close').click()
                 page.locator('[data-tact="staff-view"][data-tid="s5"]').click()
-                assert support_role.get_by_role('button', name='Сотрудник', exact=True).get_attribute('aria-pressed') == 'true'
-                assert support_role.get_by_role('button', name='Владелец').is_disabled()
-                support_role.get_by_role('button', name='Саппорт', exact=True).click()
+                assert card.locator('[data-staff-role="support"]').is_visible()
+                card.locator('[data-tact="staff-role-picker"]').click()
+                assert card.locator('#tm-add-role option[value="owner"]').is_disabled()
+                card.locator('[data-tact="staff-role-cancel"]').click()
+                select_support_role('Саппорт')
                 card.locator('.tm-loginrow .seg').get_by_role('button', name='Ключ').click()
                 card.locator('[data-tact="card-save-all"]').click()
                 assert page.locator('[data-staff="s5"] .tm-rowroles').inner_text() == 'Саппорт'
                 assert card.get_by_role('button', name='Ссылка на ключ').is_visible()
-                support_role.get_by_role('button', name='Сотрудник', exact=True).click()
+                select_support_role('Сотрудник службы поддержки')
                 card.locator('.tm-loginrow .seg').get_by_role('button', name='Почта').click()
                 card.locator('[data-tact="card-save-all"]').click()
                 assert card.get_by_role('button', name='Письмо ещё раз').is_visible()
