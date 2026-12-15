@@ -142,7 +142,7 @@ try:
                 assert dialog.locator('#tm-logdate').input_value() == ''
                 page.keyboard.press('Escape')
                 admins = page.locator('[data-tact="log-rights"]')
-                assert 'Администраторы' in admins.inner_text()
+                assert 'Изменения доступа' in admins.inner_text()
                 admins.click()
                 assert admins.locator('.tm-quick-x svg').count() == 1
                 assert page.locator('[data-tact="log-rights-clear"]').count() == 0
