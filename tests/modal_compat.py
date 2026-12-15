@@ -306,7 +306,33 @@ try:
                 assert close.evaluate("(e)=>getComputedStyle(e).outlineStyle") != 'none'
                 page.keyboard.press('Escape')
                 assert not dialog.is_visible()
-                # Archived roles: entry point, empty state, archive and exclusion from comparison.
+                # Symmetric card navigation and dirty staff draft protection.
+                page.goto(origin+'/index.html?check=card-navigation', wait_until='networkidle')
+                page.locator('[data-view="team"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s8"]').click()
+                page.locator('[data-tact="staff-role-view"][data-tid="warehouse"]').click()
+                assert dialog.get_by_role('button', name='Назад к сотруднику').is_visible()
+                dialog.get_by_role('button', name='Назад к сотруднику').click()
+                assert title.inner_text() == 'Наталья Макетова'
+                dialog.locator('.modal-head [data-act="close"]').click()
+                page.locator('[data-tact="tab"][data-tid="roles"]').click()
+                page.locator('[data-tact="role-view"][data-tid="warehouse"]').click()
+                dialog.locator('[data-tact="role-staff-view"][data-tid="s8"]').click()
+                dialog.get_by_role('button', name='Назад к роли').click()
+                assert title.inner_text() == 'Офис и склады'
+                assert dialog.locator('[data-tact="role-staff-view"][data-tid="s8"]').evaluate('(e)=>e===document.activeElement')
+                dialog.locator('.modal-head [data-act="close"]').click()
+                page.locator('[data-tact="tab"][data-tid="staff"]').click()
+                page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
+                field = dialog.locator('#tm-card-telegram')
+                original = field.input_value()
+                field.fill('@ux_test')
+                page.keyboard.press('Escape')  # Global dialog handler accepts the discard warning.
+                assert not dialog.is_visible()
+                page.locator('[data-tact="staff-view"][data-tid="s2"]').click()
+                assert field.input_value() == original
+                dialog.locator('.modal-head [data-act="close"]').click()
+                # Archived roles: seeded data, archive, restore and exclusion from comparison.
                 page.goto(origin+'/index.html?check=archive', wait_until='networkidle')
                 page.locator('[data-view="team"]').click()
                 page.locator('[data-tact="tab"][data-tid="roles"]').click()
@@ -316,7 +342,8 @@ try:
                 assert archive.evaluate("(e)=>e.nextElementSibling.dataset.tact==='compare'")
                 archive.click()
                 assert title.inner_text() == 'Архив'
-                assert dialog.get_by_text('В архиве пока нет ролей', exact=True).is_visible()
+                assert dialog.locator('tbody tr').count() == 2
+                assert dialog.locator('[data-tact="role-restore"]').count() == 2
                 dialog.locator('.modal-head .icon-close').click()
                 active = page.locator('.tm-rolelist tbody tr')
                 count = active.count()
@@ -327,9 +354,17 @@ try:
                 assert page.locator('[data-trole="r2"]').count() == 0
                 archive.click()
                 assert title.inner_text() == 'Архив'
-                assert dialog.locator('tbody tr').count() == 1
-                assert dialog.locator('tbody tr').first.locator('td').first.inner_text() == 'Маркетолог'
-                assert dialog.locator('tbody tr').first.locator('td').last.inner_text() != '—'
+                assert dialog.locator('tbody tr').count() == 3
+                archived = dialog.locator('tbody tr').filter(has_text='Маркетолог')
+                assert archived.locator('td').nth(1).inner_text() != '—'
+                archived.locator('[data-tact="role-restore"]').click()
+                assert active.count() == count
+                assert dialog.locator('tbody tr').count() == 2
+                dialog.locator('.modal-head .icon-close').click()
+                page.locator('[data-tact="role-view"][data-tid="r2"]').click()
+                dialog.locator('[data-tact="archive"]').click()
+                dialog.locator('[data-act="save"]').click()
+                archive.click()
                 dialog.locator('.modal-head .icon-close').click()
                 compare.click()
                 assert dialog.locator('#tm-compare-a option[value="r2"]').count() == 0
