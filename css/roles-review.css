@@ -1,0 +1,30 @@
+
+/* Галки конструктора роли — как в «Команде» на бою (src/admin.py, .km-lvs .km-exs .ck input):
+   цвет бренда, не красный --err-solid и не системный синий; размер — как у .cks .ck input. */
+.km [data-sec],.km .km-exs .ck input{width:18px;height:18px;min-height:0;padding:0;margin:1px 0 0;flex:0 0 18px;accent-color:var(--brand)}
+/* ── Только панель макета и метка Δ: в админке их нет ───────────────────── */
+body{padding-bottom:160px}
+.mk-panel{position:fixed;left:16px;bottom:16px;z-index:60;background:#fff;border:1.5px dashed #8a8686;border-radius:14px;
+  padding:12px 14px;font:13px/18px Inter,-apple-system,sans-serif;color:#211e1d;box-shadow:0 8px 24px rgba(0,0,0,.12);max-width:330px}
+.mk-panel>b{display:block;font-weight:600;margin-bottom:6px;cursor:pointer}
+.mk-panel.min .mk-r,.mk-panel.min .mk-x{display:none}
+.mk-panel .mk-r{display:flex;align-items:center;gap:8px;margin:6px 0}
+.mk-panel .mk-r span{width:76px;color:#6b6767}
+.mk-panel .seg button{height:30px;padding:0 10px;font-size:13px}
+.mk-panel .mk-x{margin-top:8px;display:flex;justify-content:space-between;align-items:center;color:#6b6767}
+.mk-panel .mk-x button{border:0;background:none;color:#12833a;font:inherit;cursor:pointer;padding:0}
+.mk-d{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#e8590c;color:#fff;font:700 10px/15px Inter,sans-serif;vertical-align:2px}
+.km-pr{cursor:pointer}.km-pr:hover{background:var(--n50)}.mute{color:var(--n500)}
+.km-st .tl-bar{padding:0 24px 12px}.km .km-ledb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.row .v .wzip-x{margin-left:8px;vertical-align:middle}.wz-hint.warn{color:var(--warn-ink)}
+/* с боя (src/admin.py, вкладки журнала): строка-переключатель над фильтрами */
+.tl-grp{margin-bottom:12px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tl-grp::-webkit-scrollbar{display:none}
+.tl-grp .seg{flex-wrap:nowrap}
+.tl-grp .seg button{white-space:nowrap}
+.km-st mark{background:transparent;color:inherit;font-weight:700}
+
+.mk-panel{background:var(--n0);color:var(--n900);border-color:var(--n400)}
+.mk-panel .mk-r span,.mk-panel .mk-x{color:var(--n500)}
+.mk-panel .mk-x button{color:var(--ok)}
+.km [data-sec],.km .km-exs .ck input{width:13px;height:13px;flex:0 0 13px;accent-color:var(--ok)}
